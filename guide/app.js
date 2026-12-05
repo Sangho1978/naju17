@@ -220,5 +220,28 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden')void flushPendingNotes().catch(()=>{});
   else scheduleStoreRender();
 });
-async function init(){try{const [response]=await Promise.all([fetch('./trip-data.json?v=26'),store.initStore()]);if(!response.ok)throw Error('일정 파일을 불러오지 못했습니다.');data=await response.json();for(const g of data.campGroups)for(const c of g.candidates)c.id=c.id||g.key+'-'+asciiSlug(c.name);state=store.getState();store.onChange(storeChanged);render();if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offlineReady=true;if(currentPage==='settings'&&!isEditing())render();}).catch(()=>{});}}catch(error){app.innerHTML=`<section class="loading-panel"><h1>수첩을 열지 못했습니다</h1><p>${esc(error.message)}</p><div class="actions"><button class="btn" onclick="location.reload()">다시 불러오기</button><a class="btn" href="../">기존 전체 자료</a></div></section>`;}}
+async function loadTripData(){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{
+    const response=await fetch('./trip-data.json?v=26.1',{signal:controller.signal});
+    if(!response.ok)throw Error('일정 파일을 불러오지 못했습니다. 잠시 후 다시 열어주세요.');
+    return await response.json();
+  }catch(error){
+    if(error.name==='AbortError')throw Error('연결이 느려 일정을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어주세요.');
+    throw error;
+  }finally{clearTimeout(timer);}
+}
+async function init(){
+  try{
+    const [itinerary]=await Promise.all([loadTripData(),store.initStore()]);
+    data=itinerary;
+    for(const g of data.campGroups)for(const c of g.candidates)c.id=c.id||g.key+'-'+asciiSlug(c.name);
+    state=store.getState();store.onChange(storeChanged);render();
+    if('serviceWorker'in navigator)navigator.serviceWorker.ready.then(()=>{
+      offlineReady=true;if(currentPage==='settings'&&!isEditing())render();
+    }).catch(()=>{});
+  }catch(error){
+    app.innerHTML=`<section class="loading-panel"><h1>수첩을 열지 못했습니다</h1><p>${esc(error.message)}</p><div class="actions"><button class="btn" onclick="location.reload()">다시 불러오기</button><a class="btn" href="../">기존 전체 자료</a></div></section>`;
+  }
+}
 void init();

@@ -5,10 +5,13 @@ const DATABASE = 'hanstrip-travel-notebook';
 const FALLBACK_KEY = 'hanstrip-notebook-v2:';
 const FILE_LIMIT = 10 * 1024 * 1024;
 const FILE_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
+const STORAGE_TIMEOUT_MS = 3000;
 const subscribers = new Set();
 const configured = !!(firebaseConfig?.apiKey && firebaseConfig?.projectId && firebaseConfig?.appId && !Object.values(firebaseConfig).some(v => String(v).startsWith('YOUR_')));
 const blank = () => ({checks:{}, notes:{}, camps:{}, expenses:{}, outbox:{}});
 let profile = 'local', data = blank(), attachments = [], db = null, persistent = false;
+let storageMode = 'uninitialized', storageGuardError = null;
+const volatileProfiles = new Map();
 let initialized, cloud = null, connecting = null, authEpoch = 0, switchingProfile = false, revision = Date.now();
 const flushingSessions = new Set(), repeatFlushSessions = new Set();
 const nextRevision = () => (revision = Math.max(Date.now(), revision + 1));
@@ -59,22 +62,52 @@ export function onChange(fn) {
 function emit() {
   for (const fn of subscribers) {try {fn(getState());} catch (error) {console.error('Notebook listener failed',error);}}
 }
+function storageFailure(code,message) {
+  const error=new Error(message);error.code=code;return error;
+}
+function isolateDeviceStorage(error) {
+  const old=db;db=null;
+  try {old?.close();} catch {}
+  storageMode='memory';storageGuardError=error;persistent=false;
+  volatileProfiles.set(profile,clone(data));
+  connection={...connection,error:`${error.message||'기기 기록을 안전하게 읽지 못했습니다.'} 기존 저장 기록을 보존하기 위해 기기 쓰기를 중단했습니다. 새 입력은 임시로 유지되며 백업으로 내려받을 수 있습니다.`};
+}
 function idbRequest(store, operation, ...args) {
   return new Promise((resolve,reject) => {
     if (!db) return reject(Error('이 브라우저에서 파일 저장소를 사용할 수 없습니다.'));
-    const tx = db.transaction(store,['put','delete'].includes(operation) ? 'readwrite' : 'readonly');
-    const request = tx.objectStore(store)[operation](...args);
-    tx.oncomplete = () => resolve(request.result);
-    tx.onerror = tx.onabort = () => reject(tx.error || Error('기기 저장에 실패했습니다.'));
+    let tx,request,timer,settled=false;
+    const finish=(ok,value)=>{
+      if(settled)return;settled=true;clearTimeout(timer);
+      if(ok)resolve(value);else reject(value);
+    };
+    try {
+      tx = db.transaction(store,['put','delete'].includes(operation) ? 'readwrite' : 'readonly');
+      request = tx.objectStore(store)[operation](...args);
+      tx.oncomplete = () => finish(true,request.result);
+      tx.onerror = tx.onabort = () => finish(false,tx.error || request.error || Error('기기 저장에 실패했습니다.'));
+      request.onerror = () => finish(false,request.error || Error('기기 기록을 처리하지 못했습니다.'));
+      timer=setTimeout(()=>{
+        const label={notebook:'여행 기록',checks:'준비 체크',attachments:'첨부파일'}[store]||'기기 기록';
+        const action=['put','delete'].includes(operation)?'저장':'읽기';
+        const error=storageFailure('IDB_TRANSACTION_TIMEOUT',`${label} ${action} 응답이 3초 안에 오지 않았습니다.`);
+        finish(false,error);
+        try {tx.abort();} catch {}
+        isolateDeviceStorage(error);
+      },STORAGE_TIMEOUT_MS);
+    }catch(error){finish(false,error);}
   });
 }
 function openDatabase() {
-  return new Promise(resolve => {
-    let done = false, request;
-    const finish = value => {if (!done) {done=true;resolve(value);} else if(value) value.close();};
+  return new Promise((resolve,reject) => {
+    let done = false, request,timer;
+    const finish = (value,error) => {
+      if(!done){done=true;clearTimeout(timer);if(error)reject(error);else resolve(value);}
+      else if(value)try{value.close();}catch{}
+    };
     try {
       request = indexedDB.open(DATABASE,2);
       request.onupgradeneeded = () => {
+        if(done){try{request.transaction?.abort();}catch{}return;}
         const connection = request.result;
         if (!connection.objectStoreNames.contains('checks')) connection.createObjectStore('checks');
         if (!connection.objectStoreNames.contains('attachments')) connection.createObjectStore('attachments',{keyPath:'id'});
@@ -86,12 +119,15 @@ function openDatabase() {
       };
       request.onerror = () => finish(null);
       request.onblocked = () => finish(null);
+      timer=setTimeout(()=>finish(null,storageFailure('IDB_OPEN_TIMEOUT','기기 저장소 열기 응답이 3초 안에 오지 않았습니다.')),STORAGE_TIMEOUT_MS);
     } catch {finish(null);}
   });
 }
 async function loadProfile(nextProfile, stillCurrent = () => true) {
   let saved;
-  try {saved = db ? await idbRequest('notebook','get',nextProfile) : JSON.parse(localStorage.getItem(FALLBACK_KEY+nextProfile)||'null');} catch {saved=null;}
+  if(storageMode==='memory')saved=volatileProfiles.has(nextProfile)?clone(volatileProfiles.get(nextProfile)):null;
+  else saved = db ? await idbRequest('notebook','get',nextProfile) : JSON.parse(localStorage.getItem(FALLBACK_KEY+nextProfile)||'null');
+  if(saved&&!['checks','notes','camps','expenses','outbox'].every(k=>saved[k]&&typeof saved[k]==='object'&&!Array.isArray(saved[k])))throw storageFailure('INVALID_STORED_PROFILE','저장된 여행 기록의 형식을 확인하지 못했습니다.');
   const loaded = saved && ['checks','notes','camps','expenses','outbox'].every(k=>saved[k] && typeof saved[k]==='object' && !Array.isArray(saved[k])) ? saved : blank();
   if (!saved && nextProfile==='local' && db) {
     const [keys,values] = await Promise.all([idbRequest('checks','getAllKeys'),idbRequest('checks','getAll')]);
@@ -103,21 +139,27 @@ async function loadProfile(nextProfile, stillCurrent = () => true) {
   revision=Math.max(revision,...Object.values(data.outbox).map(x=>Number.isFinite(x.clientUpdatedAt)?x.clientUpdatedAt:0));
 }
 async function persist() {
+  if(storageMode==='memory'){
+    volatileProfiles.set(profile,clone(data));persistent=false;emit();
+    throw storageGuardError||Error('기기 쓰기가 중단되어 임시로 보관했습니다. 백업 파일을 내려받으세요.');
+  }
   try {
     if (db) await idbRequest('notebook','put',clone(data),profile);
     else localStorage.setItem(FALLBACK_KEY+profile,JSON.stringify(data));
     persistent=true;
   } catch {
     persistent=false;
-    connection={...connection,error:'이 기기에 저장하지 못했습니다. 백업 파일을 내려받으세요.'};
+    if(storageMode!=='memory')connection={...connection,error:'이 기기에 저장하지 못했습니다. 백업 파일을 내려받으세요.'};
     emit();
-    throw Error(connection.error);
+    throw storageGuardError||Error(connection.error);
   }
 }
 export function initStore() {
   if(!initialized) initialized=(async()=>{
-    db=await openDatabase();
-    try {await loadProfile('local');await persist();} catch {persistent=false;}
+    try {
+      db=await openDatabase();storageMode=db?'indexeddb':'localstorage';
+      await loadProfile('local');persistent=true;
+    } catch(error) {isolateDeviceStorage(error);}
     if(typeof window!=='undefined') window.addEventListener('online',()=>{if(cloud) void syncNow().catch(()=>{});});
     emit();return getState();
   })();
