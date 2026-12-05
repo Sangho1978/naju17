@@ -1,0 +1,367 @@
+import {firebaseConfig, tripId, firebaseSdkVersion} from './firebase-config.js';
+
+/** Device-first storage. Firebase code is loaded only after connectCloud(). */
+const DATABASE = 'hanstrip-travel-notebook';
+const FALLBACK_KEY = 'hanstrip-notebook-v2:';
+const FILE_LIMIT = 10 * 1024 * 1024;
+const FILE_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
+const subscribers = new Set();
+const configured = !!(firebaseConfig?.apiKey && firebaseConfig?.projectId && firebaseConfig?.appId && !Object.values(firebaseConfig).some(v => String(v).startsWith('YOUR_')));
+const blank = () => ({checks:{}, notes:{}, camps:{}, expenses:{}, outbox:{}});
+let profile = 'local', data = blank(), attachments = [], db = null, persistent = false;
+let initialized, cloud = null, connecting = null, authEpoch = 0, switchingProfile = false, revision = Date.now();
+const flushingSessions = new Set(), repeatFlushSessions = new Set();
+const nextRevision = () => (revision = Math.max(Date.now(), revision + 1));
+export let connectionStatus = configured ? 'configured' : 'local-only';
+let connection = {status:connectionStatus, label:configured ? 'Firebase 설정 완료 · 로그인 전' : '이 기기에 저장', pending:0};
+
+const clone = value => JSON.parse(JSON.stringify(value));
+function key(value) {
+  const s = String(value ?? '');
+  if (!s || s.length > 120 || ['__proto__','constructor','prototype'].includes(s) || !/^[\p{L}\p{N}._:/-]+$/u.test(s)) throw Error('저장 항목의 ID가 올바르지 않습니다.');
+  return s;
+}
+function textValue(value, max, label) {
+  if (typeof value !== 'string' || value.length > max) throw Error(`${label} 입력값을 확인하세요.`);
+  return value;
+}
+function expenseValue(record) {
+  if (!record || typeof record !== 'object' || Array.isArray(record)) throw Error('경비 형식을 확인하세요.');
+  const amount = Number(record.amount);
+  if (!Number.isFinite(amount) || amount < 0 || amount > 1000000000) throw Error('금액은 0~10억 사이의 숫자로 입력하세요.');
+  const date = String(record.date ?? '');
+  if (!/^(2026-12-\d{2}|12\/\d{2})$/.test(date)) throw Error('여행 날짜를 선택하세요.');
+  const currency = String(record.currency ?? 'NZD');
+  if (!['NZD','KRW','CNY','USD'].includes(currency)) throw Error('지원하는 통화를 선택하세요.');
+  return {
+    id:key(record.id || crypto.randomUUID()), date,
+    label:textValue(String(record.label ?? record.title ?? ''),200,'항목'), amount,currency,
+    category:textValue(String(record.category ?? '기타'),50,'분류'),
+    note:textValue(String(record.note ?? ''),2000,'메모')
+  };
+}
+function setConnection(next) {
+  connection = {...connection,...next};
+  connectionStatus = connection.status;
+  emit();
+}
+export function getState() {
+  return {checks:clone(data.checks), notes:clone(data.notes), camps:clone(data.camps),
+    expenses:Object.values(data.expenses).map(clone), persistent,
+    connection:{...connection,pending:Object.keys(data.outbox).length}, profile};
+}
+export function getAttachments() { return attachments.map(x => ({...x})); }
+export function onChange(fn) {
+  if (typeof fn !== 'function') throw Error('변경 알림 함수가 필요합니다.');
+  subscribers.add(fn);
+  return () => subscribers.delete(fn);
+}
+function emit() {
+  for (const fn of subscribers) {try {fn(getState());} catch (error) {console.error('Notebook listener failed',error);}}
+}
+function idbRequest(store, operation, ...args) {
+  return new Promise((resolve,reject) => {
+    if (!db) return reject(Error('이 브라우저에서 파일 저장소를 사용할 수 없습니다.'));
+    const tx = db.transaction(store,['put','delete'].includes(operation) ? 'readwrite' : 'readonly');
+    const request = tx.objectStore(store)[operation](...args);
+    tx.oncomplete = () => resolve(request.result);
+    tx.onerror = tx.onabort = () => reject(tx.error || Error('기기 저장에 실패했습니다.'));
+  });
+}
+function openDatabase() {
+  return new Promise(resolve => {
+    let done = false, request;
+    const finish = value => {if (!done) {done=true;resolve(value);} else if(value) value.close();};
+    try {
+      request = indexedDB.open(DATABASE,2);
+      request.onupgradeneeded = () => {
+        const connection = request.result;
+        if (!connection.objectStoreNames.contains('checks')) connection.createObjectStore('checks');
+        if (!connection.objectStoreNames.contains('attachments')) connection.createObjectStore('attachments',{keyPath:'id'});
+        if (!connection.objectStoreNames.contains('notebook')) connection.createObjectStore('notebook');
+      };
+      request.onsuccess = () => {
+        request.result.onversionchange = () => request.result.close();
+        finish(request.result);
+      };
+      request.onerror = () => finish(null);
+      request.onblocked = () => finish(null);
+    } catch {finish(null);}
+  });
+}
+async function loadProfile(nextProfile, stillCurrent = () => true) {
+  let saved;
+  try {saved = db ? await idbRequest('notebook','get',nextProfile) : JSON.parse(localStorage.getItem(FALLBACK_KEY+nextProfile)||'null');} catch {saved=null;}
+  const loaded = saved && ['checks','notes','camps','expenses','outbox'].every(k=>saved[k] && typeof saved[k]==='object' && !Array.isArray(saved[k])) ? saved : blank();
+  if (!saved && nextProfile==='local' && db) {
+    const [keys,values] = await Promise.all([idbRequest('checks','getAllKeys'),idbRequest('checks','getAll')]);
+    loaded.checks = Object.fromEntries(keys.flatMap((k,i)=>{try{return [[key(k),!!values[i]]];}catch{return [];}}));
+  }
+  const loadedAttachments=db?(await idbRequest('attachments','getAll')).filter(x=>(x.profile||'local')===nextProfile).map(x=>({...x,storageId:x.id,id:x.attachmentId||x.id})):[];
+  if(!stillCurrent()) throw Error('연결 상태가 바뀌어 이전 작업을 중단했습니다.');
+  profile=nextProfile;data=loaded;attachments=loadedAttachments;
+  revision=Math.max(revision,...Object.values(data.outbox).map(x=>Number.isFinite(x.clientUpdatedAt)?x.clientUpdatedAt:0));
+}
+async function persist() {
+  try {
+    if (db) await idbRequest('notebook','put',clone(data),profile);
+    else localStorage.setItem(FALLBACK_KEY+profile,JSON.stringify(data));
+    persistent=true;
+  } catch {
+    persistent=false;
+    connection={...connection,error:'이 기기에 저장하지 못했습니다. 백업 파일을 내려받으세요.'};
+    emit();
+    throw Error(connection.error);
+  }
+}
+export function initStore() {
+  if(!initialized) initialized=(async()=>{
+    db=await openDatabase();
+    try {await loadProfile('local');await persist();} catch {persistent=false;}
+    if(typeof window!=='undefined') window.addEventListener('online',()=>{if(cloud) void syncNow().catch(()=>{});});
+    emit();return getState();
+  })();
+  return initialized;
+}
+const recordId = (kind,id) => kind+'__'+encodeURIComponent(id);
+function writable(kind) {
+  if(switchingProfile) throw Error('계정을 연결하는 중입니다. 잠시 후 다시 저장하세요.');
+  if(cloud && ['camp','expense'].includes(kind) && !['owner','editor'].includes(connection.role)) throw Error('공동 기록을 변경할 수 있는 권한이 없습니다.');
+}
+async function mutate(kind,id,value,deleted=false,expectedProfile) {
+  await initStore(); id=key(id);writable(kind);
+  if(expectedProfile!==undefined&&expectedProfile!==profile) throw Error('메모를 작성한 계정이 바뀌었습니다. 원래 계정으로 돌아가 저장하세요.');
+  const bucket={check:'checks',note:'notes',camp:'camps',expense:'expenses'}[kind];
+  if(deleted) delete data[bucket][id]; else data[bucket][id]=value;
+  // Device-only records are not silently uploaded into a newly signed-in account.
+  if(cloud) data.outbox[recordId(kind,id)]={kind,key:id,value:deleted?null:value,deleted,clientUpdatedAt:nextRevision()};
+  await persist();
+  if(profile==='local' && kind==='check' && db) await idbRequest('checks','put',value,id);
+  emit();
+  if(cloud) void flushOutbox();
+  return {savedLocally:true,cloud:cloud?'pending':'off'};
+}
+export async function setCheck(id,value) {if(typeof value!=='boolean') throw Error('완료 표시는 true/false 값이 필요합니다.');return mutate('check',id,value);}
+export async function setNote(id,value,options={}) {return mutate('note',id,textValue(value,12000,'메모'),false,options.expectedProfile);}
+export async function selectCamp(id,value) {return mutate('camp',id,textValue(String(value),200,'야영장'));}
+export async function setExpense(record) {const item=expenseValue(record);await mutate('expense',item.id,item);return item;}
+export async function deleteExpense(id) {return mutate('expense',id,null,true);}
+export async function addAttachment(record) {
+  await initStore();
+  writable('attachment');
+  if(!record?.blob || !(record.blob instanceof Blob) || !FILE_TYPES.has(record.blob.type) || record.blob.size<=0 || record.blob.size>FILE_LIMIT) throw Error('10MB 이하의 PDF, JPG, PNG, WebP 파일을 선택하세요.');
+  const saved={id:key(record.id||crypto.randomUUID()),name:textValue(String(record.name||'여행 서류'),250,'파일명'),date:textValue(String(record.date||''),30,'날짜'),blob:record.blob,profile,storageScope:'device',createdAt:Date.now()};
+  saved.storageId=profile==='local'?saved.id:profile+'::'+saved.id;
+  await idbRequest('attachments','put',{...saved,id:saved.storageId,attachmentId:saved.id});
+  if(saved.profile!==profile) throw Error('계정이 바뀌었습니다. 파일은 추가를 시작한 기기 프로필에 보관했습니다.');
+  attachments=attachments.filter(x=>x.id!==saved.id).concat(saved);emit();return saved;
+}
+export async function deleteAttachment(id) {
+  writable('attachment');
+  const originalProfile=profile;
+  id=key(id);
+  const file=attachments.find(x=>x.id===id);
+  if(!file) throw Error('이 기기의 해당 파일을 찾지 못했습니다.');
+  await idbRequest('attachments','delete',file.storageId||file.id);
+  if(originalProfile===profile) {attachments=attachments.filter(x=>x.id!==id);emit();}
+}
+export async function exportData() {
+  await initStore();
+  return {format:'hanstrip-notebook',version:2,tripId,exportedAt:new Date().toISOString(),
+    checks:clone(data.checks),notes:clone(data.notes),camps:clone(data.camps),expenses:Object.values(data.expenses).map(clone),
+    attachmentPolicy:'첨부파일 원본은 포함되지 않습니다. 원본 PDF·사진을 별도로 보관하세요.',
+    attachments:attachments.map(({id,name,date,blob})=>({id,name,date,size:blob.size,type:blob.type}))};
+}
+export async function importData(input) {
+  await initStore();
+  if(!input||input.format!=='hanstrip-notebook'||input.version!==2||input.tripId!==tripId) throw Error('이 여행 수첩의 v2 백업 파일을 선택하세요.');
+  const actions=[];
+  for(const [bucket,kind] of [['checks','check'],['notes','note'],['camps','camp']]) {
+    const values=input[bucket];
+    if(!values||typeof values!=='object'||Array.isArray(values)||Object.keys(values).length>1000) throw Error('백업 파일의 항목 형식 또는 개수를 확인하세요.');
+    for(const [id,value] of Object.entries(values)) {
+      key(id);writable(kind);
+      if(kind==='check'&&typeof value!=='boolean') throw Error('백업 파일의 완료 표시가 잘못되었습니다.');
+      if(kind==='note') textValue(value,12000,'백업 메모');
+      if(kind==='camp') textValue(value,200,'백업 야영장');
+      actions.push([kind,id,value]);
+    }
+  }
+  if(!Array.isArray(input.expenses)||input.expenses.length>2000) throw Error('백업 파일의 경비 형식을 확인하세요.');
+  for(const item of input.expenses) {const value=expenseValue(item);writable('expense');actions.push(['expense',value.id,value]);}
+  // Validate the entire import before changing any local data. Merge preserves other records.
+  for(const [kind,id,value] of actions) {
+    data[{check:'checks',note:'notes',camp:'camps',expense:'expenses'}[kind]][id]=value;
+    if(cloud) data.outbox[recordId(kind,id)]={kind,key:id,value,deleted:false,clientUpdatedAt:nextRevision()};
+  }
+  await persist();emit();if(cloud) void flushOutbox();
+  return {imported:actions.length,attachmentsImported:0};
+}
+
+function cloudRecordPath(kind,id,session=cloud) {
+  const root=['trips',tripId];
+  return ['camp','expense'].includes(kind)?[...root,'shared',recordId(kind,id)]:[...root,'members',session.user.uid,'records',recordId(kind,id)];
+}
+async function flushOutbox() {
+  if(!cloud||connection.status!=='signed-in') return;
+  const currentCloud=cloud,currentProfile=profile;
+  if(flushingSessions.has(currentCloud)) {repeatFlushSessions.add(currentCloud);return;}
+  flushingSessions.add(currentCloud);
+  try {
+    for(const [id,item] of Object.entries(data.outbox)) {
+      if(cloud!==currentCloud||profile!==currentProfile) break;
+      const revision=item.clientUpdatedAt;
+      const reference=currentCloud.firestore.doc(currentCloud.db,...cloudRecordPath(item.kind,item.key,currentCloud));
+      await currentCloud.firestore.setDoc(reference,{
+        ...item,updatedBy:currentCloud.user.uid,updatedAt:currentCloud.firestore.serverTimestamp()
+      });
+      if(cloud!==currentCloud||profile!==currentProfile) break;
+      if(data.outbox[id]?.clientUpdatedAt===revision) delete data.outbox[id];
+      await persist();
+      // A peer update can arrive while our pending write suppresses snapshots.
+      // After acknowledgement, reconcile the server value when no newer local edit exists.
+      if(!data.outbox[id]) {
+        const latest=await currentCloud.firestore.getDocFromServer(reference);
+        if(cloud!==currentCloud||profile!==currentProfile) break;
+        if(latest.exists()&&!data.outbox[id]) {applyRemoteRecord(id,latest.data());await persist();}
+      }
+    }
+    if(cloud===currentCloud) connection={...connection,error:undefined};
+  } catch(error) {
+    if(cloud===currentCloud) connection={...connection,error:'동기화 대기 중입니다. 기기 저장은 유지됩니다.',lastErrorCode:error.code||'sync-failed'};
+  } finally {
+    flushingSessions.delete(currentCloud);emit();
+    if(repeatFlushSessions.delete(currentCloud)&&cloud===currentCloud) void flushOutbox();
+  }
+}
+function applyRemoteRecord(id,item,removed=false) {
+  if(!['check','note','camp','expense'].includes(item.kind)||!item.key||data.outbox[id]) return false;
+  try {
+    key(item.key);
+    if(recordId(item.kind,item.key)!==id) return false;
+    if(!removed&&!item.deleted) {
+      if(item.kind==='check'&&typeof item.value!=='boolean') return false;
+      if(item.kind==='note') textValue(item.value,12000,'원격 메모');
+      if(item.kind==='camp') textValue(item.value,200,'원격 야영장');
+      if(item.kind==='expense') {expenseValue(item.value);if(item.value.id!==item.key)return false;}
+    }
+  } catch {return false;}
+  const bucket={check:'checks',note:'notes',camp:'camps',expense:'expenses'}[item.kind];
+  if(removed||item.deleted) delete data[bucket][item.key];else data[bucket][item.key]=item.value;
+  return true;
+}
+function watchRecords(reference) {
+  const watchedCloud=cloud,watchedProfile=profile;
+  return cloud.firestore.onSnapshot(reference, snapshot=>{
+    if(cloud!==watchedCloud||profile!==watchedProfile) return;
+    let changed=false;
+    for(const change of snapshot.docChanges()) {
+      changed=applyRemoteRecord(change.doc.id,change.doc.data(),change.type==='removed')||changed;
+    }
+    if(changed) void persist().then(emit).catch(()=>{});
+  },error=>{if(cloud===watchedCloud) setConnection({status:'error',label:'원격 연결 확인 필요',error:'공유 권한 또는 네트워크를 확인하세요. 기기 기록은 보존됩니다.',lastErrorCode:error.code});});
+}
+export function connectCloud() {
+  if(connecting) return connecting;
+  connecting=connectCloudInternal().finally(()=>{connecting=null;});
+  return connecting;
+}
+async function connectCloudInternal() {
+  await initStore();
+  if(!configured) throw Error('Firebase 프로젝트가 아직 연결되지 않았습니다. 현재 기기 저장을 이용하세요.');
+  if(cloud && connection.status==='signed-in') return getState();
+  if(cloud) await disconnectCloud();
+  const attempt=++authEpoch;
+  const assertAttempt=()=>{if(attempt!==authEpoch)throw Error('로그인 요청이 취소되었습니다.');};
+  const base=`https://www.gstatic.com/firebasejs/${firebaseSdkVersion}/`;
+  let authSDK,auth;
+  try {
+    const [appSDK,authModule,firestore,storage]=await Promise.all([
+      import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js'),import(base+'firebase-storage.js')
+    ]);
+    assertAttempt();
+    authSDK=authModule;
+    const app=appSDK.getApps().find(a=>a.name==='hanstrip')||appSDK.initializeApp(firebaseConfig,'hanstrip');
+    auth=authSDK.getAuth(app);
+    await authSDK.setPersistence(auth,authSDK.inMemoryPersistence);
+    const {user}=await authSDK.signInWithPopup(auth,new authSDK.GoogleAuthProvider());
+    assertAttempt();
+    const firestoreDB=firestore.getFirestore(app);
+    const member=await firestore.getDocFromServer(firestore.doc(firestoreDB,'trips',tripId,'members',user.uid));
+    assertAttempt();
+    if(!member.exists()||!['owner','editor','viewer'].includes(member.data().role)||member.data().active!==true) throw Error('등록된 여행 구성원만 연결할 수 있습니다. 관리자에게 Firebase UID를 전달하세요.');
+    cloud={authSDK,auth,firestore,db:firestoreDB,storage,bucket:storage.getStorage(app),user,unsubscribers:[]};
+    switchingProfile=true;
+    await loadProfile('cloud:'+firebaseConfig.projectId+':'+tripId+':'+user.uid,()=>attempt===authEpoch);
+    assertAttempt();switchingProfile=false;
+    setConnection({status:'signed-in',label:'Firebase 연결됨',uid:user.uid,role:member.data().role,error:undefined});
+    cloud.unsubscribers.push(watchRecords(firestore.collection(firestoreDB,'trips',tripId,'members',user.uid,'records')));
+    cloud.unsubscribers.push(watchRecords(firestore.collection(firestoreDB,'trips',tripId,'shared')));
+    void flushOutbox();
+    return getState();
+  }catch(error){
+    if(attempt!==authEpoch) {
+      if(authSDK&&auth&&!cloud) await authSDK.signOut(auth).catch(()=>{});
+      throw error;
+    }
+    switchingProfile=true;
+    if(cloud) for(const unsubscribe of cloud.unsubscribers) unsubscribe();
+    cloud=null;
+    if(authSDK&&auth) await authSDK.signOut(auth).catch(()=>{});
+    try {await loadProfile('local');} catch {profile='local';data=blank();attachments=[];persistent=false;}
+    switchingProfile=false;
+    setConnection({status:'error',label:'연결하지 못함 · 기기 저장 사용',uid:undefined,role:undefined,error:error.message||'Firebase 연결에 실패했습니다.',lastErrorCode:error.code});
+    throw error;
+  }
+}
+export async function disconnectCloud() {
+  ++authEpoch;switchingProfile=true;
+  if(cloud) {
+    const old=cloud;cloud=null;
+    for(const unsubscribe of old.unsubscribers) unsubscribe();
+    await old.authSDK.signOut(old.auth).catch(()=>{});
+  }
+  try {await loadProfile('local');} catch {profile='local';data=blank();attachments=[];persistent=false;}
+  switchingProfile=false;
+  connection={status:configured?'configured':'local-only',label:configured?'로그아웃 · 이 기기에 저장':'이 기기에 저장',pending:0};
+  connectionStatus=connection.status;emit();return getState();
+}
+export async function syncNow() {if(!cloud) throw Error('로그인 후 동기화할 수 있습니다.');if(connection.status!=='signed-in') throw Error('연결을 다시 확인하려면 로그아웃 후 로그인하세요.');await flushOutbox();return getState();}
+
+/** Explicit file actions; adding a local attachment never uploads it automatically. */
+function fileSession() {
+  if(!cloud||connection.status!=='signed-in'||switchingProfile) throw Error('로그인 후 파일을 이용할 수 있습니다.');
+  return {session:cloud,profile};
+}
+function assertFileSession(context) {
+  if(cloud!==context.session||profile!==context.profile||connection.status!=='signed-in'||switchingProfile) throw Error('계정이 바뀌어 이전 파일 작업을 중단했습니다.');
+}
+export async function uploadAttachment(id) {
+  const context=fileSession(),session=context.session;
+  const file=attachments.find(x=>x.id===id);
+  if(!file) throw Error('현재 기기에 파일이 없습니다.');
+  const path=`trips/${tripId}/documents/${session.user.uid}/${key(id)}`;
+  await session.storage.uploadBytes(session.storage.ref(session.bucket,path),file.blob,{contentType:file.blob.type});
+  assertFileSession(context);
+  const metadata={name:file.name,date:file.date,size:file.blob.size,contentType:file.blob.type,storagePath:path,ownerUid:session.user.uid,updatedAt:session.firestore.serverTimestamp()};
+  await session.firestore.setDoc(session.firestore.doc(session.db,'trips',tripId,'members',session.user.uid,'files',id),metadata);
+  assertFileSession(context);
+  return {id,uploaded:true};
+}
+export async function getCloudAttachments() {
+  if(!cloud) return [];
+  const context=fileSession(),session=context.session;
+  const snapshot=await session.firestore.getDocs(session.firestore.collection(session.db,'trips',tripId,'members',session.user.uid,'files'));
+  assertFileSession(context);
+  return snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+}
+export async function downloadAttachment(id) {
+  const context=fileSession(),session=context.session;
+  const snapshot=await session.firestore.getDocFromServer(session.firestore.doc(session.db,'trips',tripId,'members',session.user.uid,'files',key(id)));
+  assertFileSession(context);
+  if(!snapshot.exists()) throw Error('원격 파일을 찾지 못했습니다.');
+  const metadata=snapshot.data();
+  const blob=await session.storage.getBlob(session.storage.ref(session.bucket,metadata.storagePath),FILE_LIMIT);
+  assertFileSession(context);
+  return addAttachment({id,name:metadata.name,date:metadata.date,blob});
+}

@@ -1,0 +1,20 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function ownsMemberArea(tripId,uid) {
+      return request.auth != null && request.auth.uid == uid
+        && firestore.exists(/databases/(default)/documents/trips/$(tripId)/members/$(uid))
+        && firestore.get(/databases/(default)/documents/trips/$(tripId)/members/$(uid)).data.active == true
+        && firestore.get(/databases/(default)/documents/trips/$(tripId)/members/$(uid)).data.role in ['owner','editor','viewer'];
+    }
+    match /trips/{tripId}/documents/{uid}/{fileId} {
+      allow read: if ownsMemberArea(tripId,uid);
+      allow create, update: if ownsMemberArea(tripId,uid)
+        && request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType in ['application/pdf','image/jpeg','image/png','image/webp'];
+      allow delete: if ownsMemberArea(tripId,uid);
+    }
+    match /{path=**} { allow read, write: if false; }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {"collectionGroup":"records","fieldPath":"value","indexes":[]},
+    {"collectionGroup":"shared","fieldPath":"value","indexes":[]}
+  ]
+}

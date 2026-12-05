@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function member(tripId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid)).data.role in ['owner','editor','viewer'];
+    }
+    function editor(tripId) {
+      return member(tripId)
+        && get(/databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid)).data.role in ['owner','editor'];
+    }
+    function shortText(value,max) { return value is string && value.size() <= max; }
+    function expense(value) {
+      return value is map
+        && value.keys().hasAll(['id','date','label','amount','currency','category','note'])
+        && value.keys().hasOnly(['id','date','label','amount','currency','category','note'])
+        && shortText(value.id,120) && shortText(value.date,30)
+        && shortText(value.label,200) && shortText(value.category,50) && shortText(value.note,2000)
+        && value.amount is number && value.amount >= 0 && value.amount <= 1000000000
+        && value.currency in ['NZD','KRW','CNY','USD'];
+    }
+    function record() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['kind','key','value','deleted','clientUpdatedAt','updatedBy','updatedAt'])
+        && d.keys().hasOnly(['kind','key','value','deleted','clientUpdatedAt','updatedBy','updatedAt'])
+        && shortText(d.key,120) && d.key.size() > 0
+        && !(d.key in ['__proto__','constructor','prototype'])
+        && d.deleted is bool && d.clientUpdatedAt is number
+        && d.updatedBy == request.auth.uid && d.updatedAt == request.time
+        && ((d.deleted == true && d.value == null)
+          || (d.deleted == false && (
+            (d.kind == 'check' && d.value is bool)
+            || (d.kind == 'note' && shortText(d.value,12000))
+            || (d.kind == 'camp' && shortText(d.value,200))
+            || (d.kind == 'expense' && expense(d.value) && d.value.id == d.key)
+          )));
+    }
+    function fileMetadata(tripId,uid,fileId) {
+      let d = request.resource.data;
+      return d.keys().hasAll(['name','date','size','contentType','storagePath','ownerUid','updatedAt'])
+        && d.keys().hasOnly(['name','date','size','contentType','storagePath','ownerUid','updatedAt'])
+        && shortText(d.name,250) && shortText(d.date,30)
+        && d.size is number && d.size > 0 && d.size <= 10 * 1024 * 1024
+        && d.contentType in ['application/pdf','image/jpeg','image/png','image/webp']
+        && d.ownerUid == uid && d.updatedAt == request.time
+        && d.storagePath == 'trips/' + tripId + '/documents/' + uid + '/' + fileId;
+    }
+
+    match /trips/{tripId} {
+      allow get: if member(tripId);
+      allow list, create, update, delete: if false;
+      match /members/{uid} {
+        // Console/Admin SDK provisions membership. No browser can grant roles.
+        allow get: if signedIn() && request.auth.uid == uid;
+        allow list, create, update, delete: if false;
+        match /records/{recordId} {
+          allow read: if member(tripId) && request.auth.uid == uid;
+          allow create, update: if member(tripId) && request.auth.uid == uid
+            && request.resource.data.kind in ['check','note'] && record();
+          allow delete: if false;
+        }
+        match /files/{fileId} {
+          allow read: if member(tripId) && request.auth.uid == uid;
+          allow create, update: if member(tripId) && request.auth.uid == uid && fileMetadata(tripId,uid,fileId);
+          allow delete: if member(tripId) && request.auth.uid == uid;
+        }
+      }
+      match /shared/{recordId} {
+        allow read: if member(tripId);
+        allow create, update: if editor(tripId)
+          && request.resource.data.kind in ['camp','expense'] && record();
+        // An explicit tombstone keeps deletions synchronized to offline devices.
+        allow delete: if false;
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

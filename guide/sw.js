@@ -1,0 +1,6 @@
+const CACHE='hanstrip-guide-v26-1';
+const FILES=['./','./index.html','./style.css?v=26','./app.js?v=26','./storage.js','./firebase-config.js','./trip-data.json?v=26','./manifest.webmanifest','./assets/icon.svg','./assets/mount-cook.jpg'];
+const allowed=new Set(FILES.map(x=>new URL(x,self.registration.scope).pathname));
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hanstrip-guide-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',event=>{const url=new URL(event.request.url);if(event.request.method!=='GET'||url.origin!==location.origin||!allowed.has(url.pathname))return;event.respondWith(fetch(event.request).then(response=>{if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(event.request,copy)));}return response;}).catch(async()=>{const cached=await caches.match(event.request,{ignoreSearch:true});return cached||new Response('Offline asset unavailable',{status:503});}));});
