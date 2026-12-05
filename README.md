@@ -46,7 +46,7 @@ guide/trip-data.json           일정·관광·숙박·출처 데이터
 guide/storage.js              IndexedDB 및 선택적 Firebase 어댑터
 guide/firebase-config.js      기본 null, 아직 미연결
 guide/firebase-config.example.js
-guide/sw.js                   공개 일정 파일의 오프라인 캐시
+guide/sw.js                   이전 공개 화면 캐시 정리
 guide/manifest.webmanifest
 guide/assets/                 아이콘과 표지 사진
 firebase/                     DB·파일 권한 규칙과 연결 설명
@@ -63,9 +63,11 @@ Firebase 프로젝트는 아직 연결하지 않았습니다. 설정 전에는 S
 
 컬렉션 구조, 역할, Security Rules, 연결 순서, 충돌 처리와 남은 실제 연결 검증은 [Firebase 연결 설계](firebase/README.md)를 참고하세요. 서비스 계정 키는 이 저장소에 넣지 않습니다.
 
-## 오프라인 사용
+## 연결과 기기 보관
 
-처음 온라인으로 수첩을 연 뒤 공개 일정·화면·표지 사진을 캐시합니다. 재접속은 저장된 화면을 먼저 열고 공개 파일을 백그라운드에서 갱신합니다. 네트워크와 기기 저장소 응답에는 제한시간을 두어 로딩 화면이 무한 대기하지 않도록 했습니다. 외부 Google Drive 서류, Google Maps, 예약 사이트와 날씨·인증은 인터넷 연결이 필요합니다. 브라우저 데이터 삭제나 기기 변경 전에 백업을 보관하세요.
+일정 화면을 새로 열거나 외부 Google Drive 서류, Google Maps, 예약 사이트, 날씨·인증을 사용할 때 인터넷 연결이 필요합니다. 이미 연 화면의 체크·메모·추가 지출은 기기에 저장할 수 있습니다. 브라우저 데이터 삭제나 기기 변경 전에 백업을 보관하세요.
+
+공개 배포에서 재접속을 방해한 이전 화면 캐시를 정리하도록 했습니다. 정리 대상은 이 앱이 만든 공개 파일 캐시와 해당 서비스워커이며, 개인 기록이 있는 IndexedDB·localStorage는 삭제하지 않습니다. 네트워크와 기기 저장소 응답에도 제한시간을 둡니다.
 
 ## 표지 사진
 
