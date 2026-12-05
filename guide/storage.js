@@ -51,7 +51,8 @@ function setConnection(next) {
 export function getState() {
   return {checks:clone(data.checks), notes:clone(data.notes), camps:clone(data.camps),
     expenses:Object.values(data.expenses).map(clone), persistent,
-    connection:{...connection,pending:Object.keys(data.outbox).length}, profile};
+    connection:{...connection,pending:Object.keys(data.outbox).length}, profile,
+    backend:['indexeddb','localstorage'].includes(storageMode)?storageMode:'memory',attachmentsAvailable:!!db};
 }
 export function getAttachments() { return attachments.map(x => ({...x})); }
 export function onChange(fn) {
@@ -124,18 +125,39 @@ function openDatabase() {
   });
 }
 async function loadProfile(nextProfile, stillCurrent = () => true) {
-  let saved;
+  let saved,nextMode=storageMode,hasFallbackSnapshot=false;
   if(storageMode==='memory')saved=volatileProfiles.has(nextProfile)?clone(volatileProfiles.get(nextProfile)):null;
-  else saved = db ? await idbRequest('notebook','get',nextProfile) : JSON.parse(localStorage.getItem(FALLBACK_KEY+nextProfile)||'null');
-  if(saved&&!['checks','notes','camps','expenses','outbox'].every(k=>saved[k]&&typeof saved[k]==='object'&&!Array.isArray(saved[k])))throw storageFailure('INVALID_STORED_PROFILE','저장된 여행 기록의 형식을 확인하지 못했습니다.');
+  else {
+    let raw=null;
+    try {raw=localStorage.getItem(FALLBACK_KEY+nextProfile);} catch(error) {if(!db)throw error;}
+    // A fallback snapshot is authoritative for this profile, even after IDB recovers.
+    // Never silently replace newer fallback notes with the older IDB snapshot.
+    hasFallbackSnapshot=raw!==null;
+    if(hasFallbackSnapshot){saved=JSON.parse(raw);nextMode='localstorage';}
+    else if(db){saved=await idbRequest('notebook','get',nextProfile);nextMode='indexeddb';}
+    else {saved=null;nextMode='localstorage';}
+  }
+  if((saved||hasFallbackSnapshot)&&(!saved||!['checks','notes','camps','expenses','outbox'].every(k=>saved[k]&&typeof saved[k]==='object'&&!Array.isArray(saved[k]))))throw storageFailure('INVALID_STORED_PROFILE','저장된 여행 기록의 형식을 확인하지 못했습니다.');
   const loaded = saved && ['checks','notes','camps','expenses','outbox'].every(k=>saved[k] && typeof saved[k]==='object' && !Array.isArray(saved[k])) ? saved : blank();
-  if (!saved && nextProfile==='local' && db) {
+  if (!saved && nextProfile==='local' && db && nextMode==='indexeddb') {
     const [keys,values] = await Promise.all([idbRequest('checks','getAllKeys'),idbRequest('checks','getAll')]);
     loaded.checks = Object.fromEntries(keys.flatMap((k,i)=>{try{return [[key(k),!!values[i]]];}catch{return [];}}));
   }
-  const loadedAttachments=db?(await idbRequest('attachments','getAll')).filter(x=>(x.profile||'local')===nextProfile).map(x=>({...x,storageId:x.id,id:x.attachmentId||x.id})):[];
+  let loadedAttachments=[];
+  if(db){
+    const beforeAttachments={...connection};
+    try{loadedAttachments=(await idbRequest('attachments','getAll')).filter(x=>(x.profile||'local')===nextProfile).map(x=>({...x,storageId:x.id,id:x.attachmentId||x.id}));}
+    catch(error){
+      if(nextMode!=='localstorage')throw error;
+      // The text snapshot was already read safely from LS. An independent file
+      // read failure must not make those text records unwritable.
+      const old=db;db=null;try{old?.close();}catch{}
+      storageGuardError=null;connection=beforeAttachments;
+    }
+  }
   if(!stillCurrent()) throw Error('연결 상태가 바뀌어 이전 작업을 중단했습니다.');
-  profile=nextProfile;data=loaded;attachments=loadedAttachments;
+  profile=nextProfile;data=loaded;attachments=loadedAttachments;storageMode=nextMode;persistent=nextMode!=='memory';
+  if(!['signed-in','error'].includes(connection.status))connection={...connection,label:storageMode==='localstorage'?'텍스트 기기 저장':configured?'Firebase 설정 완료 · 로그인 전':'이 기기에 저장'};
   revision=Math.max(revision,...Object.values(data.outbox).map(x=>Number.isFinite(x.clientUpdatedAt)?x.clientUpdatedAt:0));
 }
 async function persist() {
@@ -144,7 +166,7 @@ async function persist() {
     throw storageGuardError||Error('기기 쓰기가 중단되어 임시로 보관했습니다. 백업 파일을 내려받으세요.');
   }
   try {
-    if (db) await idbRequest('notebook','put',clone(data),profile);
+    if (storageMode==='indexeddb'&&db) await idbRequest('notebook','put',clone(data),profile);
     else localStorage.setItem(FALLBACK_KEY+profile,JSON.stringify(data));
     persistent=true;
   } catch {
@@ -157,7 +179,9 @@ async function persist() {
 export function initStore() {
   if(!initialized) initialized=(async()=>{
     try {
-      db=await openDatabase();storageMode=db?'indexeddb':'localstorage';
+      try {db=await openDatabase();}
+      catch(error){if(error.code==='IDB_OPEN_TIMEOUT')db=null;else throw error;}
+      storageMode=db?'indexeddb':'localstorage';
       await loadProfile('local');persistent=true;
     } catch(error) {isolateDeviceStorage(error);}
     if(typeof window!=='undefined') window.addEventListener('online',()=>{if(cloud) void syncNow().catch(()=>{});});
@@ -178,7 +202,7 @@ async function mutate(kind,id,value,deleted=false,expectedProfile) {
   // Device-only records are not silently uploaded into a newly signed-in account.
   if(cloud) data.outbox[recordId(kind,id)]={kind,key:id,value:deleted?null:value,deleted,clientUpdatedAt:nextRevision()};
   await persist();
-  if(profile==='local' && kind==='check' && db) await idbRequest('checks','put',value,id);
+  if(profile==='local' && kind==='check' && db && storageMode==='indexeddb') await idbRequest('checks','put',value,id);
   emit();
   if(cloud) void flushOutbox();
   return {savedLocally:true,cloud:cloud?'pending':'off'};
@@ -365,7 +389,7 @@ export async function disconnectCloud() {
   }
   try {await loadProfile('local');} catch {profile='local';data=blank();attachments=[];persistent=false;}
   switchingProfile=false;
-  connection={status:configured?'configured':'local-only',label:configured?'로그아웃 · 이 기기에 저장':'이 기기에 저장',pending:0};
+  connection={status:configured?'configured':'local-only',label:storageMode==='localstorage'?'텍스트 기기 저장':configured?'로그아웃 · 이 기기에 저장':'이 기기에 저장',pending:0};
   connectionStatus=connection.status;emit();return getState();
 }
 export async function syncNow() {if(!cloud) throw Error('로그인 후 동기화할 수 있습니다.');if(connection.status!=='signed-in') throw Error('연결을 다시 확인하려면 로그아웃 후 로그인하세요.');await flushOutbox();return getState();}

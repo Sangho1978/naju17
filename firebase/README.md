@@ -11,10 +11,10 @@
 | 구분 | 현재 저장 위치 | Firebase 연결 후 | 읽기 / 쓰기 |
 |---|---|---|---|
 | 일자별 일정·관광·야영장 후보·출처 | 정적 JSON/JS | 계속 정적 파일 사용 | 누구나 읽기 / GitHub 배포 권한자 편집 |
-| 준비 완료 표시 | IndexedDB | 구성원별 `records` | 본인만 읽기·쓰기 |
-| 날짜별 개인 메모 | IndexedDB | 구성원별 `records` | 본인만 읽기·쓰기 |
-| 공동 야영장 후보 선택 | IndexedDB | 여행 `shared` | 구성원 읽기 / owner·editor 쓰기 |
-| 직접 입력한 실제 경비 | IndexedDB | 여행 `shared` | 구성원 읽기 / owner·editor 쓰기 |
+| 준비 완료 표시 | IndexedDB 또는 localStorage | 구성원별 `records` | 본인만 읽기·쓰기 |
+| 날짜별 개인 메모 | IndexedDB 또는 localStorage | 구성원별 `records` | 본인만 읽기·쓰기 |
+| 공동 야영장 후보 선택 | IndexedDB 또는 localStorage | 여행 `shared` | 구성원 읽기 / owner·editor 쓰기 |
+| 직접 입력한 실제 경비 | IndexedDB 또는 localStorage | 여행 `shared` | 구성원 읽기 / owner·editor 쓰기 |
 | 기존 예약증빙 링크 | 원래 접근권한을 가진 외부 파일 | 링크만 유지 | 원본 제공자의 권한 적용 |
 | 새 PDF·사진 | IndexedDB, 최대 10MB/개 | 명시적 업로드 시 Storage + 파일 메타데이터 | 활성 구성원 본인의 경로만 읽기·쓰기 |
 | 구성원·역할 | 없음 | `trips/{tripId}/members/{uid}` | 본인 역할 조회 / Console 또는 신뢰하는 서버만 변경 |
@@ -91,6 +91,8 @@ const state = getState();
 // state.expenses -> [{id,date,label,amount,currency,category,note}]
 // state.connection -> {status,label,pending,uid?,role?,error?}
 // state.persistent -> device save is available
+// state.backend -> indexeddb | localstorage | memory
+// state.attachmentsAvailable -> this profile can use device file storage
 
 await setCheck('v1-20-10', true);
 await setNote('2026-12-20', '07:50 리셉션 도착');
@@ -109,7 +111,7 @@ await setExpense({date:'2026-12-20',label:'저녁 장보기',amount:45,currency:
 
 로그인 전 기기 프로필과 로그인한 각 UID의 프로필은 구분한다. 파일의 IndexedDB 키도 프로필별로 구분하며, 다운로드 도중 계정이 바뀌면 이전 결과를 새 프로필로 가져오지 않는다. 회원 여부는 로그인할 때 서버에서 직접 확인한다. 로그인만으로 그 기기의 기존 메모·파일을 다른 사람의 계정에 자동 업로드하지 않는다. 기기 기록을 가져가려면 **로그인 전 ‘백업 내보내기’ → 로그인 → ‘백업 가져오기’**를 사용한다. 가져오기는 파일 전체를 검증한 뒤 ID별로 병합하며, 기존의 다른 기록을 지우지 않는다. 로그아웃하면 로그인 전 기기 프로필로 돌아온다.
 
-IndexedDB 열기와 각 트랜잭션은 3초가 지나면 중단한다. 초기 기록을 안전하게 읽지 못하면 기존 DB를 빈 기록으로 덮지 않고 연결을 닫으며, 상단에 저장 실패를 표시한다. 이때 새 입력은 메모리에만 남아 JSON 백업으로 내보낼 수 있고, 브라우저를 다시 열어 저장소가 정상인지 확인해야 한다. 초기화 자체는 기록을 다시 쓰지 않는다.
+IndexedDB 열기와 각 트랜잭션에는 3초 제한시간을 둔다. 열기 단계가 지연되면 텍스트 기록은 localStorage로 전환한다. 유효한 localStorage 스냅샷이 있는 프로필은 IndexedDB가 회복돼도 같은 스냅샷에서 기록을 이어가며, 예전 DB 내용을 덮거나 삭제하지 않는다. 파일 보관 가능 여부는 별도로 표시한다. 이미 열린 DB의 초기 기록을 안전하게 읽지 못한 경우에는 원본을 보호하기 위해 쓰기를 중단하고 저장 실패를 표시한다. 이때 새 입력은 메모리에만 남아 JSON 백업으로 내보낼 수 있다. 초기화 자체는 DB 기록을 다시 쓰지 않는다.
 
 기기 저장은 같은 브라우저·사이트 origin에서만 보인다. 브라우저 데이터 삭제, 다른 프로필, 비공개 모드 종료에 대비해 JSON 백업을 보관할 수 있다. 백업에는 첨부파일 이름·날짜·용량만 포함되며 PDF·사진 원본은 포함하지 않는다.
 
