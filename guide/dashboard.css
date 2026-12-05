@@ -223,3 +223,6 @@
  .dash-visit-weather{margin-top:18px}
 }
 @media print{.dash-heading-actions,.dash-weather-jump,.dash-fx-heading button{display:none}.dash-live-strip{grid-template-columns:1fr 1fr}}
+
+.dash-shortcuts a[href^="#checks"]{background:#edf9f7;border-color:#c3e5de;border-top-color:#2d9486;color:#1b615a}
+.dash-shortcuts a[href^="#checks"] .icon{color:#1f8273}

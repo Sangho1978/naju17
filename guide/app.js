@@ -3,13 +3,15 @@ import * as store from './storage.js?v=29.0';
 import {legacyReturnDestination} from './entry-routing.js?v=30.0';
 import {firebaseConfig,cloudDeployment} from './firebase-config.js?v=29.0';
 import {cloudStatusLabel,renderCloudConnection,renderBackendInfo} from './cloud-ui.js?v=30.0';
-import {renderDashboard,hydrateDashboard,cleanupDashboard,dashboardSelection} from './dashboard.js?v=32.0';
+import {renderDashboard,hydrateDashboard,cleanupDashboard,dashboardSelection} from './dashboard.js?v=33.0';
 import {renderStays,renderStayDetail,buildStayEntries} from './stays-ui.js?v=27.0';
 import {initNotifications,renderNotifications,bindNotifications,refreshNotificationProfile} from './notifications.js?v=29.0';
 import * as deviceAuth from './device-auth.js?v=28.0';
 import {renderLoginPage,bindLoginPage} from './login-ui.js?v=31.0';
 import {initPWA} from './pwa.js?v=28.0';
 import {renderDayWeather,hydrateDayWeather} from './weather-ui.js?v=32.0';
+import {renderPreparation,bindPreparation} from './prep-ui.js?v=33.0';
+import {prepData} from './prep-data.js?v=33.0';
 
 const app=document.getElementById('app');
 const postLoginDestination=legacyReturnDestination(location.href,location.search);
@@ -34,7 +36,7 @@ const expenseDrafts=new Map();
 const disclosureState=new Map();
 let lastRenderedRoute='';
 let authSession=null,authTransition=false,authWork=Promise.resolve(),authEpoch=0;
-let cleanupLogin,cleanupInstall,cleanupDayWeather,lastLoginError='',legacySnapshot=null,legacyAttachments=[],legacyCount=0;
+let cleanupLogin,cleanupInstall,cleanupDayWeather,cleanupPreparation,lastLoginError='',legacySnapshot=null,legacyAttachments=[],legacyCount=0;
 const uiContext=()=>({data,state,esc,external,icon,badge,chosenCamp,campGroup,sleepOf,docsFor,docRows,heading,panel,checkRows,short,fmt,mapURL,campCard,sources,stayEntryFor:d=>buildStayEntries(uiContext()).find(entry=>entry.days.some(x=>x.id===d.id))});
 const legacyCampNames={
   'tekapo-1':'Lake McGregor Campervan Site','tekapo-2':'Lakes Edge Holiday Park','tekapo-3':'Fairlie Holiday Park',
@@ -95,6 +97,7 @@ function scheduleStoreRender(){
 }
 function storeChanged(){updateStatus();scheduleStoreRender();}
 function releaseView(){
+  cleanupPreparation?.();cleanupPreparation=null;
   cleanupLogin?.();cleanupLogin=null;cleanupInstall?.();cleanupInstall=null;
   cleanupDashboard();cleanupDayWeather?.();cleanupDayWeather=null;clearTimeout(storeRenderTimer);needsStoreRender=false;
   urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
@@ -183,9 +186,9 @@ function docsFor(d){return data.docs.filter(r=>r[3].includes(d.date));}
 function docRows(rows){return rows.map(([name,id,type,dates])=>`<a class="doc-row" href="https://drive.google.com/file/d/${encodeURIComponent(id)}/view" target="_blank" rel="noopener noreferrer">${icon('docs')}<span><b>${esc(name)}</b><small>${esc(type)} · ${esc(dates.join(' · '))}</small></span></a>`).join('');}
 function localDocRows(rows){return rows.map(f=>{const url=URL.createObjectURL(f.blob);urls.push(url);return `<div class="doc-row">${icon('docs')}<a href="${esc(url)}" target="_blank" rel="noopener"><b>${esc(f.name)}</b><small>${esc(f.date)} · 이 기기 파일</small></a><button class="btn small danger" data-delete-file="${esc(f.id)}" aria-label="${esc(f.name)} 기기 보관 삭제">삭제</button></div>`;}).join('');}
 function dateStrip(d){return `<div class="date-strip" aria-label="날짜 이동">${data.days.map(x=>`<a href="#day/${x.dayIndex}" ${x.id===d.id?'aria-current="date"':''}><b>${x.date}</b>${x.dow}요일</a>`).join('')}</div>`;}
-function meals(d){return Object.entries(d.meals).map(([k,v])=>`<div class="meal-row"><strong>${({breakfast:'아침',lunch:'점심',dinner:'저녁'})[k]}</strong><span>${esc(v)}</span></div>`).join('');}
+function meals(d){const plan=prepData.mealPlan.find(p=>p.dayIndex===d.dayIndex),menu=plan?{breakfast:plan.breakfast,lunch:plan.lunch,dinner:plan.dinner}:d.meals;return Object.entries(menu).map(([k,v])=>`<div class="meal-row"><strong>${({breakfast:'아침',lunch:'점심',dinner:'저녁'})[k]}</strong><span>${esc(v)}</span></div>`).join('')+(plan?`<p class="meta">성인 3인 장보기 기준 제안 · <a class="text-link" href="#food/${d.dayIndex}">하루 식단·장보기</a></p>`:'');}
 function home(arg=''){return renderDashboard(uiContext(),arg);}
-function resourceGrid(){return `<div class="resource-grid"><a class="resource-card journal-resource" href="${JOURNAL_URL}" target="_blank" rel="noopener noreferrer">${icon('journal')}<span><b>공개 여행일지</b><small>매일의 사진과 이야기</small></span></a>${[['notifications','설치·알림','앱 설치와 일정 알림'],['docs','서류함','예약·결제 증빙 22건'],['budget','경비 기록','확인액과 추가 지출'],['food','식사·장보기','날짜별 식사와 기존 자료'],['checks','준비물·확인','예약·차량·여행 준비'],['map','지도·동선','방문지와 길찾기'],['settings','저장·동기화','기기 저장과 백업']].map(([id,title,desc])=>`<a class="resource-card" href="#${id}">${icon(id)}<span><b>${title}</b><small>${desc}</small></span></a>`).join('')}</div>`;}
+function resourceGrid(){return `<div class="resource-grid"><a class="resource-card journal-resource" href="${JOURNAL_URL}" target="_blank" rel="noopener noreferrer">${icon('journal')}<span><b>공개 여행일지</b><small>매일의 사진과 이야기</small></span></a>${[['checks/packing','준비물·장보기','3인 수량·식품 반입·가격 비교'],['notifications','설치·알림','앱 설치와 일정 알림'],['docs','서류함','예약·결제 증빙 22건'],['budget','경비 기록','확인액과 추가 지출'],['checks/meals','하루 식단','직접 준비·외식·투어 포함 식사'],['map','지도·동선','방문지와 길찾기'],['settings','저장·동기화','기기 저장과 백업']].map(([id,title,desc])=>`<a class="resource-card" href="#${id}">${icon(id.split('/')[0])}<span><b>${title}</b><small>${desc}</small></span></a>`).join('')}</div>`;}
 function daysPage(){return heading('19 DAYS ON THE ROAD','하루 일정','날짜를 열면 동선·관광·숙박·식사·서류를 함께 볼 수 있습니다.',`<a class="btn soft" href="#map">전체 지도</a>`)+`<div class="panel route-list">${data.days.map(d=>dayRow(d)).join('')}</div><p class="meta" style="margin-top:15px">운전시간은 계획용 근사값입니다. 사진 정차·식사·장보기·산책 시간은 별도로 확보합니다.</p>`;}
 function stayPanel(d){
   const entry=buildStayEntries(uiContext()).find(x=>(x.days||[]).some(day=>day.id===d.id)),g=campGroup(d),c=data.confirmedStays.find(x=>x.key===d.stay);
@@ -223,7 +226,12 @@ function docsPage(n=0){
   return heading('KEEP IT CLOSE','서류함','기존 예약 증빙과 기기에 추가한 파일을 날짜별로 모았습니다.')+`<div class="controls"><label for="doc-date">이용 날짜</label>${daySelect('doc-date',Number(n))}</div><div class="grid">${panel('예약·결제 증빙 '+rows.length+'건',`<p class="meta">Google Drive 원본을 엽니다. 해당 파일에 접근 권한이 있는 계정이 필요합니다.</p>${docRows(rows)||'<p class="empty">이 날짜에 연결된 예약 서류가 없습니다.</p>'}`)}${panel('내 기기에 보관',`<p class="meta">PDF·사진 원본은 파일 보관을 지원하는 브라우저에 저장됩니다. 파일당 최대 10MB. 다른 기기로 자동 전송되지 않습니다.</p>${!canStoreFiles?'<p class="notice-box">이 브라우저의 파일 보관 기능을 현재 사용할 수 없습니다. 기존 예약 서류는 Drive 링크로 열어주세요.</p>':d?`<label class="btn soft" style="cursor:pointer">${icon('docs')} 파일 추가<input class="sr-only" id="file-upload" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-day="${d.id}"></label>`:'<p class="notice-box">위에서 이용 날짜를 선택하면 파일을 추가할 수 있습니다.</p>'}${localDocRows(files)||`<p class="meta" style="margin-top:15px">${canStoreFiles?'추가한 기기 파일이 없습니다.':'저장된 기기 파일을 현재 불러올 수 없습니다.'}</p>`}`)}</div>`;
 }
 function checksPage(){const done=data.checks.filter(c=>state.checks[c.id]).length;return heading('BEFORE WE GO','준비물·확인할 일','권장 확인일 순서입니다. 완료 표시는 저장되며 언제든 다시 바꿀 수 있습니다.')+`<section class="panel"><div class="progress-row"><strong>${done} / ${data.checks.length} 완료</strong><span class="meta">예약·차량·이동 준비</span></div><div class="progress"><span style="width:${100*done/data.checks.length}%"></span></div>${checkRows([...data.checks].sort((a,b)=>a.due.localeCompare(b.due)))}</section>`;}
-function foodPage(n=0){const d=n?day(n):data.days[Math.max(2,todayIndex())];const foods=data.food.tastes.filter(t=>t.country==='nz');return heading('EAT WELL, TRAVEL WELL','식사·장보기','아침은 편하게, 점심은 가볍게, 저녁은 여유 있게.')+`<div class="controls"><label for="food-date">날짜</label>${daySelect('food-date',d.dayIndex,null)}</div><div class="grid">${panel(d.date+' 식사 계획',meals(d))}${panel('장보기 시점',`<p><b>12/15</b> 인수 후 첫 장보기<br><b>12/19·22</b> 테아나우·와나카에서 보충<br><b>12/24</b> 크리스마스 대비 26일까지 식품·연료 준비<br><b>12/28</b> 남은 식재료 정리</p><p class="meta">기존 레시피는 4인분 기준이 섞여 있습니다. 성인 3명 분량으로 조절하고 장보기 가격은 과거 조사값임을 확인하세요.</p><div class="actions"><a class="legacy-button" href="../legacy.html#nz-grocery-section" target="_blank" rel="noopener noreferrer">장보기 품목·계산</a><a class="legacy-button" href="../legacy.html#nz-planner-section" target="_blank" rel="noopener noreferrer">기존 식단 편집</a></div>`)}</div><div class="section-heading"><h2>그날의 식사 메모</h2></div><section class="panel"><form class="note-form" data-note-form="food-${d.id}"><label class="sr-only" for="meal-note">식사 메모</label><textarea id="meal-note" data-note="food-${d.id}" data-note-profile="${esc(state.profile)}" maxlength="12000" placeholder="오늘 장볼 것, 저녁 메뉴, 식당을 기록하세요.">${esc(noteValue('food-'+d.id))}</textarea><div class="actions"><button class="btn soft">메모 저장</button></div></form></section><div class="section-heading"><h2>남섬에서 맛보고 싶은 것</h2></div><div class="food-cards">${foods.filter(t=>t.days?.length).map(t=>`<article class="food-card"><h3>${esc(t.name)}</h3><p>${esc(t.description)}</p><label class="check-row"><input type="checkbox" data-check="taste-${esc(t.id)}" ${state.checks['taste-'+t.id]?'checked':''}><span class="check-title">맛봤어요</span></label></article>`).join('')}</div><div class="section-heading"><h2>간단한 캠퍼밴 요리</h2><a class="legacy-button" href="../legacy.html#nz-food-section" target="_blank" rel="noopener noreferrer">모든 요리·식당 자료</a></div><div class="food-cards">${data.food.recipes.slice(0,6).map(r=>`<article class="food-card"><h3>${esc(r.name)}</h3><span class="duration">약 ${r.mins}분 · 기존 4인분 재료 참고</span><details><summary>재료·만드는 순서</summary><ul>${r.ingredients.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><ol>${r.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details></article>`).join('')}</div>`;}
+function foodPage(n=0){
+ const d=n?day(n):data.days[Math.max(2,todayIndex())];
+ const view=renderPreparation(uiContext(),n?'meals':'shopping',n);
+ const notes=`<details class="panel section-disclosure" data-detail-key="food-records"><summary><h2>식사 메모·맛본 음식 기록</h2></summary><div class="disclosure-body"><div class="controls"><label for="food-date">날짜</label>${daySelect('food-date',d.dayIndex,null)}</div><form class="note-form" data-note-form="food-${d.id}"><label class="sr-only" for="meal-note">식사 메모</label><textarea id="meal-note" data-note="food-${d.id}" data-note-profile="${esc(state.profile)}" maxlength="12000" placeholder="오늘 장볼 것, 저녁 메뉴, 식당을 기록하세요.">${esc(noteValue('food-'+d.id))}</textarea><div class="actions"><button class="btn soft">메모 저장</button></div></form><div class="food-cards">${data.food.tastes.filter(t=>t.country==='nz'&&t.days?.length).map(t=>`<article class="food-card"><h3>${esc(t.name)}</h3><p>${esc(t.description)}</p><label class="check-row"><input type="checkbox" data-check="taste-${esc(t.id)}" ${state.checks['taste-'+t.id]?'checked':''}><span class="check-title">맛봤어요</span></label></article>`).join('')}</div><a class="legacy-button" href="../legacy.html#nz-food-section" target="_blank" rel="noopener noreferrer">기존 레시피 보기</a></div></details>`;
+ return view+notes;
+}
 function morePage(){return heading('EVERYTHING IN ONE PLACE','자료·준비','여행 중 필요한 자료와 기록을 여기서 찾으세요.')+resourceGrid()+`<div class="legacy-toolbar"><a class="legacy-button" href="../legacy.html" target="_blank" rel="noopener noreferrer" aria-label="기존 자료 보기 · 새 창">기존 자료 보기</a></div>`;}
 function settingsPage(){
   const s=state.connection;
@@ -273,14 +281,15 @@ function render(){
  const {page,arg}=route();currentPage=page;const active=page==='day'?'days':page==='stay'?'stays':['docs','checks','food','settings','sources','notifications'].includes(page)?'more':page;
  document.getElementById('desktop-nav').innerHTML=navItems.map(([k,t])=>`<a href="#${k}" ${k==='days'?'class="nav-priority"':''} ${active===k?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('')+`<a class="journal-nav" href="${JOURNAL_URL}" target="_blank" rel="noopener noreferrer">${icon('journal')}공개 여행일지</a>`;
  document.getElementById('mobile-nav').innerHTML=[['days','하루 일정'],['home','오늘 홈'],['stays','숙박'],['map','지도'],['more','더보기']].map(([k,t])=>`<a href="#${k}" ${k==='days'?'class="nav-priority"':''} ${(k===active||(k==='more'&&['tours','budget'].includes(active)))?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
- const views={home:()=>home(arg),days:daysPage,day:()=>dayDetail(arg),stays:()=>staysPage(arg),stay:()=>renderStayDetail(uiContext(),arg),notifications:()=>renderNotifications(uiContext(),arg),tours:()=>toursPage(Number(arg)||0),map:()=>mapPage(Number(arg)||0),budget:budgetPage,docs:()=>docsPage(Number(arg)||0),checks:checksPage,food:()=>foodPage(Number(arg)||0),more:morePage,settings:settingsPage,sources:sourcesPage};
+ const views={home:()=>home(arg),days:daysPage,day:()=>dayDetail(arg),stays:()=>staysPage(arg),stay:()=>renderStayDetail(uiContext(),arg),notifications:()=>renderNotifications(uiContext(),arg),tours:()=>toursPage(Number(arg)||0),map:()=>mapPage(Number(arg)||0),budget:budgetPage,docs:()=>docsPage(Number(arg)||0),checks:()=>renderPreparation(uiContext(),arg||'packing'),food:()=>foodPage(Number(arg)||0),more:morePage,settings:settingsPage,sources:sourcesPage};
  app.innerHTML=views[page]();lastRenderedRoute=page+'/'+arg;
  for(const element of app.querySelectorAll('details[data-detail-key]')){const open=disclosureState.get(lastRenderedRoute+'|'+element.dataset.detailKey);if(open!==undefined)element.open=open;}
- document.title=(page==='day'?day(arg).date+' '+day(arg).title:({home:'오늘 여행',days:'하루 일정',stays:'전체 숙박',stay:'숙박 상세',notifications:'설치·일정 알림',tours:'관광·체험',map:'여행 지도',budget:'경비와 기록',docs:'서류함',checks:'준비물·확인',food:'식사·장보기',more:'자료·준비',settings:'저장·동기화',sources:'정보 출처'})[page])+' · hansTrip';
+ document.title=(page==='day'?day(arg).date+' '+day(arg).title:({home:'오늘 여행',days:'하루 일정',stays:'전체 숙박',stay:'숙박 상세',notifications:'설치·일정 알림',tours:'관광·체험',map:'여행 지도',budget:'경비와 기록',docs:'서류함',checks:'여행 준비·장보기',food:'식사·장보기',more:'자료·준비',settings:'저장·동기화',sources:'정보 출처'})[page])+' · hansTrip';
  if(page==='day'){const activeDate=app.querySelector('.date-strip [aria-current]');if(activeDate){const strip=activeDate.parentElement;strip.scrollLeft=Math.max(0,activeDate.offsetLeft-strip.offsetLeft-strip.clientWidth/2+32);}cleanupDayWeather=hydrateDayWeather(app,uiContext(),day(arg));}
  if(page==='home')void hydrateDashboard(uiContext(),arg);
  if(page==='budget')restoreExpenseDraft();
  if(page==='notifications')cleanupInstall=bindNotifications(uiContext(),arg);
+ if(page==='checks'||page==='food')cleanupPreparation=bindPreparation(app,uiContext());
  refreshNotificationProfile(state);
  lastRenderedState=viewFingerprint(state);
 }
