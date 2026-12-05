@@ -1,7 +1,10 @@
-import * as store from './storage.js?v=27.0';
+import * as store from './storage.js?v=28.0';
 import {renderDashboard,hydrateDashboard,cleanupDashboard,dashboardSelection} from './dashboard.js?v=27.0';
 import {renderStays,renderStayDetail,buildStayEntries} from './stays-ui.js?v=27.0';
-import {initNotifications,renderNotifications,bindNotifications,refreshNotificationProfile} from './notifications.js?v=27.0';
+import {initNotifications,renderNotifications,bindNotifications,refreshNotificationProfile} from './notifications.js?v=28.0';
+import * as deviceAuth from './device-auth.js?v=28.0';
+import {renderLoginPage,bindLoginPage} from './login-ui.js?v=28.0';
+import {initPWA} from './pwa.js?v=28.0';
 
 const app=document.getElementById('app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,8 +20,11 @@ const navItems=[['home','오늘'],['days','하루 일정'],['stays','전체 숙�
 let data,state,urls=[],noticeTimer,weatherToken=0,currentPage='home';
 let noteRevision=0,expenseSaving=false,storeRenderTimer,needsStoreRender=false,lastRenderedState='';
 const pendingNotes=new Map(),noteSaves=new Map();
+const expenseDrafts=new Map();
 const disclosureState=new Map();
 let lastRenderedRoute='';
+let authSession=null,authTransition=false,authWork=Promise.resolve(),authEpoch=0;
+let cleanupLogin,cleanupInstall,lastLoginError='',legacySnapshot=null,legacyAttachments=[],legacyCount=0;
 const uiContext=()=>({data,state,esc,external,icon,badge,chosenCamp,campGroup,sleepOf,docsFor,docRows,heading,panel,checkRows,short,fmt,mapURL,campCard,sources,stayEntryFor:d=>buildStayEntries(uiContext()).find(entry=>entry.days.some(x=>x.id===d.id))});
 const legacyCampNames={
   'tekapo-1':'Lake McGregor Campervan Site','tekapo-2':'Lakes Edge Holiday Park','tekapo-3':'Fairlie Holiday Park',
@@ -71,13 +77,81 @@ function isEditing(){
     (active&&app.contains(active)&&active.matches('textarea,select,input:not([type="checkbox"]):not([type="file"]):not([type="submit"]):not([type="button"]),[contenteditable="true"]'));
 }
 function scheduleStoreRender(){
-  if(!data)return;
+  if(!data||!authSession||authTransition)return;
   needsStoreRender=needsStoreRender||viewFingerprint(store.getState())!==lastRenderedState;
   if(!needsStoreRender)return;
   clearTimeout(storeRenderTimer);
   storeRenderTimer=setTimeout(()=>{updateStatus();if(needsStoreRender&&!isEditing())render();},0);
 }
 function storeChanged(){updateStatus();scheduleStoreRender();}
+function releaseView(){
+  cleanupLogin?.();cleanupLogin=null;cleanupInstall?.();cleanupInstall=null;
+  cleanupDashboard();clearTimeout(storeRenderTimer);needsStoreRender=false;
+  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];weatherToken++;
+}
+function captureExpenseDraft(){
+  const form=app.querySelector('#expense-form[data-dirty="true"]');
+  if(form&&!expenseSaving)expenseDrafts.set(store.getState().profile,Object.fromEntries(new FormData(form)));
+}
+function restoreExpenseDraft(){
+  const form=app.querySelector('#expense-form'),draft=expenseDrafts.get(state.profile);
+  if(!form||!draft)return;
+  for(const [key,value] of Object.entries(draft))if(form.elements.namedItem(key))form.elements.namedItem(key).value=value;
+  form.dataset.dirty='true';
+}
+function renderLocked(){
+  document.body.classList.add('is-locked');
+  document.getElementById('schedule-alert')?.remove();
+  if(!authTransition&&app.querySelector('#device-login-form'))return;
+  releaseView();
+  document.title=(authTransition?'여행 수첩 준비':'로그인')+' · hansTrip';
+  if(authTransition){app.innerHTML='<section class="auth-loading" id="main-content" role="status"><img class="loading-mark" src="./assets/icon-192.png" alt=""><h1>내 여행 수첩을 여는 중</h1><p>이름별로 보관한 기록을 준비하고 있습니다.</p></section>';return;}
+  app.innerHTML=renderLoginPage({error:lastLoginError,legacyCount});
+  cleanupLogin=bindLoginPage({container:app,auth:deviceAuth,notify,onSubmit:async({registering,credentials,carryLegacy})=>{
+    history.replaceState(null,'','#home');
+    const next=await (registering?deviceAuth.registerDeviceAccount(credentials):deviceAuth.signInDeviceAccount(credentials));
+    await authWork;
+    if(!authSession||authSession.id!==next.id)throw Error('로그인을 마치지 못했습니다. 다시 시도해 주세요.');
+    if(registering&&carryLegacy&&legacySnapshot){
+      try{await store.importData(legacySnapshot);notify('기존 기기 기록을 내 수첩에 복사했습니다.');}
+      catch(error){notify('로그인했습니다. 기존 기록은 저장·백업에서 다시 가져올 수 있습니다. '+error.message);}
+    }
+    render();window.scrollTo(0,0);
+  }});
+  if(location.hash==='#install')requestAnimationFrame(()=>app.querySelector('[data-install-card]')?.scrollIntoView({block:'start'}));
+}
+function queueAuthSession(next){
+  const epoch=++authEpoch;
+  captureExpenseDraft();
+  authTransition=true;authSession=null;renderLocked();
+  const task=authWork.catch(()=>{}).then(async()=>{
+    await flushPendingNotes();
+    if(epoch!==authEpoch)return;
+    if(store.getState().connection.status==='signed-in')await store.disconnectCloud();
+    if(epoch!==authEpoch)return;
+    if(next)await store.activateDeviceProfile(next.id);
+    if(epoch!==authEpoch)return;
+    authSession=next;authTransition=false;lastLoginError='';
+    disclosureState.clear();lastRenderedRoute='';lastRenderedState='';
+    render();
+  });
+  authWork=task;
+  void task.catch(error=>{
+    if(epoch!==authEpoch)return;
+    authTransition=false;authSession=null;lastLoginError=error.message||'내 기록을 열지 못했습니다. 다시 로그인해 주세요.';
+    releaseView();app.innerHTML='';renderLocked();
+  });
+  return task;
+}
+async function logout(){
+  if(authTransition)return;
+  try{
+    if(expenseSaving){notify('지출을 저장하는 중입니다. 잠시 후 로그아웃해 주세요.');return;}
+    if(app.querySelector('#expense-form[data-dirty="true"]')){notify('입력 중인 지출을 먼저 저장해 주세요.');return;}
+    await flushPendingNotes();deviceAuth.signOutDeviceAccount();await authWork;
+    history.replaceState(null,'','#home');window.scrollTo(0,0);
+  }catch(error){notify(error.message||'기록을 저장한 뒤 다시 로그아웃해 주세요.');}
+}
 const campKeys={s15:'tekapo',s21:'wanaka',s23:'haast',s24:'franz-josef',s26:'punakaiki',s27:'arthurs-pass',s28:'christchurch'};
 const notify=message=>{clearTimeout(noticeTimer);document.getElementById('notice').textContent=message;noticeTimer=setTimeout(()=>document.getElementById('notice').textContent='',5500);};
 const panel=(title,body,cls='')=>`<section class="panel ${cls}"><h2>${title}</h2>${body}</section>`;
@@ -139,10 +213,10 @@ function docsPage(n=0){
 function checksPage(){const done=data.checks.filter(c=>state.checks[c.id]).length;return heading('BEFORE WE GO','준비물·확인할 일','권장 확인일 순서입니다. 완료 표시는 저장되며 언제든 다시 바꿀 수 있습니다.')+`<section class="panel"><div class="progress-row"><strong>${done} / ${data.checks.length} 완료</strong><span class="meta">예약·차량·이동 준비</span></div><div class="progress"><span style="width:${100*done/data.checks.length}%"></span></div>${checkRows([...data.checks].sort((a,b)=>a.due.localeCompare(b.due)))}</section>`;}
 function foodPage(n=0){const d=n?day(n):data.days[Math.max(2,todayIndex())];const foods=data.food.tastes.filter(t=>t.country==='nz');return heading('EAT WELL, TRAVEL WELL','식사·장보기','아침은 편하게, 점심은 가볍게, 저녁은 여유 있게.')+`<div class="controls"><label for="food-date">날짜</label>${daySelect('food-date',d.dayIndex,null)}</div><div class="grid">${panel(d.date+' 식사 계획',meals(d))}${panel('장보기 시점',`<p><b>12/15</b> 인수 후 첫 장보기<br><b>12/19·22</b> 테아나우·와나카에서 보충<br><b>12/24</b> 크리스마스 대비 26일까지 식품·연료 준비<br><b>12/28</b> 남은 식재료 정리</p><p class="meta">기존 레시피는 4인분 기준이 섞여 있습니다. 성인 3명 분량으로 조절하고 장보기 가격은 과거 조사값임을 확인하세요.</p><div class="actions"><a class="btn soft" href="../legacy.html#nz-grocery-section">장보기 품목·계산</a><a class="btn" href="../legacy.html#nz-planner-section">기존 식단 편집</a></div>`)}</div><div class="section-heading"><h2>그날의 식사 메모</h2></div><section class="panel"><form class="note-form" data-note-form="food-${d.id}"><label class="sr-only" for="meal-note">식사 메모</label><textarea id="meal-note" data-note="food-${d.id}" data-note-profile="${esc(state.profile)}" maxlength="12000" placeholder="오늘 장볼 것, 저녁 메뉴, 식당을 기록하세요.">${esc(noteValue('food-'+d.id))}</textarea><div class="actions"><button class="btn soft">메모 저장</button></div></form></section><div class="section-heading"><h2>남섬에서 맛보고 싶은 것</h2></div><div class="food-cards">${foods.filter(t=>t.days?.length).map(t=>`<article class="food-card"><h3>${esc(t.name)}</h3><p>${esc(t.description)}</p><label class="check-row"><input type="checkbox" data-check="taste-${esc(t.id)}" ${state.checks['taste-'+t.id]?'checked':''}><span class="check-title">맛봤어요</span></label></article>`).join('')}</div><div class="section-heading"><h2>간단한 캠퍼밴 요리</h2><a class="text-link" href="../legacy.html#nz-food-section">모든 요리·식당 자료</a></div><div class="food-cards">${data.food.recipes.slice(0,6).map(r=>`<article class="food-card"><h3>${esc(r.name)}</h3><span class="duration">약 ${r.mins}분 · 기존 4인분 재료 참고</span><details><summary>재료·만드는 순서</summary><ul>${r.ingredients.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><ol>${r.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details></article>`).join('')}</div>`;}
 function morePage(){return heading('EVERYTHING IN ONE PLACE','자료·준비','여행 중 필요한 자료와 기록을 여기서 찾으세요.')+resourceGrid()+`<div class="section-heading"><h2>기존 전체 자료</h2></div><section class="panel"><p>항공 정보, 전체 경비 계산, 장보기 표, 식단 편집과 확대 지도는 기존 자료에도 보존했습니다.</p><div class="actions">${[['nz-air-section','항공·광저우'],['nz-budget-section','예상 경비 계산'],['nz-grocery-section','장보기 계산'],['nz-planner-section','식단 편집'],['nz-map-section','확대 지도·날씨']].map(([id,label])=>`<a class="btn" href="../legacy.html#${id}">${label}</a>`).join('')}</div></section>`;}
-function settingsPage(){const s=state.connection;return heading('SAVE YOUR JOURNEY','저장·백업·동기화','기기 저장, 계정 연결, Firebase 작업 위치를 확인합니다.')+`<section class="panel settings-section"><h2>현재 저장 상태</h2><p><span class="pill ${s.status==='signed-in'?'confirmed':'plan'}">${esc(s.label)}</span></p><p>${state.persistent?'체크·메모·후보·추가 경비는 현재 브라우저에 저장됩니다.':'기기 저장을 사용할 수 없습니다. 입력한 내용은 백업 파일로 내려받아 보관하세요.'}</p>${state.backend==='localstorage'?'<p class="meta">메모·체크·후보·경비는 브라우저의 대체 저장소에 보관합니다. 새로고침 후에도 유지되며 JSON 백업으로 옮길 수 있습니다.</p>':''}${s.pending?`<p class="notice-box">동기화 대기 ${s.pending}건 · 연결이 복구되면 다시 시도합니다.</p>`:''}${s.error?`<p class="notice-box">${esc(s.error)}</p>`:''}<p class="meta">일정 화면을 새로 열거나 외부 지도·상품·Drive 서류·날씨를 조회할 때 인터넷이 필요합니다. ${state.persistent?'이미 연 화면의 체크·메모는 현재 기기에 저장할 수 있습니다.':'현재 입력은 백업으로 내려받아 보관하세요.'}</p></section><section class="panel settings-section"><h2>내 기록 백업</h2><p>체크·메모·후보 선택·추가 지출을 JSON으로 내보내거나 같은 여행의 백업을 가져올 수 있습니다. 가져오기는 같은 항목을 갱신하며 다른 항목은 유지합니다.</p><p class="notice-box"><b>PDF·사진 원본은 JSON 백업에 포함되지 않습니다.</b> 원본 파일을 별도로 보관하세요.</p><div class="actions"><button class="btn primary" id="export-data">백업 내보내기</button><label class="btn" style="cursor:pointer">백업 가져오기<input id="import-data" class="sr-only" type="file" accept="application/json,.json"></label></div></section><section class="panel settings-section"><h2>계정 동기화</h2>${s.status==='local-only'?`<p>Firebase 연결은 아직 설정되지 않았습니다. ${state.persistent?'현재 기기 저장 기능은 사용할 수 있습니다.':'현재 기록은 백업으로 보관하세요.'}</p>`:s.status==='signed-in'?`<p>인증된 여행 구성원으로 연결되어 있습니다. 역할: ${esc(s.role)}. 체크·메모는 개인 기록, 후보·추가 경비는 여행 공동 기록입니다.</p><div class="actions"><button class="btn primary" id="sync-now">지금 동기화</button><button class="btn" id="disconnect-cloud">로그아웃</button></div>`:`<p>설정된 Firebase에 Google 계정으로 로그인합니다. 여행 구성원으로 등록된 계정만 연결할 수 있습니다.</p><p class="meta">기기의 기존 기록은 자동 업로드하지 않습니다. 로그인 전 백업을 내보낸 뒤 로그인한 상태에서 가져오면 옮길 수 있습니다.</p><div class="actions"><button class="btn primary" id="connect-cloud">Google 계정으로 연결</button></div>`}</section><section class="panel settings-section"><h2>Firebase 작업은 어디에 있나요?</h2><p><b>GitHub의 Sangho1978/naju17 저장소</b> 안에 연결 코드와 데이터베이스·알림 서버 설계를 작성했습니다. 현재 웹 설정은 비어 있어 Firebase Console의 실제 프로젝트·데이터베이스와 연결된 상태는 아닙니다.</p><div class="actions"><a class="btn soft" href="#notifications">앱 설치·일정 알림</a>${external('Firebase 작업 폴더','https://github.com/Sangho1978/naju17/tree/main/firebase')}${external('프런트 연결 설정','https://github.com/Sangho1978/naju17/blob/main/guide/firebase-config.js')}</div></section><details class="panel settings-section" data-detail-key="firebase-files"><summary>작성한 파일과 연결 순서</summary><div class="disclosure-body"><ul class="source-code-list"><li><code>guide/firebase-config.js</code><span>실제 프로젝트 설정을 넣을 위치 · 현재 null</span></li><li><code>guide/storage.js</code><span>기기 저장과 계정별 Firestore·Storage 연동</span></li><li><code>firebase/firestore.rules · storage.rules</code><span>여행 구성원과 개인 자료 접근 권한</span></li><li><code>firebase/functions/index.js</code><span>일정 알림 등록과 서버 푸시 발송</span></li><li><code>guide/notifications.js · sw.js</code><span>알림 설정 화면·휴대폰 푸시 수신</span></li><li><code>firebase/README.md · firebase.json</code><span>데이터 구조·설정·배포 순서</span></li></ul></div><p style="margin-top:16px">공개 여행안내는 정적 데이터, 개인 체크·메모와 공동 후보·경비는 Firestore, 비공개 첨부는 Storage로 나눴습니다. 비회원 접근과 브라우저에서의 권한 변경은 차단합니다.</p><div class="actions">${external('연결 가이드·데이터 구조','https://github.com/Sangho1978/naju17/blob/main/firebase/README.md')}${external('Firestore 규칙','https://github.com/Sangho1978/naju17/blob/main/firebase/firestore.rules')}</div><p class="meta" style="margin-top:12px">Firebase 프로젝트 연결·보안규칙 배포·실제 계정 동기화 검증은 설정 후 진행해야 합니다.</p></details>`;}
+function settingsPage(){const s=state.connection;return heading('SAVE YOUR JOURNEY','저장·백업·동기화','기기 저장, 계정 연결, Firebase 작업 위치를 확인합니다.')+`${accountPanel()}<section class="panel settings-section"><h2>현재 저장 상태</h2><p><span class="pill ${s.status==='signed-in'?'confirmed':'plan'}">${esc(s.label)}</span></p><p>${state.persistent?'체크·메모·후보·추가 경비는 현재 브라우저에 저장됩니다.':'기기 저장을 사용할 수 없습니다. 입력한 내용은 백업 파일로 내려받아 보관하세요.'}</p>${state.backend==='localstorage'?'<p class="meta">메모·체크·후보·경비는 브라우저의 대체 저장소에 보관합니다. 새로고침 후에도 유지되며 JSON 백업으로 옮길 수 있습니다.</p>':''}${s.pending?`<p class="notice-box">동기화 대기 ${s.pending}건 · 연결이 복구되면 다시 시도합니다.</p>`:''}${s.error?`<p class="notice-box">${esc(s.error)}</p>`:''}<p class="meta">일정 화면을 새로 열거나 외부 지도·상품·Drive 서류·날씨를 조회할 때 인터넷이 필요합니다. ${state.persistent?'이미 연 화면의 체크·메모는 현재 기기에 저장할 수 있습니다.':'현재 입력은 백업으로 내려받아 보관하세요.'}</p></section><section class="panel settings-section"><h2>내 기록 백업</h2><p>체크·메모·후보 선택·추가 지출을 JSON으로 내보내거나 같은 여행의 백업을 가져올 수 있습니다. 가져오기는 같은 항목을 갱신하며 다른 항목은 유지합니다.</p><p class="notice-box"><b>PDF·사진 원본은 JSON 백업에 포함되지 않습니다.</b> 원본 파일을 별도로 보관하세요.</p><div class="actions"><button class="btn primary" id="export-data">백업 내보내기</button><label class="btn" style="cursor:pointer">백업 가져오기<input id="import-data" class="sr-only" type="file" accept="application/json,.json"></label></div></section><section class="panel settings-section"><h2>계정 동기화</h2>${s.status==='local-only'?`<p>Firebase 연결은 아직 설정되지 않았습니다. ${state.persistent?'현재 기기 저장 기능은 사용할 수 있습니다.':'현재 기록은 백업으로 보관하세요.'}</p>`:s.status==='signed-in'?`<p>인증된 여행 구성원으로 연결되어 있습니다. 역할: ${esc(s.role)}. 체크·메모는 개인 기록, 후보·추가 경비는 여행 공동 기록입니다.</p><div class="actions"><button class="btn primary" id="sync-now">지금 동기화</button><button class="btn" id="disconnect-cloud">Google 계정 연결 해제</button></div>`:`<p>설정된 Firebase에 Google 계정으로 로그인합니다. 여행 구성원으로 등록된 계정만 연결할 수 있습니다.</p><p class="meta">기기의 기존 기록은 자동 업로드하지 않습니다. 로그인 전 백업을 내보낸 뒤 로그인한 상태에서 가져오면 옮길 수 있습니다.</p><div class="actions"><button class="btn primary" id="connect-cloud">Google 계정으로 연결</button></div>`}</section><section class="panel settings-section"><h2>Firebase 작업은 어디에 있나요?</h2><p><b>GitHub의 Sangho1978/naju17 저장소</b> 안에 연결 코드와 데이터베이스·알림 서버 설계를 작성했습니다. 현재 웹 설정은 비어 있어 Firebase Console의 실제 프로젝트·데이터베이스와 연결된 상태는 아닙니다.</p><div class="actions"><a class="btn soft" href="#notifications">앱 설치·일정 알림</a>${external('Firebase 작업 폴더','https://github.com/Sangho1978/naju17/tree/main/firebase')}${external('프런트 연결 설정','https://github.com/Sangho1978/naju17/blob/main/guide/firebase-config.js')}</div></section><details class="panel settings-section" data-detail-key="firebase-files"><summary>작성한 파일과 연결 순서</summary><div class="disclosure-body"><ul class="source-code-list"><li><code>guide/firebase-config.js</code><span>실제 프로젝트 설정을 넣을 위치 · 현재 null</span></li><li><code>guide/storage.js</code><span>기기 저장과 계정별 Firestore·Storage 연동</span></li><li><code>firebase/firestore.rules · storage.rules</code><span>여행 구성원과 개인 자료 접근 권한</span></li><li><code>firebase/functions/index.js</code><span>일정 알림 등록과 서버 푸시 발송</span></li><li><code>guide/notifications.js · sw.js</code><span>알림 설정 화면·휴대폰 푸시 수신</span></li><li><code>firebase/README.md · firebase.json</code><span>데이터 구조·설정·배포 순서</span></li></ul></div><p style="margin-top:16px">공개 여행안내는 정적 데이터, 개인 체크·메모와 공동 후보·경비는 Firestore, 비공개 첨부는 Storage로 나눴습니다. 비회원 접근과 브라우저에서의 권한 변경은 차단합니다.</p><div class="actions">${external('연결 가이드·데이터 구조','https://github.com/Sangho1978/naju17/blob/main/firebase/README.md')}${external('Firestore 규칙','https://github.com/Sangho1978/naju17/blob/main/firebase/firestore.rules')}</div><p class="meta" style="margin-top:12px">Firebase 프로젝트 연결·보안규칙 배포·실제 계정 동기화 검증은 설정 후 진행해야 합니다.</p></details>`;}
 function sourcesPage(){const all=[...data.attractions.flatMap(x=>x.sources),...data.campGroups.flatMap(g=>g.candidates.flatMap(c=>c.sources)),...data.milford.sources];const unique=[...new Map(all.map(s=>[s.url,s])).values()];return heading('SOURCES & NOTES','정보 출처','2026년 12월 5일 확인. 실시간 운영·공실은 방문 전 공식 안내를 확인하세요.')+`<section class="panel"><h2>일정과 예약 근거</h2><p>기존 v25 일정·22개 Drive 증빙 연결을 보존했습니다. 밀포드 12/20은 운영사 픽업 메일과 클룩 PDF 바우처를 대조했습니다. 중간 관광의 시각은 추천 계획이며 실제 운행·기상에 따라 조정합니다.</p><p>캠핑장 평판의 추천 비율은 CamperMate 표시값입니다. 전국 전체 인기순위나 별점으로 바꾸지 않았으며 조회 시점의 후기 수는 약수로 표시했습니다.</p><p>지도 점선은 방문지의 연결입니다. 차량 길이·도로 통제·교통을 반영한 실제 경로와 다를 수 있으므로 길찾기와 NZTA 안내를 확인합니다.</p></section><section class="panel stack"><h2>사진</h2><p>대표 사진: Bonito Coquito, <i>Hooker Valley Track, Mount Cook, New Zealand</i>, 2016년 10월 29일. 실제 방문일의 사진이나 실시간 현장 상태가 아닙니다. 웹 화면에서 크기·표시 영역을 조정했습니다.</p><div class="actions">${external('사진 원본·작가','https://commons.wikimedia.org/wiki/File:Hooker_Valley_Track,_Mount_Cook,_New_Zealand.jpg')}${external('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/')}</div></section><section class="panel stack"><h2>관광·캠핑장 근거 ${unique.length}개</h2><ul class="source-list">${unique.map(s=>`<li>${external(s.label,s.url,'')}</li>`).join('')}</ul></section>`;}
 async function weather(d){const target=document.getElementById('weather-'+d.dayIndex);if(!target)return;const token=++weatherToken;const point=d.primary;if(!point){target.innerHTML='<p class="meta">항공 이동일입니다. 항공사 운항 안내와 공항 날씨를 확인하세요.</p>';return;}const localToday=new Intl.DateTimeFormat('sv-SE',{timeZone:'Pacific/Auckland',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const delta=(Date.parse(d.id+'T12:00:00Z')-Date.parse(localToday+'T12:00:00Z'))/86400000;if(delta<0||delta>15){target.innerHTML=`<p class="meta">${d.date} 방문일은 현재 16일 예보 범위 밖입니다. 여행일이 가까워지면 다시 확인하세요.</p>${external('지역 예보 확인','https://www.metservice.com/','text-link')}`;return;}const key='wx26:'+d.id+':'+point.lat+':'+point.lon;let cached;try{cached=JSON.parse(sessionStorage.getItem(key)||'null');}catch{}try{let result=cached?.data;if(!cached||Date.now()-cached.time>30*60*1000){const u=new URL('https://api.open-meteo.com/v1/forecast');u.search=new URLSearchParams({latitude:point.lat,longitude:point.lon,daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',timezone:'Pacific/Auckland',forecast_days:'16'});const response=await fetch(u,{signal:AbortSignal.timeout(10000),credentials:'omit'});if(!response.ok)throw Error('weather');result=await response.json();try{sessionStorage.setItem(key,JSON.stringify({time:Date.now(),data:result}));}catch{}}if(token!==weatherToken||!document.contains(target))return;const i=result.daily?.time?.indexOf(d.id);if(i==null||i<0)throw Error('no date');const code=result.daily.weather_code[i];const label=code===0?'맑음':code<=3?'구름':code<50?'안개':code<70?'비':code<80?'눈':code<90?'소나기':'뇌우';const min=result.daily.temperature_2m_min[i],max=result.daily.temperature_2m_max[i],rain=result.daily.precipitation_probability_max[i];target.innerHTML=`<span class="pill plan">${d.date} 방문일 예보</span><div class="weather-values"><strong>${Math.round(min)}° / ${Math.round(max)}°</strong><span>${label}</span></div><p class="meta">${esc(point.name)} 인근 · 강수확률 ${rain??'–'}%<br>Open-Meteo 예보 · 날씨는 바뀔 수 있습니다.</p>${external('예보 제공','https://open-meteo.com/','text-link')}`;}catch{if(token===weatherToken&&document.contains(target))target.innerHTML=`<p class="meta">지금은 예보를 불러오지 못했습니다.</p>${external('MetService에서 확인','https://www.metservice.com/','text-link')}`;}}
-function route(){const [raw,arg]=location.hash.slice(1).split('/');return {page:['home','day','days','stays','stay','notifications','tours','map','budget','docs','checks','food','more','settings','sources'].includes(raw)?raw:'home',arg:arg||''};}
+function route(){const [raw,arg]=location.hash.slice(1).split('/');return {page:raw==='install'?'notifications':['home','day','days','stays','stay','notifications','tours','map','budget','docs','checks','food','more','settings','sources'].includes(raw)?raw:'home',arg:arg||''};}
 function updateStatus(){
   state=store.getState();
   const el=document.getElementById('save-status');
@@ -150,10 +224,22 @@ function updateStatus(){
   el.title=state.connection.error||(!state.persistent?'입력은 화면에 남아 있습니다. 백업을 내려받아 보관하세요.':'저장·백업 설정');
   el.dataset.state=!state.persistent||state.connection.status==='error'?'error':state.connection.status;
 }
+function downloadBackup(snapshot,prefix){
+  if(!snapshot)throw Error('백업할 기록이 없습니다.');
+  const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));
+  const link=document.createElement('a');link.href=url;link.download=prefix+'-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function accountPanel(){
+  const files=legacyAttachments.map(file=>{const url=URL.createObjectURL(file.blob);urls.push(url);return `<a class="doc-row" href="${esc(url)}" target="_blank" rel="noopener"><span><b>${esc(file.name)}</b><small>${esc(file.date)} · 이름 등록 전 보관한 원본 사본</small></span></a>`;}).join('');
+  return `<section class="panel settings-section account-panel"><div class="mini-heading"><h2>내 로그인</h2><span class="pill plan">이 기기 간편 로그인</span></div><p class="account-name">${esc(authSession.name)} 님</p><p>이름과 전화번호 뒤 4자리로 이 기기의 내 기록을 엽니다. ${authSession.remember?'로그인 유지는 최대 30일입니다.':'현재 브라우저 세션에서만 로그인을 유지합니다.'}</p><div class="actions"><button class="btn" id="account-logout">로그아웃·이름 바꾸기</button><a class="btn soft" href="#install">앱 설치</a></div><p class="meta">다른 기기에서는 처음 한 번 등록해야 합니다. 기록은 자동 동기화되지 않으며 아래 백업으로 옮길 수 있습니다. 이 로그인은 전화번호 소유 확인이나 Firebase 회원 인증을 대신하지 않습니다.</p></section>${legacyCount||legacyAttachments.length?`<details class="panel settings-section" data-detail-key="legacy-device-records"><summary>이름 등록 전 기기 기록 · ${legacyCount}개${legacyAttachments.length?' / 파일 '+legacyAttachments.length+'개':''}</summary><div class="disclosure-body"><p>기존 공용 기록의 원본을 보존했습니다. 필요한 경우 내 이름의 수첩으로 복사하거나 별도 백업을 받을 수 있습니다. 같은 항목은 기존 값으로 갱신되며, 파일은 아래에서 각각 저장하세요.</p><div class="actions"><button class="btn soft" id="import-legacy">내 기록으로 복사</button><button class="btn" id="export-legacy">기존 기록 백업</button></div>${files}</div></details>`:''}`;
+}
 function render(){
  if(!data)return;
+ if(!authSession||authTransition){renderLocked();return;}
+ document.body.classList.remove('is-locked');
+ document.getElementById('member-name').textContent=authSession.name+' 님';
  for(const element of app.querySelectorAll('details[data-detail-key]'))disclosureState.set(lastRenderedRoute+'|'+element.dataset.detailKey,element.open);
- cleanupDashboard();clearTimeout(storeRenderTimer);needsStoreRender=false;urls.forEach(u=>URL.revokeObjectURL(u));urls=[];weatherToken++;updateStatus();
+ captureExpenseDraft();releaseView();updateStatus();refreshNotificationProfile(state);
  const {page,arg}=route();currentPage=page;const active=page==='day'?'days':page==='stay'?'stays':['docs','checks','food','settings','sources','notifications'].includes(page)?'more':page;
  document.getElementById('desktop-nav').innerHTML=navItems.map(([k,t])=>`<a href="#${k}" ${active===k?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
  document.getElementById('mobile-nav').innerHTML=[['home','오늘'],['days','일정'],['stays','숙박'],['map','지도'],['more','더보기']].map(([k,t])=>`<a href="#${k}" ${(k===active||(k==='more'&&['tours','budget'].includes(active)))?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
@@ -163,11 +249,13 @@ function render(){
  document.title=(page==='day'?day(arg).date+' '+day(arg).title:({home:'오늘 여행',days:'하루 일정',stays:'전체 숙박',stay:'숙박 상세',notifications:'설치·일정 알림',tours:'관광·체험',map:'여행 지도',budget:'경비와 기록',docs:'서류함',checks:'준비물·확인',food:'식사·장보기',more:'자료·준비',settings:'저장·동기화',sources:'정보 출처'})[page])+' · hansTrip';
  if(page==='day'){const activeDate=app.querySelector('.date-strip [aria-current]');if(activeDate){const strip=activeDate.parentElement;strip.scrollLeft=Math.max(0,activeDate.offsetLeft-strip.offsetLeft-strip.clientWidth/2+32);}void weather(day(arg));}
  if(page==='home')void hydrateDashboard(uiContext(),arg);
- if(page==='notifications')bindNotifications(uiContext(),arg);
+ if(page==='budget')restoreExpenseDraft();
+ if(page==='notifications')cleanupInstall=bindNotifications(uiContext(),arg);
  refreshNotificationProfile(state);
  lastRenderedState=viewFingerprint(state);
 }
 app.addEventListener('change',async e=>{
+  if(!authSession||authTransition)return;
   const el=e.target;
   const selectors={'tour-date':'tours','map-date':'map','doc-date':'docs','food-date':'food'};
   if(selectors[el.id]){location.hash=selectors[el.id]+'/'+el.value;return;}
@@ -179,9 +267,12 @@ app.addEventListener('change',async e=>{
       render();notify('파일을 이 기기에 보관했습니다.');
     }
     if(el.id==='import-data'&&el.files[0]){
+      const importingProfile=store.getState().profile,importingEpoch=authEpoch;
       await flushPendingNotes();
       const f=el.files[0];if(f.size>3*1024*1024)throw Error('3MB 이하의 여행 수첩 백업을 선택하세요.');
-      const result=JSON.parse(await f.text());await store.importData(result);
+      const result=JSON.parse(await f.text());
+      if(!authSession||authTransition||authEpoch!==importingEpoch||store.getState().profile!==importingProfile)throw Error('이름이 바뀌어 백업 가져오기를 중단했습니다. 현재 이름에서 다시 선택하세요.');
+      await store.importData(result);
       render();notify('백업의 기록을 가져왔습니다. 첨부파일 원본은 별도로 보관하세요.');
     }
   }catch(error){
@@ -190,21 +281,25 @@ app.addEventListener('change',async e=>{
   }
 });
 app.addEventListener('input',e=>{
+  if(!authSession||authTransition)return;
   const el=e.target;
   if(el.dataset.note){queueNote(el);return;}
   const form=el.closest('form');if(form)form.dataset.dirty='true';
 });
 app.addEventListener('focusout',e=>{
+  if(!authSession||authTransition)return;
   const el=e.target;
   if(el.dataset.note){const key=queueNote(el,false);void flushNote(key).catch(error=>notify(error.message)).finally(scheduleStoreRender);}
   else scheduleStoreRender();
 });
 app.addEventListener('submit',async e=>{
+  if(e.target.id==='device-login-form'||!authSession||authTransition)return;
   e.preventDefault();
   const form=e.target;
   if(form.id==='expense-form'&&expenseSaving)return;
   const submit=form.querySelector('button[type="submit"],button:not([type])');
   const savingExpense=form.id==='expense-form';
+  const savingProfile=store.getState().profile;
   if(savingExpense){expenseSaving=true;if(submit)submit.disabled=true;}
   try{
     if(form.dataset.noteForm){
@@ -213,14 +308,20 @@ app.addEventListener('submit',async e=>{
     if(savingExpense){
       const values=Object.fromEntries(new FormData(form));
       await store.setExpense({...values,id:crypto.randomUUID(),amount:Number(values.amount)});
-      delete form.dataset.dirty;render();notify('추가 지출을 저장했습니다.');
+      expenseDrafts.delete(savingProfile);delete form.dataset.dirty;render();notify('추가 지출을 저장했습니다.');
     }
   }catch(error){notify(error.message||'입력 내용을 확인하세요.');}
   finally{if(savingExpense){expenseSaving=false;if(submit&&submit.isConnected)submit.disabled=false;}scheduleStoreRender();}
 });
 app.addEventListener('click',async e=>{
+  if(!authSession||authTransition)return;
   const button=e.target.closest('button');if(!button)return;
   try{
+    if(button.id==='account-logout'){await logout();return;}
+    if(button.id==='export-legacy'){downloadBackup(legacySnapshot,'hansTrip-before-login');notify('이름 등록 전 기기 기록을 백업했습니다.');return;}
+    if(button.id==='import-legacy'){
+      button.disabled=true;await flushPendingNotes();await store.importData(legacySnapshot);render();notify('이름 등록 전 기록을 내 수첩에 복사했습니다.');return;
+    }
     if(button.dataset.campGroup){await store.selectCamp(button.dataset.campGroup,button.dataset.campId);render();notify('내 후보에 반영했습니다. 숙박 예약은 별도로 진행하세요.');}
     if(button.dataset.deleteExpense){await store.deleteExpense(button.dataset.deleteExpense);render();notify('추가 지출을 삭제했습니다.');}
     if(button.dataset.deleteFile){await store.deleteAttachment(button.dataset.deleteFile);render();notify('이 기기에 보관한 사본을 삭제했습니다.');}
@@ -239,6 +340,7 @@ app.addEventListener('click',async e=>{
 });
 window.addEventListener('hashchange',async()=>{
   if(location.hash==='#main-content')return;
+  if(!authSession){render();if(location.hash==='#install')app.querySelector('[data-install-card]')?.scrollIntoView({block:'start'});return;}
   const requestedHash=location.hash;
   try{await flushPendingNotes();}catch(error){notify(error.message);}
   if(location.hash!==requestedHash)return;
@@ -247,8 +349,9 @@ window.addEventListener('hashchange',async()=>{
 window.addEventListener('pagehide',()=>{void flushPendingNotes().catch(()=>{});});
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden')void flushPendingNotes().catch(()=>{});
-  else scheduleStoreRender();
+  else{if(authSession)deviceAuth.getDeviceSession();scheduleStoreRender();}
 });
+document.getElementById('member-logout').addEventListener('click',()=>void logout());
 async function loadTripData(){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
@@ -261,12 +364,18 @@ async function loadTripData(){
   }finally{clearTimeout(timer);}
 }
 async function init(){
+  initPWA();
   try{
-    const [itinerary]=await Promise.all([loadTripData(),store.initStore()]);
+    const [itinerary]=await Promise.all([loadTripData(),store.initStore(),deviceAuth.initDeviceAuth().catch(error=>{lastLoginError=error.message;return null;})]);
     data=itinerary;
-    initNotifications({data,store,notify,render});
+    legacySnapshot=await store.exportData();legacyAttachments=store.getAttachments();
+    legacyCount=Object.keys(legacySnapshot.checks||{}).length+Object.keys(legacySnapshot.notes||{}).length+Object.keys(legacySnapshot.camps||{}).length+(legacySnapshot.expenses||[]).length;
+    initNotifications({data,store,notify,render,isActive:()=>!!authSession&&!authTransition});
     for(const g of data.campGroups)for(const c of g.candidates)c.id=c.id||g.key+'-'+asciiSlug(c.name);
-    state=store.getState();store.onChange(storeChanged);render();
+    state=store.getState();store.onChange(storeChanged);
+    deviceAuth.onDeviceAuthChange(next=>{void queueAuthSession(next);});
+    const restored=deviceAuth.getDeviceSession();
+    if(restored)await queueAuthSession(restored);else render();
   }catch(error){
     app.innerHTML=`<section class="loading-panel"><h1>수첩을 열지 못했습니다</h1><p>${esc(error.message)}</p><div class="actions"><button class="btn" onclick="location.reload()">다시 불러오기</button><a class="btn" href="../legacy.html">기존 전체 자료</a></div></section>`;
   }

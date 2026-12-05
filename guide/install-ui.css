@@ -1,0 +1,40 @@
+.install-ui-card{background:#fff;border:1px solid #d9e5dc;border-radius:16px;padding:22px;color:#233c30;min-width:0;font-family:inherit;line-height:1.65}
+.install-ui-card [hidden]{display:none!important}
+.install-ui-heading{display:flex;align-items:center;gap:13px;margin-bottom:13px}
+.install-ui-app-icon{flex:none;border-radius:12px;box-shadow:0 3px 10px #183d2514}
+.install-ui-heading h2{font-size:1.13rem;font-weight:750;line-height:1.35;letter-spacing:-.035em;margin:0 0 6px;color:#233c30}
+.install-ui-badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;background:#edf3ee;color:#4c6f57;font-size:.7rem;line-height:1.4;font-weight:650}
+.install-ui-badge-installed{background:#e6f4e9;color:#23613c}
+.install-ui-intro{font-size:.85rem;color:#647267;line-height:1.7;margin:0 0 14px}
+.install-ui-browser-note{font-size:.8rem;color:#6e552b;line-height:1.7;padding:10px 12px;border:1px solid #ead8b4;border-radius:9px;background:#fff8e9;margin:10px 0 14px}
+.install-ui-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.install-ui-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:43px;border:1px solid #d6e1d8;background:#fff;border-radius:9px;padding:9px 13px;font:inherit;font-size:.8rem;font-weight:650;color:#31513a;cursor:pointer;line-height:1.5}
+.install-ui-button-primary{background:#155442;border-color:#155442;color:#fff}
+.install-ui-button:disabled{cursor:wait;opacity:.6}
+.install-ui-button:focus-visible,.install-ui-card summary:focus-visible,.install-ui-card a:focus-visible{outline:3px solid #b86c20;outline-offset:3px}
+.install-ui-guide{border-top:1px solid #e3eae4;margin-top:15px;padding-top:5px}
+.install-ui-guide>summary,.install-ui-device>summary{font-size:.8rem;color:#215b3f;font-weight:700;cursor:pointer;padding:8px 0;min-height:36px;line-height:1.5}
+.install-ui-guide-body{padding-top:4px}
+.install-ui-steps{list-style:none;padding:0;margin:3px 0 12px;display:grid;gap:12px}
+.install-ui-steps li{display:flex;align-items:flex-start;gap:10px;margin:0;padding:0;font-size:.81rem;line-height:1.6}
+.install-ui-steps li>span{width:24px;height:24px;flex:none;background:#e9f1eb;border-radius:50%;color:#2e6744;font-size:.73rem;font-weight:750;text-align:center;line-height:24px;margin-top:1px}
+.install-ui-steps b{display:block;font-size:.82rem;line-height:1.5;margin-bottom:3px;color:#34533e}
+.install-ui-steps p{font-size:.77rem;line-height:1.7;color:#6b766d;margin:0}
+.install-ui-steps strong{font-weight:650;color:#38543f}
+.install-ui-inline-icon{width:17px;height:17px;display:inline-block;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.install-ui-help,.install-ui-footnote{font-size:.72rem;line-height:1.7;color:#788278;margin:9px 0 0}
+.install-ui-help a{color:#2b6946;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.install-ui-device{border-top:1px solid #e6ece7;padding-top:2px;margin-top:9px}
+.install-ui-device .install-ui-steps{padding-top:6px}
+.install-ui-copy-field{margin-top:12px}
+.install-ui-copy-field label{display:block;font-size:.72rem;line-height:1.5;color:#67776a}
+.install-ui-copy-field input{display:block;width:100%;padding:9px 10px;margin:6px 0;border:1px solid #c9d9cc;border-radius:8px;font-size:.76rem;color:#264c32;background:#f7faf7;box-sizing:border-box}
+.install-ui-status{font-size:.77rem;line-height:1.6;color:#28633f;margin:10px 0 0}
+.install-ui-status:empty{display:none}
+.install-ui-footnote{border-top:1px solid #e5ece5;padding-top:10px;margin-top:15px}
+.install-ui-compact{padding:19px;border-radius:14px}
+.install-ui-compact .install-ui-heading h2{font-size:1.04rem}
+.install-ui-compact .install-ui-app-icon{width:40px;height:40px;border-radius:11px}
+.install-ui-compact .install-ui-intro{font-size:.79rem;margin-bottom:10px}
+@media(max-width:520px){.install-ui-card{padding:18px}.install-ui-heading{gap:11px}.install-ui-heading h2{font-size:1.08rem}.install-ui-actions{gap:7px}.install-ui-button{font-size:.76rem;padding:9px 11px;min-height:44px}.install-ui-button-primary{flex:1}.install-ui-steps{gap:12px}.install-ui-intro{font-size:.81rem}.install-ui-guide>summary,.install-ui-device>summary{font-size:.78rem}.install-ui-compact{padding:17px}}
+@media(prefers-reduced-motion:reduce){.install-ui-card *{scroll-behavior:auto!important}}

@@ -13,6 +13,8 @@ let profile = 'local', data = blank(), attachments = [], db = null, persistent =
 let storageMode = 'uninitialized', storageGuardError = null;
 const volatileProfiles = new Map();
 let initialized, cloud = null, connecting = null, authEpoch = 0, switchingProfile = false, revision = Date.now();
+let deviceProfile = 'local', profileSwitchTail = Promise.resolve(), pendingProfileSwitches = 0;
+const activeWrites = new Set();
 const flushingSessions = new Set(), repeatFlushSessions = new Set();
 const nextRevision = () => (revision = Math.max(Date.now(), revision + 1));
 export let connectionStatus = configured ? 'configured' : 'local-only';
@@ -190,12 +192,72 @@ export function initStore() {
   return initialized;
 }
 const recordId = (kind,id) => kind+'__'+encodeURIComponent(id);
+function trackWrite(operation) {
+  let task;
+  try {task=Promise.resolve(operation());} catch(error) {return Promise.reject(error);}
+  activeWrites.add(task);
+  task.then(()=>activeWrites.delete(task),()=>activeWrites.delete(task));
+  return task;
+}
+async function runMutation(kind,operation) {
+  await initStore();writable(kind);
+  return trackWrite(operation);
+}
+function serializeProfileSwitch(operation) {
+  ++pendingProfileSwitches;switchingProfile=true;
+  const task=profileSwitchTail.then(async()=>{
+    await initStore();
+    // Finish existing writes in their original profile before changing records.
+    // A failed in-flight save aborts this switch instead of dropping that input.
+    await Promise.all([...activeWrites]);
+    return operation();
+  });
+  profileSwitchTail=task.catch(()=>{});
+  return task.finally(()=>{--pendingProfileSwitches;switchingProfile=pendingProfileSwitches>0;});
+}
+async function releaseCloudSession() {
+  if(!cloud)return;
+  const old=cloud;cloud=null;
+  for(const unsubscribe of old.unsubscribers)unsubscribe();
+  await old.authSDK.signOut(old.auth).catch(()=>{});
+}
+async function restoreDeviceProfile() {
+  try {await loadProfile(deviceProfile);}
+  catch(error) {
+    // Preserve unreadable disk records and never write a blank replacement.
+    profile=deviceProfile;data=blank();attachments=[];isolateDeviceStorage(error);
+  }
+}
+function deviceConnection() {
+  return {status:configured?'configured':'local-only',label:storageMode==='localstorage'?'텍스트 기기 저장':configured?'로그아웃 · 이 기기에 저장':'이 기기에 저장',pending:0,
+    ...(storageMode==='memory'&&storageGuardError?{error:connection.error}:{} )};
+}
+/** Select an already verified device-local identity; this is not Firebase auth. */
+export async function activateDeviceProfile(uuid) {
+  if(typeof uuid!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uuid))throw Error('기기 프로필 ID가 올바르지 않습니다.');
+  const nextProfile='device:'+uuid.toLowerCase();
+  ++authEpoch; // A later device choice cancels an outstanding cloud login.
+  return serializeProfileSwitch(async()=>{
+    const wasCloud=!!cloud;
+    await releaseCloudSession();
+    try {await loadProfile(nextProfile);}
+    catch(error) {
+      if(wasCloud)await restoreDeviceProfile();
+      connection={...deviceConnection(),error:error.message};connectionStatus=connection.status;emit();
+      throw error;
+    }
+    deviceProfile=nextProfile;
+    connection=deviceConnection();connectionStatus=connection.status;emit();
+    return getState();
+  });
+}
 function writable(kind) {
   if(switchingProfile) throw Error('계정을 연결하는 중입니다. 잠시 후 다시 저장하세요.');
   if(cloud && ['camp','expense'].includes(kind) && !['owner','editor'].includes(connection.role)) throw Error('공동 기록을 변경할 수 있는 권한이 없습니다.');
 }
 async function mutate(kind,id,value,deleted=false,expectedProfile) {
-  await initStore(); id=key(id);writable(kind);
+  return runMutation(kind,async()=>{
+  id=key(id);
   if(expectedProfile!==undefined&&expectedProfile!==profile) throw Error('메모를 작성한 계정이 바뀌었습니다. 원래 계정으로 돌아가 저장하세요.');
   const bucket={check:'checks',note:'notes',camp:'camps',expense:'expenses'}[kind];
   if(deleted) delete data[bucket][id]; else data[bucket][id]=value;
@@ -206,6 +268,7 @@ async function mutate(kind,id,value,deleted=false,expectedProfile) {
   emit();
   if(cloud) void flushOutbox();
   return {savedLocally:true,cloud:cloud?'pending':'off'};
+  });
 }
 export async function setCheck(id,value) {if(typeof value!=='boolean') throw Error('완료 표시는 true/false 값이 필요합니다.');return mutate('check',id,value);}
 export async function setNote(id,value,options={}) {return mutate('note',id,textValue(value,12000,'메모'),false,options.expectedProfile);}
@@ -213,23 +276,24 @@ export async function selectCamp(id,value) {return mutate('camp',id,textValue(St
 export async function setExpense(record) {const item=expenseValue(record);await mutate('expense',item.id,item);return item;}
 export async function deleteExpense(id) {return mutate('expense',id,null,true);}
 export async function addAttachment(record) {
-  await initStore();
-  writable('attachment');
+  return runMutation('attachment',async()=>{
   if(!record?.blob || !(record.blob instanceof Blob) || !FILE_TYPES.has(record.blob.type) || record.blob.size<=0 || record.blob.size>FILE_LIMIT) throw Error('10MB 이하의 PDF, JPG, PNG, WebP 파일을 선택하세요.');
   const saved={id:key(record.id||crypto.randomUUID()),name:textValue(String(record.name||'여행 서류'),250,'파일명'),date:textValue(String(record.date||''),30,'날짜'),blob:record.blob,profile,storageScope:'device',createdAt:Date.now()};
   saved.storageId=profile==='local'?saved.id:profile+'::'+saved.id;
   await idbRequest('attachments','put',{...saved,id:saved.storageId,attachmentId:saved.id});
   if(saved.profile!==profile) throw Error('계정이 바뀌었습니다. 파일은 추가를 시작한 기기 프로필에 보관했습니다.');
   attachments=attachments.filter(x=>x.id!==saved.id).concat(saved);emit();return saved;
+  });
 }
 export async function deleteAttachment(id) {
-  writable('attachment');
+  return runMutation('attachment',async()=>{
   const originalProfile=profile;
   id=key(id);
   const file=attachments.find(x=>x.id===id);
   if(!file) throw Error('이 기기의 해당 파일을 찾지 못했습니다.');
   await idbRequest('attachments','delete',file.storageId||file.id);
   if(originalProfile===profile) {attachments=attachments.filter(x=>x.id!==id);emit();}
+  });
 }
 export async function exportData() {
   await initStore();
@@ -239,7 +303,7 @@ export async function exportData() {
     attachments:attachments.map(({id,name,date,blob})=>({id,name,date,size:blob.size,type:blob.type}))};
 }
 export async function importData(input) {
-  await initStore();
+  return runMutation('import',async()=>{
   if(!input||input.format!=='hanstrip-notebook'||input.version!==2||input.tripId!==tripId) throw Error('이 여행 수첩의 v2 백업 파일을 선택하세요.');
   const actions=[];
   for(const [bucket,kind] of [['checks','check'],['notes','note'],['camps','camp']]) {
@@ -262,6 +326,7 @@ export async function importData(input) {
   }
   await persist();emit();if(cloud) void flushOutbox();
   return {imported:actions.length,attachmentsImported:0};
+  });
 }
 
 function cloudRecordPath(kind,id,session=cloud) {
@@ -269,27 +334,27 @@ function cloudRecordPath(kind,id,session=cloud) {
   return ['camp','expense'].includes(kind)?[...root,'shared',recordId(kind,id)]:[...root,'members',session.user.uid,'records',recordId(kind,id)];
 }
 async function flushOutbox() {
-  if(!cloud||connection.status!=='signed-in') return;
+  if(!cloud||connection.status!=='signed-in'||switchingProfile) return;
   const currentCloud=cloud,currentProfile=profile;
   if(flushingSessions.has(currentCloud)) {repeatFlushSessions.add(currentCloud);return;}
   flushingSessions.add(currentCloud);
   try {
     for(const [id,item] of Object.entries(data.outbox)) {
-      if(cloud!==currentCloud||profile!==currentProfile) break;
+      if(cloud!==currentCloud||profile!==currentProfile||switchingProfile) break;
       const revision=item.clientUpdatedAt;
       const reference=currentCloud.firestore.doc(currentCloud.db,...cloudRecordPath(item.kind,item.key,currentCloud));
       await currentCloud.firestore.setDoc(reference,{
         ...item,updatedBy:currentCloud.user.uid,updatedAt:currentCloud.firestore.serverTimestamp()
       });
-      if(cloud!==currentCloud||profile!==currentProfile) break;
+      if(cloud!==currentCloud||profile!==currentProfile||switchingProfile) break;
       if(data.outbox[id]?.clientUpdatedAt===revision) delete data.outbox[id];
-      await persist();
+      await trackWrite(()=>persist());
       // A peer update can arrive while our pending write suppresses snapshots.
       // After acknowledgement, reconcile the server value when no newer local edit exists.
       if(!data.outbox[id]) {
         const latest=await currentCloud.firestore.getDocFromServer(reference);
-        if(cloud!==currentCloud||profile!==currentProfile) break;
-        if(latest.exists()&&!data.outbox[id]) {applyRemoteRecord(id,latest.data());await persist();}
+        if(cloud!==currentCloud||profile!==currentProfile||switchingProfile) break;
+        if(latest.exists()&&!data.outbox[id]) {applyRemoteRecord(id,latest.data());await trackWrite(()=>persist());}
       }
     }
     if(cloud===currentCloud) connection={...connection,error:undefined};
@@ -319,12 +384,12 @@ function applyRemoteRecord(id,item,removed=false) {
 function watchRecords(reference) {
   const watchedCloud=cloud,watchedProfile=profile;
   return cloud.firestore.onSnapshot(reference, snapshot=>{
-    if(cloud!==watchedCloud||profile!==watchedProfile) return;
+    if(cloud!==watchedCloud||profile!==watchedProfile||switchingProfile) return;
     let changed=false;
     for(const change of snapshot.docChanges()) {
       changed=applyRemoteRecord(change.doc.id,change.doc.data(),change.type==='removed')||changed;
     }
-    if(changed) void persist().then(emit).catch(()=>{});
+    if(changed) void trackWrite(()=>persist().then(emit)).catch(()=>{});
   },error=>{if(cloud===watchedCloud) setConnection({status:'error',label:'원격 연결 확인 필요',error:'공유 권한 또는 네트워크를 확인하세요. 기기 기록은 보존됩니다.',lastErrorCode:error.code});});
 }
 export function connectCloud() {
@@ -334,6 +399,7 @@ export function connectCloud() {
 }
 async function connectCloudInternal() {
   await initStore();
+  await profileSwitchTail;
   if(!configured) throw Error('Firebase 프로젝트가 아직 연결되지 않았습니다. 현재 기기 저장을 이용하세요.');
   if(cloud && connection.status==='signed-in') return getState();
   if(cloud) await disconnectCloud();
@@ -356,13 +422,18 @@ async function connectCloudInternal() {
     const member=await firestore.getDocFromServer(firestore.doc(firestoreDB,'trips',tripId,'members',user.uid));
     assertAttempt();
     if(!member.exists()||!['owner','editor','viewer'].includes(member.data().role)||member.data().active!==true) throw Error('등록된 여행 구성원만 연결할 수 있습니다. 관리자에게 Firebase UID를 전달하세요.');
-    cloud={authSDK,auth,firestore,db:firestoreDB,storage,bucket:storage.getStorage(app),user,unsubscribers:[]};
-    switchingProfile=true;
-    await loadProfile('cloud:'+firebaseConfig.projectId+':'+tripId+':'+user.uid,()=>attempt===authEpoch);
-    assertAttempt();switchingProfile=false;
-    setConnection({status:'signed-in',label:'Firebase 연결됨',uid:user.uid,role:member.data().role,error:undefined});
-    cloud.unsubscribers.push(watchRecords(firestore.collection(firestoreDB,'trips',tripId,'members',user.uid,'records')));
-    cloud.unsubscribers.push(watchRecords(firestore.collection(firestoreDB,'trips',tripId,'shared')));
+    const session={authSDK,auth,firestore,db:firestoreDB,storage,bucket:storage.getStorage(app),user,unsubscribers:[]};
+    await serializeProfileSwitch(async()=>{
+      assertAttempt();
+      cloud=session;
+      await loadProfile('cloud:'+firebaseConfig.projectId+':'+tripId+':'+user.uid,()=>attempt===authEpoch);
+      assertAttempt();
+      setConnection({status:'signed-in',label:'Firebase 연결됨',uid:user.uid,role:member.data().role,error:undefined});
+    });
+    assertAttempt();
+    if(cloud!==session)throw Error('로그인 요청이 취소되었습니다.');
+    session.unsubscribers.push(watchRecords(firestore.collection(firestoreDB,'trips',tripId,'members',user.uid,'records')));
+    session.unsubscribers.push(watchRecords(firestore.collection(firestoreDB,'trips',tripId,'shared')));
     void flushOutbox();
     return getState();
   }catch(error){
@@ -370,27 +441,23 @@ async function connectCloudInternal() {
       if(authSDK&&auth&&!cloud) await authSDK.signOut(auth).catch(()=>{});
       throw error;
     }
-    switchingProfile=true;
-    if(cloud) for(const unsubscribe of cloud.unsubscribers) unsubscribe();
-    cloud=null;
-    if(authSDK&&auth) await authSDK.signOut(auth).catch(()=>{});
-    try {await loadProfile('local');} catch {profile='local';data=blank();attachments=[];persistent=false;}
-    switchingProfile=false;
-    setConnection({status:'error',label:'연결하지 못함 · 기기 저장 사용',uid:undefined,role:undefined,error:error.message||'Firebase 연결에 실패했습니다.',lastErrorCode:error.code});
+    await serializeProfileSwitch(async()=>{
+      if(attempt!==authEpoch)return;
+      await releaseCloudSession();
+      if(authSDK&&auth) await authSDK.signOut(auth).catch(()=>{});
+      await restoreDeviceProfile();
+      setConnection({status:'error',label:'연결하지 못함 · 기기 저장 사용',uid:undefined,role:undefined,error:error.message||'Firebase 연결에 실패했습니다.',lastErrorCode:error.code});
+    });
     throw error;
   }
 }
 export async function disconnectCloud() {
-  ++authEpoch;switchingProfile=true;
-  if(cloud) {
-    const old=cloud;cloud=null;
-    for(const unsubscribe of old.unsubscribers) unsubscribe();
-    await old.authSDK.signOut(old.auth).catch(()=>{});
-  }
-  try {await loadProfile('local');} catch {profile='local';data=blank();attachments=[];persistent=false;}
-  switchingProfile=false;
-  connection={status:configured?'configured':'local-only',label:storageMode==='localstorage'?'텍스트 기기 저장':configured?'로그아웃 · 이 기기에 저장':'이 기기에 저장',pending:0};
-  connectionStatus=connection.status;emit();return getState();
+  ++authEpoch;
+  return serializeProfileSwitch(async()=>{
+    await releaseCloudSession();
+    await restoreDeviceProfile();
+    connection=deviceConnection();connectionStatus=connection.status;emit();return getState();
+  });
 }
 export async function syncNow() {if(!cloud) throw Error('로그인 후 동기화할 수 있습니다.');if(connection.status!=='signed-in') throw Error('연결을 다시 확인하려면 로그아웃 후 로그인하세요.');await flushOutbox();return getState();}
 
