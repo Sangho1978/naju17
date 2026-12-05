@@ -1,5 +1,33 @@
 # hansTrip · 남섬 여행 수첩
 
+## Firebase 연결 작업 · 2026-12-05
+
+**`naju17-a5698` 프로젝트의 Firestore 동기화를 연결 중입니다. 실제 로그인과 기록 저장·조회 검증은 아직 완료로 표시하지 않습니다.**
+
+| 항목 | 현재 확인한 상태 |
+|---|---|
+| Firebase 프로젝트 | `naju17-a5698` · Console에서 확인 |
+| 요금제 | Spark 유지 · 과금 요금제로 전환하지 않음 |
+| 등록 웹앱 | `hansTrip New Zealand` · 등록 완료 |
+| Firestore | Standard, `(default)`, 서울 `asia-northeast3` · 생성 완료 |
+| 여행 문서 | `trips/nz-south-island-2026` 생성 완료 · `title: hansTrip New Zealand`, `timezone: Pacific/Auckland` |
+| 웹앱 설정 | `guide/firebase-config.js`에 공개 웹앱 식별자 반영 · 배포 사이트 확인 대기 |
+| Authentication·승인 도메인 | 초기화 완료 · `sangho1978.github.io` 추가 확인 완료 |
+| Google 로그인 제공업체 | 비활성 · 제공업체 설정 저장이 자동 승인 검토에서 거절됨 |
+| Firestore Rules | Console 게시 완료 · Rules Playground의 비로그인 여행 문서 읽기 거부 확인 |
+| Firebase 웹 SDK | `13.4.0` · [공식 웹 설정 문서](https://firebase.google.com/docs/web/setup)의 gstatic ESM 예시 확인 · 실제 브라우저 SDK 준비 성공 |
+| 구성원 초대·최초 owner 등록 | 초대 없음 · 미등록 |
+| 실제 동기화 | 같은 계정의 기기 간 체크·메모, 공동 후보·경비 저장·조회 검증 대기 |
+| Cloud Storage·예약 푸시 서버 | 이번 연결 범위에 포함하지 않음 · 비활성 유지 |
+
+현재 `firebase/firestore.rules` 전체를 Console에 게시했고 성공 알림을 확인했습니다. Rules Playground에서 인증을 끄고 `get /trips/nz-south-island-2026`을 실행하여 읽기 거부를 확인했습니다. 구성원별 권한과 실제 로그인·동기화 검증은 아직 남아 있습니다.
+
+Google 제공업체 설정 저장은 **개인 지원 이메일을 공개 연락처로 사용하는 승인 근거가 부족하다는 사유로 자동 승인 검토가 거절**하여 실행하지 못했습니다. 제공업체가 활성화되지 않았으므로 처음부터 끝까지의 실제 Google 로그인과 동기화는 미검증 상태입니다. 해당 이메일은 이 문서에 기록하지 않습니다.
+
+이름과 4자리 PIN은 **기기의 프로필 잠금**입니다. 원격 기록은 Google 로그인으로 확인한 계정과 관리자가 만든 초대 문서로 접근합니다. 초대된 계정은 첫 연결에서 자신의 Firebase UID에 해당하는 여행 구성원 문서를 만들며, 이후에는 그 구성원의 권한을 적용합니다. 실제 이메일·UID·PIN 검증값은 공개 문서나 배포 파일에 기록하지 않습니다.
+
+현재 연결 범위와 남은 검증은 [Firebase 연결 설계](firebase/README.md)에 정리했습니다. 프로젝트는 [Firebase Console](https://console.firebase.google.com/project/naju17-a5698/overview)에서 확인합니다.
+
 ## v28: 이름 로그인과 앱 설치
 
 - `guide/` 첫 화면은 이름과 전화번호 뒤 4자리를 받는 로그인입니다. 이 기기에서 처음 쓰는 이름은 번호를 한 번 더 입력해 등록하고, 다음부터 등록한 번호로 들어갑니다. 한상호·정형모·류준호 이름을 빠르게 선택할 수 있습니다. 실제 연락처나 미리 정한 비밀번호는 배포 파일에 넣지 않습니다.
@@ -8,7 +36,7 @@
 - `device:{uuid}` 프로필마다 체크·메모·후보·경비·첨부와 알림 설정을 구분합니다. 이름 등록 전 `local` 기록은 자동 이전하거나 삭제하지 않습니다. 첫 등록 시 선택적으로 복사하거나 저장·백업에서 기존 기록/첨부를 다시 열 수 있습니다. JSON 백업에는 파일 원본이 포함되지 않습니다.
 - 로그인 전에도 설치 카드를 사용할 수 있습니다. iPhone은 Safari 공유 → 홈 화면에 추가 → 웹 앱으로 열기(옵션이 있으면 켜기), Android는 제공된 설치 버튼 또는 Chrome 메뉴를 사용합니다. 설치 요청과 실제 설치 완료, 홈 화면 앱으로 실행 중인 상태를 구분합니다.
 - `guide/login-ui.js/.css`와 `guide/install-ui.js/.css`가 해당 화면입니다. `guide/#install`은 로그인하지 않아도 설치 안내로 이동합니다. 로그인 후에는 오늘 일정과 설치·알림 메뉴로 이어집니다.
-- Firebase 프로젝트는 계속 미연결입니다. 이름 로그인은 기존 Google 계정/Firebase 구성원 확인을 우회하지 않습니다. 새 기기에서의 자동 계정 동기화와 앱 종료 상태의 예약 푸시는 아직 활성화하지 않았습니다.
+- Firestore 계정 동기화는 위 상태표에 따라 연결·검증 중입니다. 이름 로그인은 Google 계정과 Firebase 구성원 확인을 우회하지 않습니다. 앱 종료 상태의 예약 푸시는 비활성 상태입니다.
 
 ## v27: 오늘 중심 화면과 설치·알림
 
@@ -18,7 +46,7 @@
 - 긴 일정·관광 설명은 제목을 눌러 펼칩니다. 메모·체크·후보·경비의 기존 식별자와 저장소는 유지합니다.
 - `guide/manifest.webmanifest`, PNG 아이콘, `guide/pwa.js`, 푸시 전용 `guide/sw.js`가 홈 화면 설치를 지원합니다. iPhone/iPad는 Safari 공유 → 홈 화면에 추가 → 설치된 앱 실행 순서입니다. 전체 오프라인 캐시는 제공하지 않습니다.
 - `guide/#notifications`에서 사전 알림 10/30/60/120분과 시작 시각 알림, 일정별 포함 여부·시각을 정합니다. 기본 30분 전 + 시작 시각입니다. 현재는 앱이 활성화된 동안 화면 알림과 두 알람이 들어간 ICS 캘린더 내보내기를 사용할 수 있습니다.
-- **Firebase 프로젝트/FCM 푸시는 미연결·미배포**입니다. 앱 종료·잠금 상태의 자동 푸시는 실제 프로젝트 설정과 `firebase/functions` 배포, 구성원 등록, 해당 기기의 알림 동의 이후에만 동작합니다. 준비 항목에 시각이 없으면 09:00을 추천값으로 제시하며 사용자가 조절할 수 있습니다.
+- **FCM 예약 푸시 서버는 미연결·미배포**입니다. Spark 요금제를 유지하는 이번 Firestore 연결에 `firebase/functions`와 Cloud Scheduler 배포는 포함하지 않습니다. 준비 항목에 시각이 없으면 09:00을 추천값으로 제시하며 사용자가 조절할 수 있습니다.
 - 환율은 Frankfurter API의 기준환율이며 기준일·조회시각을 표시합니다. 실시간 체결가나 카드 결제환율이 아닙니다. 조회 실패 시 과거 계획환율을 명확히 구분합니다. 날씨는 Open-Meteo 응답의 실제 날짜가 일치할 때만 표시합니다.
 
 
@@ -39,7 +67,7 @@
 | 여행 지도 | 남섬 동선, 날짜별 방문지, 선택한 숙소를 반영한 Google Maps 길찾기 |
 | 여행 경비 | 증빙 확인액과 계획값 구분, 통화별 추가 지출 기록 |
 | 자료·준비 | 기존 예약 서류 22건, 기기 내 PDF·사진, 준비 체크 30항목, 식사·장보기 자료 |
-| 저장·동기화 | 기기 저장 상태, JSON 백업 내보내기·가져오기, 향후 Firebase 연결 |
+| 저장·동기화 | 기기 저장 상태, JSON 백업 내보내기·가져오기, Google 계정의 Firestore 연결·검증 |
 | 앱 설치·일정 알림 | 홈 화면 설치, 일정별 알림 선택·시각 조절, 활성 화면 알림, ICS 내보내기 |
 
 휴대폰 하단 메뉴, 태블릿의 일정·보조 정보 배치, 데스크톱 왼쪽 메뉴를 제공합니다. 기존 전체 자료의 지도·식단 편집·계산기도 링크로 이어집니다.
@@ -76,9 +104,9 @@ guide/pwa.js                   설치와 서비스워커 등록
 guide/style.css               반응형 디자인
 guide/trip-data.json           일정·관광·숙박·출처 데이터
 guide/storage.js              IndexedDB 및 선택적 Firebase 어댑터
-guide/firebase-config.js      기본 null, 아직 미연결
+guide/firebase-config.js      naju17-a5698 웹앱 설정·연결 범위
 guide/firebase-config.example.js
-guide/firebase-push-config.js 서비스워커용 공개 설정 · 현재 null
+guide/firebase-push-config.js 서비스워커용 공개 설정 · 예약 푸시 비활성
 guide/sw.js                   캐시 없는 푸시 수신 서비스워커
 guide/manifest.webmanifest
 guide/assets/                 아이콘과 표지 사진
@@ -94,7 +122,9 @@ firebase.json                 규칙·인덱스·Functions 배포 설정
 
 기본 상태에서는 브라우저의 IndexedDB에 기록을 보관하며, 텍스트 저장의 대체 경로로 localStorage를 사용합니다. IndexedDB 열기가 지연될 때도 텍스트 기록은 대체 저장소에 보관하며, 그 프로필은 이후에도 같은 저장 경로에서 기록을 이어갑니다. 파일 보관 가능 여부는 서류함에 별도로 표시합니다. 기존 수첩의 체크·첨부파일을 보존하는 마이그레이션을 제공합니다. JSON 백업에는 메모·체크·후보·추가 경비와 첨부 메타데이터가 포함되고 **PDF·사진 원본은 포함되지 않습니다**.
 
-Firebase 프로젝트는 아직 연결하지 않았습니다. 웹앱의 `firebaseConfig`, 푸시의 VAPID 키, 서비스워커용 생성 설정은 모두 비어 있으므로 SDK·인증·원격 DB를 호출하지 않습니다. 연결 후에는 구성원별 개인 기록과 여행 공동 기록을 나누며, 로그인이 기기 자료의 자동 업로드를 뜻하지 않습니다. 파일 업로드 API는 준비되어 있지만 현재 UI의 파일 추가는 기기 보관입니다. 실제 설정을 입력할 때는 `node firebase/prepare-push-config.mjs`로 서비스워커용 공개 설정도 갱신해 함께 배포합니다.
+현재 대상은 `naju17-a5698`의 서울 기본 Firestore 데이터베이스입니다. 프로젝트 공개 설정과 이번 연결 범위는 `guide/firebase-config.js`에 있으며, 실제 활성 상태는 이 문서 위의 상태표를 따릅니다. Google 로그인의 검증된 이메일과 일치하는 관리자 초대가 있어야 최초 구성원을 생성할 수 있습니다. 이후 구성원별 개인 체크·메모와 여행 공동 후보·경비를 구분합니다.
+
+클라우드 로그인은 기존 기기 자료의 자동 업로드를 뜻하지 않습니다. 기기 기록을 옮길 때는 JSON 백업 내보내기·가져오기를 사용합니다. 새 PDF·사진 원본은 계속 기기에 보관합니다. Cloud Storage는 활성화하지 않으며, VAPID 키와 예약 푸시 Functions도 이번 작업에서 연결하지 않습니다. [Storage의 Blaze 요건](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024)과 [Functions 배포 요건](https://firebase.google.com/docs/functions/get-started)은 별도 도입 시 확인할 사항입니다.
 
 컬렉션 구조, 역할, Security Rules, 연결 순서, 충돌 처리와 남은 실제 연결 검증은 [Firebase 연결 설계](firebase/README.md)를 참고하세요. 서비스 계정 키는 이 저장소에 넣지 않습니다.
 

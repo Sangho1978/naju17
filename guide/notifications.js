@@ -1,4 +1,4 @@
-import {firebaseConfig,firebaseSdkVersion,tripId,notificationConfig} from './firebase-config.js';
+import {firebaseConfig,firebaseSdkVersion,tripId,notificationConfig} from './firebase-config.js?v=29.0';
 import {initPWA,isInstalled,platformName,serviceWorkerRegistration} from './pwa.js?v=28.0';
 import {renderInstallCard,bindInstallCard} from './install-ui.js?v=28.0';
 import {buildReminderEvents,initialPreferences,selectedEvents,deliveriesFor,calendarFile,zoneLabel,LEAD_MINUTES} from './reminder-model.js?v=27.0';

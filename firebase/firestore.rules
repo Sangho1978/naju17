@@ -2,6 +2,27 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function verifiedGoogleAccount() {
+      return signedIn()
+        && request.auth.token.keys().hasAll(['email','email_verified','firebase'])
+        && request.auth.token.email is string && request.auth.token.email.size() > 0
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase is map
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function invitedMember(tripId) {
+      let d = request.resource.data;
+      // Use the verified token email exactly; clients cannot choose a different invite.
+      let invite = get(/databases/$(database)/documents/trips/$(tripId)/memberInvites/$(request.auth.token.email)).data;
+      return invite.active == true
+        && invite.role in ['owner','editor','viewer']
+        && invite.displayName is string && invite.displayName.size() > 0
+        && d.keys().hasAll(['active','role','displayName','email','createdAt'])
+        && d.keys().hasOnly(['active','role','displayName','email','createdAt'])
+        && d.active == true && d.role == invite.role
+        && d.displayName == invite.displayName && d.email == request.auth.token.email
+        && d.createdAt is timestamp && d.createdAt == request.time;
+    }
     function member(tripId) {
       return signedIn()
         && exists(/databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid))
@@ -52,10 +73,19 @@ service cloud.firestore {
     match /trips/{tripId} {
       allow get: if member(tripId);
       allow list, create, update, delete: if false;
-      match /members/{uid} {
-        // Console/Admin SDK provisions membership. No browser can grant roles.
-        allow get: if signedIn() && request.auth.uid == uid;
+      match /memberInvites/{email} {
+        // Only trusted administrators provision or revoke invitations.
+        allow get: if verifiedGoogleAccount() && request.auth.token.email == email;
         allow list, create, update, delete: if false;
+      }
+      match /members/{uid} {
+        // A first membership must exactly match a trusted administrator's invitation.
+        allow get: if signedIn() && request.auth.uid == uid;
+        allow create: if verifiedGoogleAccount() && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/trips/$(tripId)/memberInvites/$(request.auth.token.email))
+          && invitedMember(tripId);
+        // Existing memberships, including inactive ones, stay administrator-managed.
+        allow list, update, delete: if false;
         match /records/{recordId} {
           allow read: if member(tripId) && request.auth.uid == uid;
           allow create, update: if member(tripId) && request.auth.uid == uid

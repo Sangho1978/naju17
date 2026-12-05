@@ -1,6 +1,6 @@
-import {firebaseConfig, tripId, firebaseSdkVersion} from './firebase-config.js';
+import {firebaseConfig, tripId, firebaseSdkVersion, cloudDeployment} from './firebase-config.js?v=29.0';
 
-/** Device-first storage. Firebase code is loaded only after connectCloud(). */
+/** Device-first storage. Configured Firebase SDKs can be prepared without signing in. */
 const DATABASE = 'hanstrip-travel-notebook';
 const FALLBACK_KEY = 'hanstrip-notebook-v2:';
 const FILE_LIMIT = 10 * 1024 * 1024;
@@ -8,11 +8,14 @@ const FILE_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image
 const STORAGE_TIMEOUT_MS = 3000;
 const subscribers = new Set();
 const configured = !!(firebaseConfig?.apiKey && firebaseConfig?.projectId && firebaseConfig?.appId && !Object.values(firebaseConfig).some(v => String(v).startsWith('YOUR_')));
+const remoteFilesEnabled = cloudDeployment?.storageEnabled === true;
 const blank = () => ({checks:{}, notes:{}, camps:{}, expenses:{}, outbox:{}});
 let profile = 'local', data = blank(), attachments = [], db = null, persistent = false;
 let storageMode = 'uninitialized', storageGuardError = null;
 const volatileProfiles = new Map();
 let initialized, cloud = null, connecting = null, authEpoch = 0, switchingProfile = false, revision = Date.now();
+let preparedCloud = null, preparingCloud = null;
+let cloudPreparation = {configured, ready:false, status:configured?'idle':'unconfigured'};
 let deviceProfile = 'local', profileSwitchTail = Promise.resolve(), pendingProfileSwitches = 0;
 const activeWrites = new Set();
 const flushingSessions = new Set(), repeatFlushSessions = new Set();
@@ -53,7 +56,8 @@ function setConnection(next) {
 export function getState() {
   return {checks:clone(data.checks), notes:clone(data.notes), camps:clone(data.camps),
     expenses:Object.values(data.expenses).map(clone), persistent,
-    connection:{...connection,pending:Object.keys(data.outbox).length}, profile,
+    connection:{...connection,...(connection.accessRequest?{accessRequest:{...connection.accessRequest}}:{}),pending:Object.keys(data.outbox).length}, profile,
+    cloudPreparation:{...cloudPreparation},
     backend:['indexeddb','localstorage'].includes(storageMode)?storageMode:'memory',attachmentsAvailable:!!db};
 }
 export function getAttachments() { return attachments.map(x => ({...x})); }
@@ -392,43 +396,136 @@ function watchRecords(reference) {
     if(changed) void trackWrite(()=>persist().then(emit)).catch(()=>{});
   },error=>{if(cloud===watchedCloud) setConnection({status:'error',label:'원격 연결 확인 필요',error:'공유 권한 또는 네트워크를 확인하세요. 기기 기록은 보존됩니다.',lastErrorCode:error.code});});
 }
+/** Load SDKs and prepare in-memory Auth BEFORE a user's Google-login click. */
+export function prepareCloud() {
+  if(!configured) return Promise.resolve({...cloudPreparation});
+  if(preparedCloud&&cloudPreparation.ready) return Promise.resolve({...cloudPreparation});
+  if(preparingCloud) return preparingCloud;
+  cloudPreparation={configured:true,ready:false,status:'loading'};emit();
+  preparingCloud=(async()=>{
+    await initStore();
+    const base=`https://www.gstatic.com/firebasejs/${firebaseSdkVersion}/`;
+    const [appSDK,authSDK,firestore,storage]=await Promise.all([
+      import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js'),
+      remoteFilesEnabled?import(base+'firebase-storage.js'):Promise.resolve(null)
+    ]);
+    const app=appSDK.getApps().find(a=>a.name==='hanstrip')||appSDK.initializeApp(firebaseConfig,'hanstrip');
+    if(app.options.projectId!==firebaseConfig.projectId) throw Error('다른 Firebase 프로젝트가 열려 있습니다. 페이지를 새로고침해 주세요.');
+    let auth;
+    try {
+      // Avoid starting Auth's default IndexedDB persistence in browsers where
+      // IndexedDB cannot open. Popup support remains available explicitly.
+      auth=authSDK.initializeAuth(app,{persistence:authSDK.inMemoryPersistence,popupRedirectResolver:authSDK.browserPopupRedirectResolver});
+    }catch(error){
+      if(error.code!=='auth/already-initialized')throw error;
+      auth=authSDK.getAuth(app);
+    }
+    await authSDK.setPersistence(auth,authSDK.inMemoryPersistence);
+    preparedCloud={app,authSDK,auth,firestore,db:firestore.getFirestore(app),storage};
+    cloudPreparation={configured:true,ready:true,status:'ready'};emit();
+    return {...cloudPreparation};
+  })().catch(error=>{
+    preparedCloud=null;
+    cloudPreparation={configured:true,ready:false,status:'error',error:error.message||'Google 연결 준비를 마치지 못했습니다.',errorCode:error.code||'cloud-prepare-failed'};
+    emit();return {...cloudPreparation};
+  }).finally(()=>{preparingCloud=null;});
+  return preparingCloud;
+}
+function accessRequestError(identity,reason) {
+  const error=storageFailure('access-request','여행 구성원 승인이 필요합니다. 아래 Google 계정과 UID를 관리자에게 알려주세요.');
+  error.accessRequest={...identity};error.reason=reason;
+  return error;
+}
+async function verifiedGoogleIdentity(authSDK,user,assertAttempt) {
+  const result=await authSDK.getIdTokenResult(user);
+  assertAttempt();
+  const claims=result.claims||{};
+  if(claims.email_verified!==true||claims.firebase?.sign_in_provider!=='google.com'
+      ||typeof claims.email!=='string'||!claims.email||claims.email.includes('/')) {
+    throw storageFailure('verified-google-required','이메일이 확인된 Google 계정으로 연결해 주세요.');
+  }
+  return {uid:user.uid,email:claims.email,displayName:typeof user.displayName==='string'?user.displayName:typeof claims.name==='string'?claims.name:''};
+}
+async function acceptMemberInvite(prepared,identity,assertAttempt) {
+  const {firestore,db:firestoreDB}=prepared;
+  const memberRef=firestore.doc(firestoreDB,'trips',tripId,'members',identity.uid);
+  const inviteRef=firestore.doc(firestoreDB,'trips',tripId,'memberInvites',identity.email);
+  return firestore.runTransaction(firestoreDB,async transaction=>{
+    assertAttempt();
+    const existing=await transaction.get(memberRef);
+    assertAttempt();
+    if(existing.exists()) {
+      const member=existing.data();
+      // An invitation cannot reactivate or replace an existing membership.
+      if(member.active!==true||!['owner','editor','viewer'].includes(member.role)) {
+        throw storageFailure('member-inactive','이 계정의 여행 접근 권한이 비활성화되어 있습니다. 관리자에게 확인해 주세요.');
+      }
+      return member;
+    }
+    const invitation=await transaction.get(inviteRef);
+    assertAttempt();
+    if(!invitation.exists())throw accessRequestError(identity,'invite-not-found');
+    const invite=invitation.data();
+    if(invite.active!==true||!['owner','editor','viewer'].includes(invite.role)
+        ||typeof invite.displayName!=='string'||!invite.displayName.trim()) {
+      throw accessRequestError(identity,'invite-not-active');
+    }
+    // Rules permit exactly these five fields. Email is the exact verified token
+    // claim: no lowercasing, trimming, local PIN, or locally selected name.
+    const member={active:true,role:invite.role,displayName:invite.displayName,email:identity.email,createdAt:firestore.serverTimestamp()};
+    transaction.set(memberRef,member);
+    return member;
+  });
+}
+// Cancel authorization immediately without moving records; callers can finish
+// saving the current profile before the asynchronous disconnect cleanup.
+export function cancelPendingCloudConnection() {
+  if(!connecting)return false;
+  ++authEpoch;
+  return true;
+}
 export function connectCloud() {
-  if(connecting) return connecting;
-  connecting=connectCloudInternal().finally(()=>{connecting=null;});
+  if(connecting)return connecting;
+  if(!configured)return Promise.reject(storageFailure('cloud-unconfigured','Firebase 프로젝트가 아직 연결되지 않았습니다. 현재 기기 저장을 이용하세요.'));
+  if(cloudDeployment?.googleSignInEnabled===false)return Promise.reject(storageFailure('google-provider-pending','Google 로그인 제공업체 설정을 마친 뒤 연결할 수 있습니다. 현재 기기 기록은 유지됩니다.'));
+  if(!preparedCloud||!cloudPreparation.ready) {
+    void prepareCloud();
+    return Promise.reject(storageFailure('cloud-not-ready','Google 연결을 준비하고 있습니다. 준비가 끝나면 연결 버튼을 다시 눌러주세요.'));
+  }
+  if(switchingProfile||activeWrites.size)return Promise.reject(storageFailure('cloud-busy','기록 저장이나 이름 전환이 끝난 뒤 Google 연결 버튼을 다시 눌러주세요.'));
+  if(cloud&&connection.status==='signed-in')return Promise.resolve(getState());
+  const prepared=preparedCloud,attempt=++authEpoch;
+  let popup;
+  try {
+    // Intentionally before ANY await: Safari must receive the real user click.
+    popup=prepared.authSDK.signInWithPopup(prepared.auth,new prepared.authSDK.GoogleAuthProvider());
+  }catch(error){popup=Promise.reject(error);}
+  connecting=finishCloudConnection(prepared,popup,attempt).finally(()=>{connecting=null;});
+  setConnection({status:'connecting',label:'Google 계정 연결 중',uid:undefined,email:undefined,displayName:undefined,role:undefined,accessRequest:undefined,error:undefined,lastErrorCode:undefined});
   return connecting;
 }
-async function connectCloudInternal() {
-  await initStore();
-  await profileSwitchTail;
-  if(!configured) throw Error('Firebase 프로젝트가 아직 연결되지 않았습니다. 현재 기기 저장을 이용하세요.');
-  if(cloud && connection.status==='signed-in') return getState();
-  if(cloud) await disconnectCloud();
-  const attempt=++authEpoch;
-  const assertAttempt=()=>{if(attempt!==authEpoch)throw Error('로그인 요청이 취소되었습니다.');};
-  const base=`https://www.gstatic.com/firebasejs/${firebaseSdkVersion}/`;
-  let authSDK,auth;
+async function finishCloudConnection(prepared,popup,attempt) {
+  const assertAttempt=()=>{if(attempt!==authEpoch)throw storageFailure('cloud-cancelled','로그인 요청이 취소되었습니다.');};
+  const {authSDK,auth,firestore,db:firestoreDB,storage,app}=prepared;
   try {
-    const [appSDK,authModule,firestore,storage]=await Promise.all([
-      import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js'),import(base+'firebase-storage.js')
-    ]);
+    const {user}=await popup;
     assertAttempt();
-    authSDK=authModule;
-    const app=appSDK.getApps().find(a=>a.name==='hanstrip')||appSDK.initializeApp(firebaseConfig,'hanstrip');
-    auth=authSDK.getAuth(app);
-    await authSDK.setPersistence(auth,authSDK.inMemoryPersistence);
-    const {user}=await authSDK.signInWithPopup(auth,new authSDK.GoogleAuthProvider());
+    const identity=await verifiedGoogleIdentity(authSDK,user,assertAttempt);
+    const member=await acceptMemberInvite(prepared,identity,assertAttempt);
     assertAttempt();
-    const firestoreDB=firestore.getFirestore(app);
-    const member=await firestore.getDocFromServer(firestore.doc(firestoreDB,'trips',tripId,'members',user.uid));
-    assertAttempt();
-    if(!member.exists()||!['owner','editor','viewer'].includes(member.data().role)||member.data().active!==true) throw Error('등록된 여행 구성원만 연결할 수 있습니다. 관리자에게 Firebase UID를 전달하세요.');
-    const session={authSDK,auth,firestore,db:firestoreDB,storage,bucket:storage.getStorage(app),user,unsubscribers:[]};
+    const session={authSDK,auth,firestore,db:firestoreDB,storage,bucket:storage?storage.getStorage(app):null,user,unsubscribers:[]};
     await serializeProfileSwitch(async()=>{
       assertAttempt();
+      // Keep the old profile/outbox intact while the popup is open. Once its
+      // in-flight writes finish, detach old watchers without signing out the
+      // new Google user that the popup has just authenticated.
+      if(cloud){const old=cloud;cloud=null;for(const unsubscribe of old.unsubscribers)unsubscribe();}
       cloud=session;
       await loadProfile('cloud:'+firebaseConfig.projectId+':'+tripId+':'+user.uid,()=>attempt===authEpoch);
       assertAttempt();
-      setConnection({status:'signed-in',label:'Firebase 연결됨',uid:user.uid,role:member.data().role,error:undefined});
+      setConnection({status:'signed-in',label:'Firebase 연결됨',uid:user.uid,email:identity.email,
+        displayName:typeof member.displayName==='string'&&member.displayName?member.displayName:identity.displayName,
+        role:member.role,accessRequest:undefined,error:undefined,lastErrorCode:undefined});
     });
     assertAttempt();
     if(cloud!==session)throw Error('로그인 요청이 취소되었습니다.');
@@ -446,7 +543,10 @@ async function connectCloudInternal() {
       await releaseCloudSession();
       if(authSDK&&auth) await authSDK.signOut(auth).catch(()=>{});
       await restoreDeviceProfile();
-      setConnection({status:'error',label:'연결하지 못함 · 기기 저장 사용',uid:undefined,role:undefined,error:error.message||'Firebase 연결에 실패했습니다.',lastErrorCode:error.code});
+      const request=error.code==='access-request'?{...error.accessRequest}:undefined;
+      setConnection({status:request?'access-request':'error',label:request?'여행 구성원 승인 대기':'연결하지 못함 · 기기 저장 사용',
+        uid:undefined,email:undefined,displayName:undefined,role:undefined,accessRequest:request,
+        error:error.message||'Firebase 연결에 실패했습니다.',lastErrorCode:error.code});
     });
     throw error;
   }
@@ -463,6 +563,7 @@ export async function syncNow() {if(!cloud) throw Error('로그인 후 동기화
 
 /** Explicit file actions; adding a local attachment never uploads it automatically. */
 function fileSession() {
+  if(!remoteFilesEnabled)throw storageFailure('storage-not-enabled','원격 파일 보관은 아직 연결하지 않았습니다. 현재 기기 보관과 기존 서류 링크를 이용해 주세요.');
   if(!cloud||connection.status!=='signed-in'||switchingProfile) throw Error('로그인 후 파일을 이용할 수 있습니다.');
   return {session:cloud,profile};
 }
@@ -482,6 +583,7 @@ export async function uploadAttachment(id) {
   return {id,uploaded:true};
 }
 export async function getCloudAttachments() {
+  if(!remoteFilesEnabled)throw storageFailure('storage-not-enabled','원격 파일 보관은 아직 연결하지 않았습니다. 현재 기기 보관과 기존 서류 링크를 이용해 주세요.');
   if(!cloud) return [];
   const context=fileSession(),session=context.session;
   const snapshot=await session.firestore.getDocs(session.firestore.collection(session.db,'trips',tripId,'members',session.user.uid,'files'));
