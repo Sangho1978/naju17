@@ -2,3 +2,21 @@
 @media(max-width:650px){.notification-intro{grid-template-columns:1fr}.notification-intro .panel{padding:20px}.notification-options{display:grid;gap:14px}.notification-options>label{justify-content:space-between}.notification-options>.notification-check{justify-content:flex-start}.notification-settings .actions{display:grid;grid-template-columns:1fr 1fr}.notification-settings .actions .btn{font-size:.85rem;padding:10px 8px}.reminder-event{padding:12px 4px;gap:9px;align-items:start}.reminder-time input{max-width:96px;font-size:.85rem}.reminder-event>label:first-child{gap:8px}.reminder-event b{font-size:.875rem}.schedule-alert{bottom:88px}.reminder-day>summary{font-size:.95rem}.reminder-day>summary>span{font-size:.8rem}.notification-intro .mini-heading .pill{font-size:.75rem}}
 
 .schedule-alert-items{display:grid;gap:13px;max-height:45vh;overflow:auto;flex:1}.schedule-alert-item+.schedule-alert-item{border-top:1px solid #5d7f6e;padding-top:12px}
+
+/* Reminder controls and alerts use a warm accent. */
+.notification-intro>.panel{border-top:4px solid #dea05c}
+.notification-summary{background:#fff2df;border:1px solid #efd4ac}
+.notification-summary b{color:#a15a20}
+.notification-summary span{color:#79532f}
+.notification-options select{border-color:#dec9af}
+.notification-check input,.reminder-event input[type=checkbox]{accent-color:#b76a2d}
+.reminder-day>summary:after{color:#ae6227}
+.reminder-event{background:#fffaf1;border-color:#f0e5d4}
+.reminder-event.is-done{background:#f0f7f3}
+.reminder-event.is-done input{accent-color:#24815d}
+.reminder-event.is-done b{color:#6d7f74}
+.reminder-time input{border-color:#dec9af}
+.schedule-alert{background:#813d20;border-color:#b87648;box-shadow:0 12px 40px #5b342a40}
+.schedule-alert p{color:#ffeadb}
+.schedule-alert button{background:#a4512b;border-color:#d5966e;color:#fff}
+.schedule-alert-item+.schedule-alert-item{border-color:#b57654}

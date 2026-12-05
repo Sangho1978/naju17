@@ -27,7 +27,7 @@ export function renderCloudConnection({state,esc}){
       <div class="actions"><button class="btn primary" id="connect-cloud" ${ready?'':'disabled'}>${busy?'계정 연결 중…':ready?'Google 계정으로 연결':'연결 기능 준비 중…'}</button>${!preparation.ready&&preparation.status!=='loading'?'<button class="btn" id="prepare-cloud">연결 준비 다시 시도</button>':''}</div>
       <p class="meta">기기의 기존 기록을 옮기려면 먼저 백업을 내보내고, 계정을 연결한 뒤 백업을 가져오세요.</p>`;
   }
-  return `<section class="panel settings-section"><div class="mini-heading"><h2>다른 기기와 동기화</h2><span class="pill ${s.status==='signed-in'?'confirmed':'plan'}">${s.status==='signed-in'?'계정 연결됨':'기기 저장 중'}</span></div>${body}<p class="meta" style="margin-top:14px">이름·전화번호 뒤 4자리 로그인은 이 기기의 수첩을 엽니다. Google 계정 연결은 여러 기기의 기록을 동기화할 때 사용합니다.</p></section>`;
+  return `<section class="panel settings-section"><div class="mini-heading"><h2>다른 기기와 동기화</h2><span class="pill ${s.status==='signed-in'?'confirmed':'plan'}">${s.status==='signed-in'?'계정 연결됨':'기기 저장 중'}</span></div>${body}</section>`;
 }
 
 export function renderBackendInfo({esc,external}){

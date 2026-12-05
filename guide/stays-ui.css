@@ -123,3 +123,32 @@
   .stay-detail .stay-doc-panel { margin-top: 15px; }
   .stay-row-note { display: block; overflow: visible; }
 }
+
+/* Reservation and voucher accents stay distinct from confirmation status. */
+.stays-ui .pagehead .small-label,.stay-detail .pagehead .small-label{color:#7041a3}
+.stay-summary-stats{background:#f3eefb;border-color:#dfd2ef}
+.stay-summary-stats>span{color:#6d5a82}
+.stay-summary-stats b{color:#7041a3}
+.stay-overview-row{border-left:4px solid #b493d2;box-shadow:0 4px 15px #53376c05}
+.stay-transit-row{border-left-color:#98b4d7;background:#f7f9fd}
+.stay-row-date>time{color:#7041a3}
+.stay-row-date>small{background:#f1eaf9;color:#765a8d}
+.stay-title-link{color:#553578}
+.stay-open-arrow{color:#8c66ac}
+.stays-ui .stay-doc-link{background:#f5effc;border-color:#e3d4ef;color:#7041a3}
+.stays-ui .stay-doc-link:hover{background:#ecdef8;border-color:#c8adde}
+.stay-doc-link .icon{color:#8654b0}
+.stay-detail-summary{border-top:4px solid #ad8aca}
+.stay-doc-panel{border-top:4px solid #9f78c1;background:linear-gradient(180deg,#faf6ff,#fff 150px)}
+.stay-doc-panel h2,.stay-detail-docs .doc-row .icon{color:#7041a3}
+.stay-facts dd{color:#544066}
+.stay-payment b{color:#147564}
+.stay-choice-note,.stay-comparison-note{background:#fff4e5;border-color:#efd0a7;border-left:4px solid #d6943f;color:#8f521b}
+.stay-detail-navigation a{border-color:#e1d9ec}
+.stay-detail-navigation a>b{color:#654582}
+.stay-detail-navigation a>span{color:#7b6d8a}
+.stay-row-meta .pill{font-size:.8125rem}
+@media(max-width:600px){
+  .stay-row-meta .pill{font-size:.75rem}
+  .stays-ui .stay-doc-link{font-size:.8125rem}
+}
