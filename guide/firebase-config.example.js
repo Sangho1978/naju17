@@ -11,3 +11,9 @@ export const firebaseConfig = {
 };
 export const tripId = 'nz-south-island-2026';
 export const firebaseSdkVersion = '13.4.0';
+
+// After updating firebase-config.js, run: node firebase/prepare-push-config.mjs
+export const notificationConfig = {
+  vapidKey:'YOUR_PUBLIC_WEB_PUSH_VAPID_KEY',
+  functionsRegion:'asia-northeast3'
+};

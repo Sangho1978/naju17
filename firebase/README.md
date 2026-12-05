@@ -1,10 +1,34 @@
 # hansTrip 데이터 저장 및 Firebase 연결 설계
 
+## Firebase 작업은 어디에 있나요?
+
+현재 작업은 **[GitHub의 Sangho1978/naju17 저장소](https://github.com/Sangho1978/naju17)에 연결 준비 파일을 작성한 상태**입니다. 이번 작업에서 Firebase Console의 프로젝트나 Firestore 데이터베이스를 생성·연결하지 않았습니다. 실제 연결 설정인 `guide/firebase-config.js`는 아직 `firebaseConfig = null`이며, 지금 입력하는 메모·체크·후보·경비는 사용 중인 브라우저에 저장됩니다.
+
+| 저장소 안의 파일 경로 | 준비한 내용 |
+|---|---|
+| `guide/storage.js` | 현재 기기 저장과 향후 Firebase 동기화를 처리하는 코드 |
+| `guide/firebase-config.js` | 실제 프로젝트 설정을 넣을 자리 · 현재 미연결 |
+| `guide/firebase-config.example.js` | 프로젝트 설정 입력 예시 |
+| `guide/firebase-push-config.js` | 서비스워커용 공개 웹앱 설정 · 생성 파일이며 현재 null |
+| `guide/pwa.js` · `guide/sw.js` | 설치·서비스워커 등록과 푸시 수신 준비 · 페이지 캐시는 사용하지 않음 |
+| `firebase/prepare-push-config.mjs` | 웹앱 설정에서 서비스워커용 설정 파일을 생성하는 스크립트 |
+| `firebase/firestore.rules` | 메모·공동 기록의 읽기·쓰기 권한 규칙 |
+| `firebase/storage.rules` | 비공개 PDF·사진의 접근 권한과 파일 제한 |
+| `firebase/firestore.indexes.json` | 데이터 조회에 필요한 인덱스 설정 |
+| `firebase/functions/index.js` | 구성원별 알림 설정·기기 등록·예약 푸시 발송 서버 코드 · 아직 미배포 |
+| `firebase/functions/package.json` | 알림 서버의 Node.js 버전과 Firebase 라이브러리 목록 |
+| `firebase.json` | Firebase에 규칙과 설정을 배포할 때 사용하는 파일 |
+| `firebase/README.md` | 이 안내문과 데이터 구조·연결 절차 |
+
+**다음에는 사용할 프로젝트의 웹앱 설정정보(`firebaseConfig`)를 받아 연결합니다.** 해당 값을 설정 파일에 반영하고, Google 로그인과 여행 구성원을 설정한 뒤 보안 규칙을 배포합니다. 마지막으로 휴대폰·태블릿에서 같은 계정의 메모와 체크가 함께 바뀌는지 확인하면 실제 계정 동기화를 사용할 수 있습니다. 앱을 닫아도 오는 예약 푸시는 별도로 웹 푸시 공개 키(VAPID)와 아래 알림 서버 배포가 필요합니다. 현재는 이 연결과 배포를 하지 않았으므로 기기 간 자동 동기화와 서버 예약 푸시가 활성화되지 않았습니다.
+
 ## 현재 제공 범위
 
 정적 여행 정보는 GitHub Pages에서 제공하며, 체크·메모·야영장 후보 선택·실경비·첨부파일은 현재 브라우저에 저장한다. **Firebase 프로젝트는 아직 연결하지 않았다.** `guide/firebase-config.js`의 설정값은 `null`이다. 기본 화면에서는 Firebase SDK를 내려받거나 인증·원격 DB 요청을 보내지 않는다.
 
-실행 가능한 Firebase 어댑터와 Firestore·Storage 규칙을 함께 준비했다. Firebase 연결 후 **로그인 버튼을 누른 구성원만** 원격 기록에 접근한다. 공개 일정과 개인 예약 원본은 다른 저장 경로를 사용한다. 캘린더 알림, 백그라운드 푸시, 예약 자동조회는 이 어댑터의 기능에 포함되지 않는다.
+현재 `guide/sw.js`는 설치·푸시 수신을 위한 서비스워커로 등록된다. 페이지 요청을 가로채거나 오프라인 파일 캐시를 만들지 않는다. 서비스워커가 읽는 `guide/firebase-push-config.js`도 `HANSTRIP_FIREBASE_CONFIG = null`이므로 현재 FCM SDK를 불러오지 않는다. 앱 설치와 활성 화면 알림·ICS 내보내기는 서버 예약 푸시 연결과 별개다.
+
+실행 가능한 Firebase 어댑터와 Firestore·Storage 규칙을 함께 준비했다. Firebase 연결 후 **로그인 버튼을 누른 구성원만** 원격 기록에 접근한다. 공개 일정과 개인 예약 원본은 다른 저장 경로를 사용한다. 예약 푸시는 아래의 별도 Cloud Functions 코드로 준비했으며 아직 배포하지 않았다. 파일이나 예약 메일을 자동조회하는 서버 기능은 없다.
 
 ## 저장할 데이터
 
@@ -18,6 +42,9 @@
 | 기존 예약증빙 링크 | 원래 접근권한을 가진 외부 파일 | 링크만 유지 | 원본 제공자의 권한 적용 |
 | 새 PDF·사진 | IndexedDB, 최대 10MB/개 | 명시적 업로드 시 Storage + 파일 메타데이터 | 활성 구성원 본인의 경로만 읽기·쓰기 |
 | 구성원·역할 | 없음 | `trips/{tripId}/members/{uid}` | 본인 역할 조회 / Console 또는 신뢰하는 서버만 변경 |
+| 선택한 알림 일정·알림 시간 | 기기 설정 | 구성원별 `reminderSettings` | 본인 읽기 / 인증된 Callable 서버만 쓰기 |
+| 푸시 기기 토큰 | 서버 미연결 | 구성원별 `pushDevices`, 서버 전용 `pushTokenOwners` | 서버만 읽기·쓰기, UI에는 기기 이름만 반환 |
+| 예약 알림·발송 결과 | 서버 미연결 | 구성원별 `reminderDeliveries` | 본인 읽기 / 검증된 서버만 쓰기 |
 
 ‘후보 선택’은 숙소를 예약하거나 결제했다는 의미가 아니다. 실경비는 사용자가 추가한 기록이며 기존 확정 결제액에 자동 합산하거나 예약 상태를 바꾸지 않는다.
 
@@ -29,8 +56,12 @@ trips/{tripId}
     records/check__{itemId}             개인 준비 체크
     records/note__{dayId}               개인 메모
     files/{attachmentId}                본인 파일 메타데이터
+    reminderSettings/main               본인의 알림 사용·시간·선택 일정
+    pushDevices/{sha256Token}            본인의 기기 토큰, 서버만 접근
+    reminderDeliveries/{deliveryId}      UTC 발송 시각·선점·전송 결과
   shared/camp__{stayKey}                공동 숙박 후보
   shared/expense__{uuid}                공동 실제 경비
+pushTokenOwners/{sha256Token}           토큰의 UID 소유권, 서버만 접근
 
 Cloud Storage:
   trips/{tripId}/documents/{firebaseUid}/{attachmentId}
@@ -107,7 +138,7 @@ await setExpense({date:'2026-12-20',label:'저녁 장보기',amount:45,currency:
 
 ## 기존 저장자료와 기기·계정 구분
 
-기존 `hanstrip-travel-notebook` IndexedDB의 `checks`와 `attachments` 저장소를 삭제하지 않고 DB 버전을 2로 올린다. 확장된 `notebook` 저장소가 추가되며 기존 체크와 파일은 기기 프로필로 유지된다. 다른 탭이 구버전 DB를 열어 업그레이드를 막으면 파일 저장은 사용할 수 없고 작은 텍스트 기록은 localStorage로 대체한다. 구버전 탭을 닫고 새로고침하면 기존 IndexedDB 자료를 다시 사용할 수 있다.
+기존 `hanstrip-travel-notebook` IndexedDB의 `checks`와 `attachments` 저장소를 삭제하지 않고 DB 버전을 2로 올린다. 확장된 `notebook` 저장소가 추가되며 기존 체크와 파일은 기기 프로필로 유지된다. 다른 탭이 구버전 DB를 열어 업그레이드를 막으면 파일 저장은 사용할 수 없고 작은 텍스트 기록은 localStorage로 대체한다. 구버전 탭을 닫고 새로고침해 IndexedDB가 회복되면 기존 첨부파일을 다시 사용할 수 있으며, 유효한 localStorage 텍스트 기록이 있는 프로필은 그 기록을 계속 사용한다.
 
 로그인 전 기기 프로필과 로그인한 각 UID의 프로필은 구분한다. 파일의 IndexedDB 키도 프로필별로 구분하며, 다운로드 도중 계정이 바뀌면 이전 결과를 새 프로필로 가져오지 않는다. 회원 여부는 로그인할 때 서버에서 직접 확인한다. 로그인만으로 그 기기의 기존 메모·파일을 다른 사람의 계정에 자동 업로드하지 않는다. 기기 기록을 가져가려면 **로그인 전 ‘백업 내보내기’ → 로그인 → ‘백업 가져오기’**를 사용한다. 가져오기는 파일 전체를 검증한 뒤 ID별로 병합하며, 기존의 다른 기록을 지우지 않는다. 로그아웃하면 로그인 전 기기 프로필로 돌아온다.
 
@@ -129,9 +160,79 @@ PDF, JPEG, PNG, WebP만 허용하며 10MB를 넘는 파일은 클라이언트와
 
 ## 충돌과 오프라인 동작
 
-화면 변경은 먼저 IndexedDB에 기록하고, 로그인 상태일 때만 개별 항목을 outbox에 넣는다. 같은 체크·메모·후보·경비를 여러 기기에서 동시에 수정하면 **서버에 마지막으로 반영된 개별 기록이 최종값**이다. 서로 다른 항목은 문서를 따로 쓰므로 전체 여행 기록을 덮어쓰지 않는다. 전송 대기인 자신의 수정은 원격 snapshot으로 덮어쓰지 않는다. 서버가 저장을 수락하면 해당 문서를 한 번 더 읽어, 대기 중 도착했던 다른 기기의 갱신을 놓치지 않도록 한다. 따라서 기록 변경 1회당 보통 쓰기 1회와 추가 읽기 1회가 발생한다.
+화면 변경은 프로필의 기기 저장소(IndexedDB 또는 localStorage)에 먼저 기록하고, 로그인 상태일 때만 개별 항목을 outbox에 넣는다. 저장소를 안전하게 사용할 수 없는 경우에는 위에서 설명한 임시 메모리·백업 보호를 따른다. 같은 체크·메모·후보·경비를 여러 기기에서 동시에 수정하면 **서버에 마지막으로 반영된 개별 기록이 최종값**이다. 서로 다른 항목은 문서를 따로 쓰므로 전체 여행 기록을 덮어쓰지 않는다. 전송 대기인 자신의 수정은 원격 snapshot으로 덮어쓰지 않는다. 서버가 저장을 수락하면 해당 문서를 한 번 더 읽어, 대기 중 도착했던 다른 기기의 갱신을 놓치지 않도록 한다. 따라서 기록 변경 1회당 보통 쓰기 1회와 추가 읽기 1회가 발생한다.
 
 단일 메모의 글자를 동시에 합치는 기능은 없다. 중요한 공동 편집이 잦아지면 수정 이력 컬렉션과 서버 트랜잭션을 추가하는 것이 후속 범위다. 현재 정적 여행 일정 자체의 편집은 GitHub에서 검토·배포한다. Firestore의 브라우저 영구 캐시는 활성화하지 않으며 앱의 기기별 IndexedDB와 작업 대기열을 사용한다.
+
+## 예약 푸시 알림 서버 — 준비 완료, 프로젝트 연결·배포 전
+
+`firebase/functions/index.js`는 Node.js 22 / Cloud Functions 2세대에서 실행하도록 작성했다. 모든 함수의 리전은 `asia-northeast3`이며 프런트엔드도 `getFunctions(app, 'asia-northeast3')`로 호출한다. 브라우저에서 선택한 일정만 서버에 전달하고, 서버가 기본 **30분 전 + 시작 시각**의 발송 시각을 UTC로 만든다. 사전 알림은 10·30·60·120분 중 하나를 선택할 수 있고 시작 시각 알림은 별도로 끌 수 있다. 날짜 검증 범위는 현지 날짜 기준 2026-12-01부터 2027-01-01까지다.
+
+**현재 실제 서버 알림은 작동하지 않는다.** Firebase 설정과 VAPID 공개 키가 비어 있고 Functions도 배포하지 않았다. 설치 화면, 로컬 테스트 알림, 캘린더 파일의 성공은 서버 푸시 연결 성공을 뜻하지 않는다. 이번 작업에서 Firebase 플러그인, Console, 결제 계정은 사용·생성·변경하지 않았다.
+
+### 프런트엔드 호출 계약
+
+공통으로 `tripId: 'nz-south-island-2026'`를 보낸다. UID, 수신자, 클릭 URL, 발송 시각 `fireAt`은 클라이언트에서 지정하지 못한다. 함수는 Firebase가 확인한 `request.auth.uid`와 관리자 등록 membership을 사용한다. 로그인만 했거나 `active: false`인 사람은 거절한다.
+
+| Callable 함수 | 입력 | 반환 |
+|---|---|---|
+| `registerPushDevice` | `tripId, token, deviceId, platform?, label?` | `deviceKey, enabled: true` |
+| `unregisterPushDevice` | `tripId, deviceKey` | `deviceKey, disabled: true` |
+| `saveReminderSettings` | `tripId, enabled, leadMinutes?, atStart?, events?` | `enabled, leadMinutes, atStart, revision, eventCount, scheduledCount, skippedPast, nextFireAt, serverNow` |
+| `getReminderSettings` | `tripId` | `enabled, leadMinutes, atStart, events, revision, updatedAt, devices` |
+
+`events`는 선택한 일정만 넣는 최대 200개 배열이다. 각 일정의 필드는 아래와 같다. `startsAt`은 끝이 `Z`인 UTC ISO 문자열이어야 하며, 해당 `timeZone`으로 바꾼 날짜가 `dayId`와 일치해야 한다. 시간대는 `Asia/Seoul`, `Asia/Shanghai`, `Pacific/Auckland`만 허용한다. '오후'처럼 정확한 시각이 없는 항목의 시간을 서버가 만들어내지 않는다.
+
+```js
+const result = await httpsCallable(functions, 'saveReminderSettings')({
+  tripId: 'nz-south-island-2026',
+  enabled: true,
+  leadMinutes: 30,
+  atStart: true,
+  events: [{
+    id: 'timeline-2026-12-20-0',
+    title: '밀포드 사운드 투어 출발',
+    dayId: '2026-12-20',
+    startsAt: '2026-12-19T19:00:00.000Z', // NZDT 12/20 08:00
+    timeZone: 'Pacific/Auckland',
+    dayIndex: 8,
+    isSuggested: false
+  }]
+});
+```
+
+`id`는 영숫자로 시작하는 영숫자·`_ . : -` 최대 120자 고유 값, `title`은 최대 160자다. `dayIndex`는 연결할 여행의 1~19일차이며 생략하면 날짜에서 계산한다. 여행 전 준비 항목은 날짜를 그대로 보존하면서 여행 1일차 링크로 연결한다. `isSuggested: true`인 알림에는 ‘권장 일정’을 표시한다. 예시의 `startsAt`은 API 형식 설명이며 운영 시각은 실제 일정 데이터에서 가져온다.
+
+기기 토큰은 20~4096자, `deviceId`는 영숫자·`_ -` 8~100자(UUID 사용 가능), `platform`은 최대 40자, `label`은 최대 80자다. 사용자 1명당 활성 기기는 최대 5대다. `getReminderSettings.devices`에는 `deviceKey, deviceId, platform, label, enabled, lastSeenAt`만 반환하며 토큰은 노출하지 않는다. 같은 기기의 토큰을 갱신하면 이전 토큰을 해제한다. 같은 토큰을 다른 UID에 자동 재배정하지 않으므로 공용 기기에서 계정을 바꾸기 전에 이전 계정의 기기 등록을 해제한다.
+
+같은 설정을 반복 저장하면 동일 revision을 반환해 중복 예약을 만들지 않는다. 설정을 변경하면 새 revision을 만들고 이전 revision은 발송 때 취소한다. 이미 지난 알림 시각은 `skippedPast`로 보고하며 한꺼번에 보내지 않는다. 변경 저장은 5초 간격으로 제한하지만 알림 끄기는 즉시 허용한다. `unregisterPushDevice`는 해당 기기만 해제하고, `enabled: false` 저장은 본인 계정의 모든 기기에 대한 예약 발송을 중지한다.
+
+### 발송·중복·실패 처리
+
+`deliverTripReminders`는 매분 UTC 기준으로 도래한 문서를 찾는다. 트랜잭션으로 문서 1개를 선점하고 membership, opt-in, 설정 revision을 다시 확인한 후 본인 소유권이 확인된 활성 기기에만 보낸다. 토큰 문서와 토큰 소유권 인덱스는 클라이언트 읽기·쓰기를 모두 금지하고, 알림 설정·배송 문서도 서버만 변경할 수 있다. Admin SDK는 규칙을 우회할 수 있으므로 이 검증을 서버 코드 자체에 포함했다.
+
+FCM이 명시적으로 일시 실패라고 응답한 기기만 1분·2분 간격으로 최대 3회 시도한다. 성공한 기기에는 같은 작업을 다시 보내지 않는다. 무효·해제 토큰은 비활성화하고 원문을 지운다. 서버가 전송 중 종료되거나 FCM 응답을 받지 못해 성공 여부를 알 수 없는 경우에는 `unknown`으로 남기고 자동 재전송하지 않는다. 이는 중복 발송을 줄이기 위한 선택이며, 해당 알림이 누락될 수 있다. 예약 시각에서 10분이 지나면 만료하여 오래된 알림을 뒤늦게 보내지 않는다.
+
+문서의 `sent`는 FCM이 한 대 이상의 기기에 대한 요청을 받아들였다는 뜻이며 사용자가 실제로 보았다는 뜻이 아니다. 전송 요청 직전까지 취소를 확인하지만 이미 전송 중인 요청은 철회할 수 없다. 1분 스케줄러, 네트워크와 OS의 절전·알림 설정 때문에 초 단위 정시 도착이나 정확히 한 번의 수신을 보장하지 않는다. 잠금 화면·앱 종료 상태 수신은 실제 기기에서 따로 검증한다.
+
+메시지는 `notification + data` 형식이며 고유 delivery ID를 알림 `tag`에 넣는다. 백그라운드 FCM SDK가 알림을 자동 표시하므로 같은 메시지를 `onBackgroundMessage`에서 다시 `showNotification()` 하지 않는다. 포그라운드는 `onMessage`로 화면 토스트를 표시하면 된다. 클릭 URL은 서버가 `https://sangho1978.github.io/naju17/guide/#day/1`부터 `#day/19` 사이에서만 만든다.
+
+### 실제 연결할 때 수행할 작업
+
+1. 위의 계정 동기화 연결 절차와 활성 구성원 등록을 완료한다. 선택할 프로젝트의 Functions·Cloud Scheduler 사용 조건과 비용을 확인한다. 현재 작업에서는 유료 리소스를 활성화하지 않았다.
+2. Firebase Console의 Cloud Messaging에서 Web Push 인증서(VAPID 공개 키)를 준비하고 `guide/firebase-config.js`의 `notificationConfig.vapidKey`에 넣는다. 같은 파일의 `firebaseConfig`를 채운 뒤 저장소 루트에서 `node firebase/prepare-push-config.mjs`를 실행해 `guide/firebase-push-config.js`를 생성하고 두 설정 파일을 함께 웹에 배포한다. 웹앱 설정을 바꿀 때마다 이 생성 단계를 다시 실행한다. 서비스 계정 비밀키를 웹앱에 넣지 않는다. Cloud Functions는 배포 환경의 기본 인증정보를 사용한다.
+3. Node.js 22 환경에서 저장소 루트 기준 아래 명령으로 라이브러리를 설치·검사하고, 선택한 프로젝트에만 배포한다. 이 명령은 이 문서를 작성하며 실행하지 않았다.
+
+```sh
+npm install --prefix firebase/functions
+npm --prefix firebase/functions run check
+firebase deploy --only firestore:rules,firestore:indexes,functions --project YOUR_PROJECT_ID
+```
+
+4. 인덱스가 준비된 뒤 실제 구성원이 직접 알림을 허용하고 기기를 등록한다. iPhone·Android 각각에서 활성 화면, 잠금 화면, 앱 종료 상태를 확인한다. 에뮬레이터만으로 실제 FCM 수신을 입증할 수 없다.
+5. 타 계정 토큰 등록 거절, 비회원 호출 거절, 알림 끄기, 같은 설정 반복 저장, 시각 변경, 토큰 해제, 중복 스케줄러 실행을 확인한다. 여행이 끝나면 예약 작업을 중지하고 보관할 설정·배송 이력을 정한다.
+
+공식 문서: [Callable 인증과 오류](https://firebase.google.com/docs/functions/callable), [예약 함수와 중복 실행](https://firebase.google.com/docs/functions/schedule-functions), [Node.js 런타임](https://firebase.google.com/docs/functions/manage-functions), [Admin SDK 발송](https://firebase.google.com/docs/cloud-messaging/send/admin-sdk), [웹 수신과 자동 알림 표시](https://firebase.google.com/docs/cloud-messaging/web/receive-messages), [무효 토큰 관리](https://firebase.google.com/docs/cloud-messaging/manage-tokens).
 
 ## 권한 점검 시나리오
 

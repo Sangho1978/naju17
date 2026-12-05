@@ -1,7 +1,27 @@
 {
-  "indexes": [],
+  "indexes": [
+    {
+      "collectionGroup": "reminderDeliveries",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        {"fieldPath": "status", "order": "ASCENDING"},
+        {"fieldPath": "dueAt", "order": "ASCENDING"}
+      ]
+    },
+    {
+      "collectionGroup": "reminderDeliveries",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        {"fieldPath": "status", "order": "ASCENDING"},
+        {"fieldPath": "leaseUntil", "order": "ASCENDING"}
+      ]
+    }
+  ],
   "fieldOverrides": [
     {"collectionGroup":"records","fieldPath":"value","indexes":[]},
-    {"collectionGroup":"shared","fieldPath":"value","indexes":[]}
+    {"collectionGroup":"shared","fieldPath":"value","indexes":[]},
+    {"collectionGroup":"pushDevices","fieldPath":"token","indexes":[]},
+    {"collectionGroup":"reminderSettings","fieldPath":"events","indexes":[]},
+    {"collectionGroup":"reminderDeliveries","fieldPath":"event","indexes":[]}
   ]
 }

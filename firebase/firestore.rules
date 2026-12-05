@@ -67,6 +67,17 @@ service cloud.firestore {
           allow create, update: if member(tripId) && request.auth.uid == uid && fileMetadata(tripId,uid,fileId);
           allow delete: if member(tripId) && request.auth.uid == uid;
         }
+        // Tokens remain server-only. The callable returns redacted device labels.
+        match /pushDevices/{deviceKey} { allow read, write: if false; }
+        match /reminderSettings/{settingsId} {
+          allow read: if member(tripId) && request.auth.uid == uid;
+          allow write: if false;
+        }
+        match /reminderDeliveries/{deliveryId} {
+          allow read: if member(tripId) && request.auth.uid == uid;
+          // Only validated callable/scheduled Functions may create or change jobs.
+          allow write: if false;
+        }
       }
       match /shared/{recordId} {
         allow read: if member(tripId);
@@ -76,6 +87,7 @@ service cloud.firestore {
         allow delete: if false;
       }
     }
+    match /pushTokenOwners/{tokenHash} { allow read, write: if false; }
     match /{document=**} { allow read, write: if false; }
   }
 }

@@ -431,3 +431,9 @@ export async function downloadAttachment(id) {
   assertFileSession(context);
   return addAttachment({id,name:metadata.name,date:metadata.date,blob});
 }
+
+// Use the same authenticated app for explicitly requested notification actions.
+export function getCloudApp() {
+  if(!cloud||connection.status!=='signed-in'||!cloud.auth.currentUser)throw Error('저장 설정에서 등록된 여행 계정으로 먼저 연결하세요.');
+  return cloud.auth.app;
+}
