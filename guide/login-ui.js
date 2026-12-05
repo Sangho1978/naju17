@@ -1,3 +1,4 @@
+import {JOURNAL_URL} from './journal-link.js?v=31.0';
 import {renderInstallCard,bindInstallCard} from './install-ui.js?v=28.0';
 
 const members=['한상호','정형모','류준호'];
@@ -14,7 +15,7 @@ export function renderLoginPage({error='',legacyCount=0}={}){
  <label class="login-choice login-remember"><input type="checkbox" name="remember" checked><span>로그인 유지</span></label>
  <p id="login-error" class="login-error" role="alert" ${error?'':'hidden'}>${escape(error)}</p><button class="login-submit" type="submit">로그인</button></form></section>
  <details class="login-install-disclosure" data-login-install-panel><summary><span>앱 설치</span><small>iPhone · Android</small></summary>${renderInstallCard({esc:escape},{id:'login',compact:true})}</details></div></div>
- <footer class="login-footer"><span>2026 NEW ZEALAND</span><span>hansTrip</span></footer></div>`;
+ <footer class="login-footer"><span>2026 NEW ZEALAND</span><a class="login-journal-link" href="${JOURNAL_URL}" target="_blank" rel="noopener noreferrer">공개 여행일지</a><span>hansTrip</span></footer></div>`;
 }
 
 export function bindLoginPage({container=document,auth,onSubmit,notify}={}){

@@ -1,12 +1,13 @@
+import {JOURNAL_URL} from './journal-link.js?v=31.0';
 import * as store from './storage.js?v=29.0';
 import {legacyReturnDestination} from './entry-routing.js?v=30.0';
 import {firebaseConfig,cloudDeployment} from './firebase-config.js?v=29.0';
 import {cloudStatusLabel,renderCloudConnection,renderBackendInfo} from './cloud-ui.js?v=30.0';
-import {renderDashboard,hydrateDashboard,cleanupDashboard,dashboardSelection} from './dashboard.js?v=27.0';
+import {renderDashboard,hydrateDashboard,cleanupDashboard,dashboardSelection} from './dashboard.js?v=31.0';
 import {renderStays,renderStayDetail,buildStayEntries} from './stays-ui.js?v=27.0';
 import {initNotifications,renderNotifications,bindNotifications,refreshNotificationProfile} from './notifications.js?v=29.0';
 import * as deviceAuth from './device-auth.js?v=28.0';
-import {renderLoginPage,bindLoginPage} from './login-ui.js?v=30.0';
+import {renderLoginPage,bindLoginPage} from './login-ui.js?v=31.0';
 import {initPWA} from './pwa.js?v=28.0';
 
 const app=document.getElementById('app');
@@ -22,7 +23,7 @@ const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const short=iso=>iso.slice(5).replace('-','/');
 const external=(label,url,cls='btn small')=>`<a class="${cls}" href="${esc(safeURL(url))}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
 const mapURL=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
-const ICONS={notifications:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6"/>',home:'<path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/>',days:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16M8 14h3m2 0h3M8 17h3"/>',stays:'<path d="m2 20 10-17 10 17ZM12 3v17M8 20l4-7 4 7"/>',tours:'<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6Z"/>',map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/>',budget:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10V5l14-2v3m0 8h4v4h-4Z"/>',docs:'<path d="M6 3h9l4 4v14H6ZM14 3v5h5M9 12h7m-7 4h7"/>',checks:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 12 3 3 7-7"/>',food:'<path d="M5 3v7m3-7v7m-6-7v7q3 5 6 0M5 14v7m12-18v18m0-18c-5 3-5 9 0 9"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',settings:'<path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.5 5.5l2 2m9 9 2 2m0-13-2 2m-9 9-2 2"/><circle cx="12" cy="12" r="5"/>',cloud:'<path d="M6 18a5 5 0 1 1 1-10 6 6 0 0 1 12 2 4 4 0 0 1-1 8Z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>'};
+const ICONS={journal:'<path d="M4 6h4l2-3h4l2 3h4v15H4Z"/><circle cx="12" cy="13" r="4"/>',notifications:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6"/>',home:'<path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/>',days:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16M8 14h3m2 0h3M8 17h3"/>',stays:'<path d="m2 20 10-17 10 17ZM12 3v17M8 20l4-7 4 7"/>',tours:'<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6Z"/>',map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/>',budget:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10V5l14-2v3m0 8h4v4h-4Z"/>',docs:'<path d="M6 3h9l4 4v14H6ZM14 3v5h5M9 12h7m-7 4h7"/>',checks:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 12 3 3 7-7"/>',food:'<path d="M5 3v7m3-7v7m-6-7v7q3 5 6 0M5 14v7m12-18v18m0-18c-5 3-5 9 0 9"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',settings:'<path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.5 5.5l2 2m9 9 2 2m0-13-2 2m-9 9-2 2"/><circle cx="12" cy="12" r="5"/>',cloud:'<path d="M6 18a5 5 0 1 1 1-10 6 6 0 0 1 12 2 4 4 0 0 1-1 8Z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>'};
 const icon=k=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">${ICONS[k]||ICONS.info}</svg>`;
 const navItems=[['home','오늘'],['days','하루 일정'],['stays','전체 숙박'],['tours','관광·체험'],['map','여행 지도'],['budget','여행 경비'],['more','자료·준비']];
 let data,state,urls=[],noticeTimer,weatherToken=0,currentPage='home';
@@ -183,7 +184,7 @@ function localDocRows(rows){return rows.map(f=>{const url=URL.createObjectURL(f.
 function dateStrip(d){return `<div class="date-strip" aria-label="날짜 이동">${data.days.map(x=>`<a href="#day/${x.dayIndex}" ${x.id===d.id?'aria-current="date"':''}><b>${x.date}</b>${x.dow}요일</a>`).join('')}</div>`;}
 function meals(d){return Object.entries(d.meals).map(([k,v])=>`<div class="meal-row"><strong>${({breakfast:'아침',lunch:'점심',dinner:'저녁'})[k]}</strong><span>${esc(v)}</span></div>`).join('');}
 function home(arg=''){return renderDashboard(uiContext(),arg);}
-function resourceGrid(){return `<div class="resource-grid">${[['notifications','설치·알림','앱 설치와 일정 알림'],['docs','서류함','예약·결제 증빙 22건'],['budget','경비 기록','확인액과 추가 지출'],['food','식사·장보기','날짜별 식사와 기존 자료'],['checks','준비물·확인','예약·차량·여행 준비'],['map','지도·동선','방문지와 길찾기'],['settings','저장·동기화','기기 저장과 백업']].map(([id,title,desc])=>`<a class="resource-card" href="#${id}">${icon(id)}<span><b>${title}</b><small>${desc}</small></span></a>`).join('')}</div>`;}
+function resourceGrid(){return `<div class="resource-grid"><a class="resource-card journal-resource" href="${JOURNAL_URL}" target="_blank" rel="noopener noreferrer">${icon('journal')}<span><b>공개 여행일지</b><small>매일의 사진과 이야기</small></span></a>${[['notifications','설치·알림','앱 설치와 일정 알림'],['docs','서류함','예약·결제 증빙 22건'],['budget','경비 기록','확인액과 추가 지출'],['food','식사·장보기','날짜별 식사와 기존 자료'],['checks','준비물·확인','예약·차량·여행 준비'],['map','지도·동선','방문지와 길찾기'],['settings','저장·동기화','기기 저장과 백업']].map(([id,title,desc])=>`<a class="resource-card" href="#${id}">${icon(id)}<span><b>${title}</b><small>${desc}</small></span></a>`).join('')}</div>`;}
 function daysPage(){return heading('19 DAYS ON THE ROAD','하루 일정','날짜를 열면 동선·관광·숙박·식사·서류를 함께 볼 수 있습니다.',`<a class="btn soft" href="#map">전체 지도</a>`)+`<div class="panel route-list">${data.days.map(d=>dayRow(d)).join('')}</div><p class="meta" style="margin-top:15px">운전시간은 계획용 근사값입니다. 사진 정차·식사·장보기·산책 시간은 별도로 확보합니다.</p>`;}
 function stayPanel(d){
   const entry=buildStayEntries(uiContext()).find(x=>(x.days||[]).some(day=>day.id===d.id)),g=campGroup(d),c=data.confirmedStays.find(x=>x.key===d.stay);
@@ -270,7 +271,7 @@ function render(){
  for(const element of app.querySelectorAll('details[data-detail-key]'))disclosureState.set(lastRenderedRoute+'|'+element.dataset.detailKey,element.open);
  captureExpenseDraft();releaseView();updateStatus();refreshNotificationProfile(state);
  const {page,arg}=route();currentPage=page;const active=page==='day'?'days':page==='stay'?'stays':['docs','checks','food','settings','sources','notifications'].includes(page)?'more':page;
- document.getElementById('desktop-nav').innerHTML=navItems.map(([k,t])=>`<a href="#${k}" ${active===k?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
+ document.getElementById('desktop-nav').innerHTML=navItems.map(([k,t])=>`<a href="#${k}" ${active===k?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('')+`<a class="journal-nav" href="${JOURNAL_URL}" target="_blank" rel="noopener noreferrer">${icon('journal')}공개 여행일지</a>`;
  document.getElementById('mobile-nav').innerHTML=[['home','오늘'],['days','일정'],['stays','숙박'],['map','지도'],['more','더보기']].map(([k,t])=>`<a href="#${k}" ${(k===active||(k==='more'&&['tours','budget'].includes(active)))?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
  const views={home:()=>home(arg),days:daysPage,day:()=>dayDetail(arg),stays:()=>staysPage(arg),stay:()=>renderStayDetail(uiContext(),arg),notifications:()=>renderNotifications(uiContext(),arg),tours:()=>toursPage(Number(arg)||0),map:()=>mapPage(Number(arg)||0),budget:budgetPage,docs:()=>docsPage(Number(arg)||0),checks:checksPage,food:()=>foodPage(Number(arg)||0),more:morePage,settings:settingsPage,sources:sourcesPage};
  app.innerHTML=views[page]();lastRenderedRoute=page+'/'+arg;

@@ -103,3 +103,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .legacy-toolbar{justify-content:flex-start;margin:12px 0}
   .timeline-disclosure[open] .disclosure-body{padding:10px 12px;background:#f1f5fe}
 }
+.sidebar nav .journal-nav{margin-top:10px;color:#ffd6c5;border:1px solid #85614f;background:#4b3940}
+.sidebar nav .journal-nav:hover{background:#62474a}
+.resource-card.journal-resource{background:#fff7f4;border-color:#edccc3;color:#99442f}
+.resource-card.journal-resource .icon{color:#ad523c}

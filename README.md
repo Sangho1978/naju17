@@ -141,3 +141,10 @@ firebase.json                 규칙·인덱스·Functions 배포 설정
 ## 표지 사진
 
 **Hooker Valley Track, Mount Cook, New Zealand** · Bonito Coquito · [Wikimedia Commons 원본](https://commons.wikimedia.org/wiki/File:Hooker_Valley_Track,_Mount_Cook,_New_Zealand.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). 웹 표시용으로 크기를 줄였으며 화면에서 잘라 보이거나 어두운 오버레이가 적용됩니다. 사진의 라이선스는 사진에 적용됩니다.
+
+
+## v31: 공개 여행일지 연결
+
+별도 공개 사진 일지 사이트를 오늘 일정·주 메뉴·자료 화면·로그인 하단에 연결했습니다. 공개 읽기는 로그인 없이 가능하고, 글과 사진 작성은 새 일지 사이트의 작성자 인증을 사용합니다. 기존 여행 앱의 기기 로그인과 별개입니다.
+
+`guide/journal-link.js`에서 공개 사이트 주소와 날짜별 보기/쓰기 링크를 관리합니다. 새 일지의 데이터와 사진은 Sites의 D1/R2에 저장하며, 이 GitHub 저장소나 Firebase에 사진을 자동으로 넣지 않습니다.
