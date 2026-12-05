@@ -107,3 +107,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .sidebar nav .journal-nav:hover{background:#62474a}
 .resource-card.journal-resource{background:#fff7f4;border-color:#edccc3;color:#99442f}
 .resource-card.journal-resource .icon{color:#ad523c}
+
+/* Keep the trip's primary action first on desktop and mobile navigation. */
+#desktop-nav a.nav-priority{background:#eaf0ff;border:1px solid #ccdaf8;color:#254eaa;font-weight:750;margin-bottom:5px}
+#desktop-nav a.nav-priority .icon{stroke-width:2}
+#desktop-nav a.nav-priority[aria-current]{background:#2858ba;border-color:#2858ba;color:#fff;box-shadow:0 5px 14px #2858ba26}
+.mobile-nav a.nav-priority{color:#2858ba;background:#edf3ff;font-weight:750;position:relative}
+.mobile-nav a.nav-priority:before{content:"";position:absolute;top:0;width:24px;height:3px;border-radius:3px;background:#5280d4}
+.mobile-nav a.nav-priority[aria-current]{background:#2858ba;color:#fff}
+.mobile-nav a.nav-priority[aria-current]:before{background:#adc9ff}
+@media(max-width:380px){.mobile-nav a{font-size:.7rem}}

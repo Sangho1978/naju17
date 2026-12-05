@@ -172,3 +172,54 @@
 .dash-journal .actions{flex-wrap:wrap;flex-shrink:0}
 .dash-journal .journal-write{background:#99442f;border-color:#99442f;color:#fff}
 @media(max-width:760px){.dash-journal{flex-direction:column;align-items:stretch;gap:14px;padding:18px}.dash-journal .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dash-journal .btn{padding:10px 8px;font-size:.875rem;min-height:44px}}
+
+/* Travel day first, with two clocks and an explicitly dated exchange rate. */
+.dash-heading-actions{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.dash-heading-actions .dash-primary-action{background:#2858ba;color:#fff;border-color:#2858ba;box-shadow:0 4px 10px #2858ba1a;min-height:46px;padding:10px 17px}
+.dash-heading-actions .dash-primary-action:hover{background:#204b9e;color:#fff}
+.dash-weather-jump{color:#226d91;background:#f2faff;border-color:#c6e1ef}
+.dash-live-strip{grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);align-items:stretch}
+.dash-clock{display:block;grid-column:auto;padding:16px 18px}
+.dash-clock-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.dash-clock-place{min-width:0}
+.dash-clock-nz{border-left:1px solid #c9d6ef;padding-left:16px}
+.dash-clock-place .dash-eyebrow{font-size:.78rem;color:#45618f}
+.dash-clock-place .dash-clock-time{font-size:2rem;line-height:1.2;margin:6px 0}
+.dash-clock-date{display:block;color:#52688a;font-size:.75rem;line-height:1.5}
+.dash-clock-note{border-top:1px solid #d5e0f4;padding-top:9px;margin-top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.7rem;color:#516b94}
+.dash-transit-clock{color:#9b591f;font-weight:700}
+.dash-fx-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.dash-fx-heading .dash-eyebrow{font-size:.72rem;color:#167466}
+.dash-fx-heading .dash-retry{margin:0;min-height:34px;border-color:#b9ddd0;color:#176f60;flex-shrink:0}
+.dash-fx-line>strong{font-size:1.5rem;color:#116d60}
+.dash-fx-line>strong>span{font-size:.86rem;margin-left:3px}
+.dash-fx-line>strong.dash-fx-unavailable{font-size:1rem;color:#8f5c26}
+.dash-stat>.dash-fx-status{font-size:.73rem;margin-top:4px;color:#386f62}
+.dash-stat>.dash-fx-checked{font-size:.7rem;color:#59776f;margin-top:2px}
+.dash-stat>.dash-fx-status.is-stale{color:#9b5d16;background:#fff1d6;border-radius:5px;padding:3px 6px}
+.dash-fx-attribution{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:.67rem;color:#4a786e;text-decoration:underline;text-underline-offset:3px}
+.dash-stat-details .dash-meta{font-size:.75rem}
+.dash-visit-weather{margin-top:22px;scroll-margin-top:20px}
+.dash-day-card{box-shadow:0 5px 20px #284f8f09}
+.dash-day-card .dash-section-head>.dash-link{font-size:.82rem;font-weight:750}
+@media(max-width:1100px){.dash-heading{align-items:flex-start}.dash-heading-actions{max-width:190px}.dash-live-strip{grid-template-columns:minmax(0,1.1fr) minmax(250px,.9fr)}.dash-clock-pair{gap:12px}.dash-clock-nz{padding-left:12px}}
+@media(max-width:760px){
+ .dash-heading{display:block}.dash-heading p{max-width:none;line-height:1.6}
+ .dash-heading-actions{max-width:none;justify-content:flex-start;margin-top:13px}
+ .dash-heading-actions .dash-primary-action{flex:1;font-size:.88rem;min-height:46px}
+ .dash-heading-actions .dash-weather-jump{font-size:.8rem;min-height:46px}
+ .dash-live-strip{grid-template-columns:minmax(0,1fr);gap:10px}
+ .dash-clock{display:block;grid-column:auto;min-height:0;padding:15px}
+ .dash-clock-place .dash-clock-time{font-size:1.85rem}
+ .dash-clock-date{font-size:.73rem;word-break:normal}
+ .dash-clock-note{font-size:.7rem}
+ [data-dash-fx]{padding:12px 15px;min-height:0}
+ .dash-fx-heading .dash-eyebrow{font-size:.72rem}
+ .dash-fx-line>strong{font-size:1.4rem}
+ .dash-stat>.dash-fx-status{font-size:.73rem}
+ .dash-stat>.dash-fx-checked{font-size:.7rem}
+ .dash-stat-details summary{font-size:.76rem}
+ .dash-day-card{order:0}.dash-check-card{order:1}.dash-stay-card{order:2}
+ .dash-visit-weather{margin-top:18px}
+}
+@media print{.dash-heading-actions,.dash-weather-jump,.dash-fx-heading button{display:none}.dash-live-strip{grid-template-columns:1fr 1fr}}
