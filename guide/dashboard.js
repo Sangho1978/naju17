@@ -1,3 +1,4 @@
+import {renderDaySupplies} from './roadbook-ui.js?v=34.0';
 import {journalDayURL,journalWriteURL} from './journal-link.js?v=31.0';
 import {getExchangeRate,REFRESH_EVENT} from './live-data.js?v=32.0';
 import {renderVisitWeather,hydrateVisitWeather} from './weather-ui.js?v=32.0';
@@ -192,10 +193,10 @@ export function renderDashboard(ctx,arg=''){
     <div class="dash-live-strip"><section class="dash-stat dash-clock" data-dash-clock aria-label="한국과 뉴질랜드 현재 시각">${clockMarkup(ctx,clock,now)}</section><section class="dash-stat" data-dash-fx aria-label="최신 확인 환율"><span class="dash-eyebrow">NZD → KRW · 기준환율</span><strong class="dash-stat-loading">최신 환율 확인 중</strong><small>환율 기준 시각과 확인 시각을 함께 표시합니다.</small></section></div>
     <div class="dash-date-controls"><label for="dash-date">하루 일정<select id="dash-date" data-dash-date>${ctx.data.days.map(d=>`<option value="${d.dayIndex}" ${d.id===day.id?'selected':''}>${e(d.date)} (${e(d.dow)}) · ${e(d.region)}</option>`).join('')}</select></label>${selection.explicit||!isToday?`<a class="dash-action" href="#home" data-dash-return>${clock.phase==='before'?'오늘의 준비로':clock.phase==='after'?'여행 회고 홈':'실제 오늘로'}</a>`:'<span class="dash-today-chip">오늘 일정</span>'}</div>
     <div class="dash-date-change" data-dash-date-change hidden></div><section class="dash-next" data-dash-next>${nextMarkup(ctx,selection,now)}</section>
-    <div class="dash-grid">${dayMarkup(ctx,selection)}<div class="dash-side">${taskMarkup(ctx,selection)}${stayMarkup(ctx,selection)}</div></div>
+    <div class="dash-grid">${dayMarkup(ctx,selection)}<div class="dash-side">${taskMarkup(ctx,selection)}${renderDaySupplies(ctx,day)}${stayMarkup(ctx,selection)}</div></div>
     <div class="dash-visit-weather" id="visit-weather">${renderVisitWeather(ctx,day.id)}</div>
     <section class="dash-journal" aria-labelledby="dash-journal-title"><div><span class="dash-eyebrow">공개 여행일지</span><h2 id="dash-journal-title">${e(day.date)}, 사진으로 남기는 하루</h2><p>오늘의 사진과 짧은 이야기를 모아 두세요.</p></div><div class="actions"><a class="btn" href="${journalDayURL(day.id)}" target="_blank" rel="noopener noreferrer">이날 일지 보기</a><a class="btn journal-write" href="${journalWriteURL(day.id)}" target="_blank" rel="noopener noreferrer">사진·글 올리기</a></div></section>
-    <nav class="dash-shortcuts" aria-label="여행 바로가기"><a href="#checks/packing">${ctx.icon('checks')}<span>준비물·장보기</span></a><a href="#docs/${day.dayIndex}">${ctx.icon('docs')}<span>서류함</span></a><a href="#budget">${ctx.icon('budget')}<span>경비 기록</span></a><a href="#notifications">${ctx.icon('clock')}<span>일정 알림</span></a></nav>
+    <nav class="dash-shortcuts" aria-label="여행 바로가기"><a href="#markets">${ctx.icon('map')}<span>구간별 마트</span></a><a href="#golf">${ctx.icon('tours')}<span>골프·대여 비용</span></a><a href="#checks/packing">${ctx.icon('checks')}<span>준비물·장보기</span></a><a href="#docs/${day.dayIndex}">${ctx.icon('docs')}<span>서류함</span></a><a href="#budget">${ctx.icon('budget')}<span>경비 기록</span></a><a href="#notifications">${ctx.icon('clock')}<span>일정 알림</span></a></nav>
     <details class="dash-footnote" data-detail-key="dash-criteria"><summary>시간·날씨·환율 표시 기준</summary><p>한국과 뉴질랜드 시계를 함께 표시하며 서머타임과 날짜 차이를 자동 반영합니다. 오늘 일정과 알림은 계획된 방문 지역·항공 도착 시각을 따릅니다. 광저우 환승 일정은 중국 시각입니다.</p><p>날씨는 표시된 일정 대표지점의 Open-Meteo 예측모델입니다. 방문 날짜가 예보 범위 밖이면 다른 날짜의 날씨로 대신하지 않습니다. 자동 조회는 앱을 보는 동안 실행하며, 다시 열면 갱신 여부를 확인합니다. 환율은 제공처가 발표한 기준환율이며 실제 카드·환전 수수료는 별도입니다.</p></details>
   </div>`;
 }

@@ -1,9 +1,11 @@
-import { prepData } from './prep-data.js?v=33.0';
+import { prepData } from './prep-data.js?v=34.0';
+
+import {renderMarkets} from './roadbook-ui.js?v=34.0';
 
 // Preparation is a view over reviewed data. Checkbox writes remain in app.js.
 const TABS = [
   ['packing', '준비물', 'checks'], ['shopping', '3인 장보기', 'food'],
-  ['entry', '입국·식품', 'docs'], ['prices', '한국·NZ 물가', 'budget'],
+  ['route', '구간별 마트', 'map'], ['entry', '입국·식품', 'docs'], ['prices', '한국·NZ 물가', 'budget'],
   ['meals', '하루 식단', 'days'], ['audit', '다시 확인한 것', 'info']
 ];
 const DECISIONS = {
@@ -130,7 +132,7 @@ function budgetCards(ctx) {
 function shopping(ctx) {
   const e = ctx.esc, rows = arr(prepData.shopping);
   const categories = [...new Set(rows.map(item => item.category || '기본 장보기'))];
-  return sectionTitle('3명분, 한 번에 다 사지 않기', '전체 사용량과 첫 장보기 분량을 나눴습니다. 냉장 식품은 이동 중 필요한 만큼 보충합니다.') +
+  return sectionTitle('3명분, 한 번에 다 사지 않기', '전체 사용량과 첫 장보기 분량을 나눴습니다. 첫 두 밤 무전원 조건에 맞춰 냉장 식품을 줄였습니다.', '<a class="btn soft" href="#markets">구간별 마트·지도</a>') +
     budgetCards(ctx) + riceScenarios(ctx) +
     '<div class="prep-section-head"><div><h2>첫 장보기 목록</h2><p>체크는 품목의 준비 상태입니다. 여행 전체량과 첫 구매량을 구분해 보세요.</p></div><a class="btn small" href="#checks/meals">식단 기준 보기</a></div>' +
     '<div class="prep-shopping-groups">' + categories.map((category, index) => '<details class="prep-group prep-shop-group" data-detail-key="prep-shop-' + index + '" open>' +
@@ -313,7 +315,7 @@ function existingChecks(ctx) {
 
 export function renderPreparation(ctx, tab = 'packing', dayIndex = 0) {
   const selected = TABS.some(item => item[0] === tab) ? tab : 'packing';
-  const pages = { packing, shopping, entry, prices, meals, audit };
+  const pages = { packing, shopping, route:ctx=>renderMarkets(ctx,'',true), entry, prices, meals, audit };
   return '<div class="prep-ui" data-prep-ui data-prep-page="' + selected + '">' +
     ctx.heading('READY FOR OUR SOUTH ISLAND TRIP', '여행 준비·장보기', '기존 일정에서 이어온 성인 3명의 준비안 · ' +
       String(prepData.meta?.checkedAt || '출처별 확인일 참조') + ' 확인') + summary(ctx) + navigation(ctx, selected) +

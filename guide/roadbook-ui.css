@@ -1,0 +1,128 @@
+.roadbook { --road-ink:#203a55; --road-muted:#546e80; --road-line:#d9e4ec; --road-teal:#13766d; color:var(--road-ink); font-size:1rem; line-height:1.75; }
+.roadbook h2 { font-size:1.3rem; line-height:1.45; }
+.roadbook h3 { font-size:1.1rem; line-height:1.5; }
+.roadbook p { margin:0 0 13px; }
+.roadbook small, .road-muted, .road-eyebrow, .road-address, .road-source { font-size:.875rem; }
+.roadbook ul { padding-left:21px; margin:12px 0; }
+.roadbook li + li { margin-top:7px; }
+.roadbook a:not(.btn) { text-underline-offset:4px; }
+.road-map-tabs { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 20px; }
+.road-map-tabs a { display:flex; align-items:center; min-height:44px; border:1px solid #ccdce9; border-radius:9px; padding:8px 18px; background:white; color:#3b5f83; font-size:.9375rem; font-weight:650; }
+.road-map-tabs a[aria-current] { background:#244e7e; color:white; border-color:#244e7e; }
+.road-jump-links { display:flex; gap:9px; flex-wrap:wrap; margin-bottom:22px; }
+.road-jump-links a, .road-jump-links button { border:0; background:#edf3f8; padding:9px 13px; border-radius:7px; color:#345878; font-size:.875rem; min-height:44px; font-family:inherit; cursor:pointer; }
+.road-section { margin:32px 0; scroll-margin-top:100px; }
+.road-section-heading { display:flex; justify-content:space-between; align-items:center; gap:18px; margin-bottom:16px; }
+.road-section-heading h2 { margin:4px 0; }
+.road-eyebrow { display:block; color:#18756c; font-weight:700; line-height:1.6; }
+.road-muted, .road-address { color:#5b7084; line-height:1.8; }
+.road-muted { margin:14px 0; }
+.road-sources { display:flex; flex-wrap:wrap; gap:6px 14px; margin:12px 0 0; }
+.road-source { display:inline-flex; min-height:32px; align-items:center; color:#376b9a; text-decoration:underline; overflow-wrap:anywhere; }
+.road-warning { color:#815624; background:#fff5df; border-left:3px solid #d8a040; border-radius:0 6px 6px 0; padding:11px 14px; font-size:.875rem; }
+.road-power { border:1px solid #d7bd83; border-radius:16px; background:#fffaf0; overflow:hidden; }
+.road-power > header { padding:23px 24px 8px; }
+.road-power h2 { color:#674a1d; margin:5px 0 12px; }
+.road-power .road-eyebrow { color:#946520; }
+.road-power-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; padding:10px 24px 22px; }
+.road-power-grid article { padding:20px; border:1px solid #e6dac2; background:#fff; border-radius:11px; }
+.road-power-grid h3 { margin:10px 0; }
+.road-power-grid p, .road-power-grid li { font-size:.9375rem; }
+.road-badge { display:inline-flex; align-items:center; padding:3px 9px; border-radius:5px; font-size:.875rem; font-weight:700; }
+.road-green { color:#0f6b5c; background:#e0f2e9; }
+.road-amber { color:#8b5c14; background:#fff0cf; }
+.road-purple { color:#71508c; background:#f0e7f7; }
+.roadbook details > summary { min-height:48px; cursor:pointer; font-size:.9375rem; font-weight:650; padding:13px 18px; color:#365f7c; }
+.roadbook details[open] > summary { border-bottom:1px solid var(--road-line); }
+.road-power > details { border-top:1px solid #e2ceaa; }
+.road-power > details > summary { padding-left:24px; color:#765721; }
+.road-detail { padding:18px; font-size:.9375rem; }
+.road-first-meals { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.road-first-meals article { padding:14px; background:#fff; border-radius:8px; border:1px solid #eadfc9; }
+.road-first-meals b { color:#8d672a; }
+.road-first-meals small { color:#657b89; display:block; }
+.road-map-layout { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); background:#fff; border:1px solid var(--road-line); border-radius:15px; overflow:hidden; }
+.road-map-view { background:#e7eff4; min-width:0; display:flex; flex-direction:column; }
+.road-map-view iframe { border:0; width:100%; height:100%; min-height:370px; flex:1; display:block; }
+.road-map-caption { padding:12px 16px; background:#edf3f7; color:#5f7484; font-size:.875rem; }
+.road-map-info { padding:25px; min-width:0; }
+.road-map-info h2 { margin:7px 0 13px; }
+.road-map-info .road-address { overflow-wrap:anywhere; }
+.road-select-label { display:flex; flex-direction:column; font-size:.875rem; color:#48677e; gap:5px; width:340px; max-width:100%; }
+.road-select-label select { max-width:100%; min-width:0; width:100%; background-color:#fff; font-size:.9375rem; min-height:46px; }
+.road-stage-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.road-stage { background:#fff; border:1px solid var(--road-line); border-radius:14px; overflow:hidden; scroll-margin-top:100px; min-width:0; }
+.road-stage > header { display:flex; gap:14px; align-items:center; padding:18px 20px; background:#eef5f6; border-bottom:1px solid #dde9e8; }
+.road-stage time { font-size:1.4rem; font-weight:750; color:#14796d; font-variant-numeric:tabular-nums; flex:none; }
+.road-stage header > div { flex:1; min-width:0; }
+.road-stage header h3 { margin:3px 0; }
+.road-stage header .road-eyebrow { font-size:.875rem; font-weight:500; }
+.road-stage header > .btn { flex:none; }
+.road-stage-body { padding:20px; }
+.road-stage-body > p { color:#526e82; }
+.road-stage-store { padding:14px 16px; background:#f4f8fc; border-radius:9px; }
+.road-stage-store > b { display:block; }
+.road-stage-store > span { display:block; font-size:.875rem; color:#6a7c8c; margin:5px 0 12px; }
+.road-buy-summary { display:flex; flex-wrap:wrap; gap:7px; margin:15px 0 10px; }
+.road-buy-summary span { font-size:.875rem; border:1px solid #dbe9e2; background:#f4faf7; border-radius:5px; padding:4px 8px; color:#48766a; }
+.road-stage details { border-top:1px solid #e3eaf0; }
+.road-stage details > summary { padding-left:0; padding-right:0; }
+.road-stage .road-detail { padding:6px 0 0; }
+.road-buy-list { padding:0!important; list-style:none; }
+.road-buy-list li { display:grid; grid-template-columns:1fr 1fr; gap:4px 14px; padding:10px 0; border-bottom:1px solid #e5edf2; margin:0!important; }
+.road-buy-list strong { color:#187e6c; text-align:right; font-size:.9375rem; }
+.road-buy-list span { grid-column:1/-1; font-size:.875rem; color:#587286; }
+.road-next-buy { padding:10px 13px; background:#edf5f4; border-radius:6px; }
+.road-table-scroll { overflow-x:auto; border:1px solid var(--road-line); border-radius:12px; max-width:100%; }
+.road-price-table { width:100%; min-width:730px; border-collapse:collapse; text-align:left; background:#fff; font-size:.9375rem; }
+.road-price-table caption { text-align:left; padding:13px 18px; font-size:.875rem; color:#617c90; border-bottom:1px solid var(--road-line); }
+.road-price-table th, .road-price-table td { padding:15px 17px; vertical-align:top; border-bottom:1px solid #e2eaf0; }
+.road-price-table thead th { background:#edf4fa; font-size:.875rem; }
+.road-price-table small { display:block; color:#667f90; margin-top:5px; font-weight:400; }
+.road-price-table td:nth-child(2), .road-price-table td:nth-child(3) { font-variant-numeric:tabular-nums; font-weight:700; min-width:155px; }
+.road-price-table td:last-child { min-width:220px; }
+.road-buy-rules { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:18px; }
+.road-buy-rules article { padding:18px; background:#f0f5fa; border:1px solid #d9e3ee; border-radius:11px; }
+.road-buy-rules h3 { color:#3e6082; }
+.road-buy-rules p { font-size:.9375rem; color:#59758b; margin-bottom:0; }
+.road-day-supplies { border-top:3px solid #38a18c; margin-bottom:18px; }
+.road-day-golf { border-top:3px solid #9975b4; margin-bottom:18px; }
+.road-day-supplies p, .road-day-golf p { font-size:.9375rem; line-height:1.8; }
+.road-day-supplies h2, .road-day-golf h2 { font-size:1.15rem; margin-top:7px; }
+.road-golf-intro { padding:25px; border:1px solid #d3c4e1; border-radius:15px; background:#f8f4fc; }
+.road-golf-intro .road-eyebrow { color:#7c5298; }
+.road-golf-intro h2 { color:#594171; margin:7px 0 14px; }
+.road-golf-top-picks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:20px; }
+.road-golf-top-picks a { display:flex; flex-direction:column; gap:5px; padding:14px; border:1px solid #daccE4; background:#fff; border-radius:9px; color:#624b7a; }
+.road-golf-top-picks span { font-size:.875rem; color:#8a719f; }
+.road-golf-controls { display:flex; gap:20px; flex-wrap:wrap; align-items:end; padding:22px 0 12px; }
+.road-golf-controls > label:not(.road-toggle) { display:flex; flex-direction:column; gap:6px; color:#536a82; font-size:.875rem; min-width:150px; }
+.road-golf-controls select { background-color:#fff; font-size:1rem; min-height:46px; }
+.road-toggle { display:flex; gap:10px; align-items:center; min-height:46px; color:#53677e; font-size:.9375rem; cursor:pointer; }
+.road-toggle input { width:20px; height:20px; flex:none; }
+.road-golf-calculation { background:#f0edf5; color:#6d577e; padding:12px 16px; border-radius:8px; font-size:.9375rem; }
+.road-golf-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; margin:22px 0; }
+.road-golf-card { display:flex; flex-direction:column; min-width:0; background:#fff; border:1px solid #d8dfea; border-radius:15px; overflow:hidden; border-top:4px solid #967ab0; scroll-margin-top:100px; }
+.road-golf-card > header { padding:22px 23px 5px; }
+.road-golf-card > header > span:nth-child(2) { display:block; color:#7d6e8e; font-size:.875rem; margin:10px 0 5px; }
+.road-golf-card h2 { margin:7px 0 11px; }
+.road-golf-card header p { color:#64798b; font-size:.9375rem; }
+.road-golf-quote { margin:10px 22px 20px; padding:18px; background:#f5f3f9; border:1px solid #e2d8eb; border-radius:11px; }
+.road-golf-quote > span { display:block; font-size:.875rem; color:#7d6395; }
+.road-golf-quote > strong { display:block; color:#5c367f; font-size:1.85rem; line-height:1.5; font-variant-numeric:tabular-nums; }
+.road-golf-quote > small { display:block; color:#7b698d; margin-bottom:12px; }
+.road-golf-quote ul { margin:0; padding:0; list-style:none; }
+.road-golf-quote li { display:flex; justify-content:space-between; gap:12px; font-size:.875rem; margin:6px 0; color:#716584; }
+.road-golf-quote .road-warning { margin:12px 0 0; }
+.road-golf-card > details { border-top:1px solid #e5deeb; margin-top:auto; }
+.road-golf-card > details > summary { color:#6d507f; padding-left:23px; }
+.road-fee-table { width:100%; min-width:320px; border-collapse:collapse; font-size:.875rem; text-align:left; }
+.road-fee-table th, .road-fee-table td { padding:10px; border-bottom:1px solid #e2e4ec; }
+.road-fee-table thead th { background:#f4f2f7; }
+.road-fee-table + p, .road-golf-card .road-detail > p { margin-top:15px; }
+.road-golf-actions { border-top:1px solid #e5deeb; padding:17px 22px; }
+.road-golf-checks { padding:24px; background:#eef5f5; border:1px solid #cddfdf; border-radius:13px; }
+.roadbook :focus-visible { outline:3px solid #d09535; outline-offset:3px; }
+@media (max-width:1100px) { .road-stage-grid, .road-golf-grid { gap:16px; } .road-stage > header { flex-wrap:wrap; } .road-stage > header > .btn { margin-left:auto; } }
+@media (max-width:820px) { .road-section-heading { flex-direction:column; align-items:stretch; } .road-map-layout { grid-template-columns:1fr; } .road-map-view iframe { height:330px; min-height:330px; } .road-select-label { width:100%; } .road-first-meals, .road-buy-rules { grid-template-columns:1fr; } .road-stage-grid, .road-golf-grid { grid-template-columns:1fr; } }
+@media (max-width:560px) { .roadbook { font-size:1rem; } .road-power > header, .road-map-info, .road-golf-intro { padding:19px; } .road-power-grid { grid-template-columns:1fr; padding:8px 18px 18px; } .road-power-grid article { padding:17px; } .road-golf-top-picks { grid-template-columns:1fr; gap:8px; } .road-golf-top-picks a { flex-direction:row; gap:12px; align-items:center; } .road-golf-top-picks span { min-width:98px; } .road-stage-body { padding:17px; } .road-stage > header { padding:16px; gap:10px; } .road-stage header > div { flex-basis:65%; } .road-stage header > .btn { margin-left:0; } .road-map-view iframe { height:295px; min-height:295px; } .road-golf-controls { gap:12px; } .road-golf-controls > label:not(.road-toggle) { flex:1; min-width:130px; } .road-toggle { width:100%; } .road-map-tabs { gap:6px; } .road-map-tabs a { flex:1; justify-content:center; padding:8px 10px; } .road-golf-quote { margin:8px 17px 17px; padding:16px; } .road-golf-card > header { padding:19px 18px 5px; } .road-buy-list { font-size:.9375rem; } }

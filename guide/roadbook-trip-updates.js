@@ -1,0 +1,124 @@
+// Public planning changes are kept apart from the unchanged reservation data file.
+// Apply by stable trip date and item title/name; preserve documents and booking records.
+const dailyChanges = [
+  {
+    "date": "2026-12-15",
+    "mapPoints": [
+      {
+        "name": "캠퍼밴 인수 · 영업소 위치 확인",
+        "description": "첫 2박 무전원 알림 · 생활배터리·냉장고 2–5°C·가스 확인"
+      },
+      {
+        "name": "Lake McGregor Campervan Site",
+        "description": "사용자 최우선 후보 · 미예약 · 무전원 · 첫 2박 모두 외부 전원 없음"
+      }
+    ],
+    "timeline": [
+      {
+        "title": "Maui River 인수와 차량 점검",
+        "detail": "예약된 인수시간이 우선입니다. 차량 외관을 촬영하고 첫 2박이 무전원이라고 알리고 생활배터리 완충·저전압 대처·냉장고 2–5°C를 확인합니다. 공식 권장은 첫날과 약 2박마다 14–16시간 전원 연결이므로 실제 배정 차량의 자립 가능 여부를 확인하세요. 가스·청수·오수·침대 전환도 직접 점검합니다."
+      },
+      {
+        "title": "첫 장보기와 점심",
+        "detail": "쌀·면·참치캔·상온 소스·빵·물·소모품 위주로 구매합니다. 냉장 상태 확인 시에만 첫 저녁 돼지고기 900g·계란 12개·우유 최소분을 추가하고, 우유는 UHT 200mL 6팩을 대안으로 고릅니다. 요거트·치즈·김치·두부는17일 이후. 첫 2박 차량 전자레인지·전기밥솥을 쓸 계획은 잡지 않습니다."
+      },
+      {
+        "title": "Lake McGregor 입장·자리 확인",
+        "detail": "현재 최우선 후보이며 예약 완료는 아닙니다. 무전원 사이트로 준비하고 운영 방식·7.7m 차량 수용을 사전 확인해 밝을 때 접근합니다. 인접 Nohoanga 구역과 구분하세요. 냉장고는 꺼두지 않고 온도·생활배터리를 확인합니다."
+      },
+      {
+        "title": "캠퍼밴 저녁과 휴식",
+        "detail": "가스레인지로 돼지고기·밥·채소를 조리합니다. 냉장 유지가 안되면 밥·통조림·상온 소스로 바꿉니다. 밤하늘은 맑을 때 숙소에서 편하게 보며 첫날 유료 천문 투어는 피로와 도착시간에 따라 선택합니다."
+      }
+    ],
+    "meals": {
+      "dinner": "가스 취사 · 고기·채소·밥(냉장 불가 시 밥·통조림·상온 소스)"
+    },
+    "sources": [
+      {
+        "label": "Maui River NZ · 차량 사양·충전 권장",
+        "url": "https://www.maui-rentals.com/motorhome-hire-new-zealand/6-berth-campervan-river"
+      },
+      {
+        "label": "Maui FAQ · 12V 생활배터리와 외부 전원",
+        "url": "https://www.maui-rentals.com/faqs/support/solutions/5000160332"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "mapPoints": [
+      {
+        "name": "Glentanner Park",
+        "description": "결제 확인 · 무전원 · 공용주방·냉장고 이용 가능(빈자리 확인) · 7.7m 차량 수용 확인 필요"
+      }
+    ],
+    "timeline": [
+      {
+        "title": "아침과 출발 준비",
+        "detail": "전날 못 본 교회는 여유가 있으면 짧게 봅니다. 팬에 구운 빵과 과일로 아침을 먹고 냉장 상태에 따라 계란을 추가합니다. 점심은 또띠아 6장·미개봉 상온 참치 185g 2캔을 가져가 먹기 직전 만듭니다. 오늘도 무전원이며 글렌태너에는 식료품점이 없으므로 필요한 식재료는 테카포에서 출발 전 확인합니다. 청수·폐수 처리는 허용 시설에서만 합니다."
+      },
+      {
+        "title": "글렌태너 체크인",
+        "detail": "숙박 결제 완료·무전원 Tent Site를 유지합니다. 7.7m 캠퍼밴 수용은 확인이 필요합니다. 공용주방에 전기버너·전자레인지·냉장고·냉동고, 가스 BBQ가 있습니다. 냉장고 빈자리와 이용시간을 확인하고 저녁을 조리합니다. 차량 배터리 충전과 공용주방 이용은 별개입니다."
+      }
+    ],
+    "meals": {
+      "breakfast": "팬에 구운 빵·과일·계란",
+      "lunch": "먹기 직전 참치 또띠아 랩",
+      "dinner": "공용주방·가스 취사 · 연어·밥(냉장 불가 시 밥·통조림·상온 소스)"
+    },
+    "sources": [
+      {
+        "label": "Glentanner · 공용주방·냉장고·BBQ",
+        "url": "https://www.glentanner.co.nz/holiday-park-facilities/"
+      },
+      {
+        "label": "Glentanner · 비전원 사이트도 공용시설 이용",
+        "url": "https://www.glentanner.co.nz/non-powered-sites/"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "timeline": [
+      {
+        "title": "Creeksyde 체크인",
+        "detail": "12/17–19 전원 사이트 2박 예약을 유지합니다. 차량을 전원에 연결해 생활배터리를 충전하고 냉장 온도를 확인합니다. Maui는 완충에 14–16시간을 안내합니다. 캠퍼밴을 두고 시내로 움직여 대형 차량 주차 부담을 줄입니다."
+      }
+    ],
+    "sources": [
+      {
+        "label": "Maui River NZ · 차량 사양·충전 권장",
+        "url": "https://www.maui-rentals.com/motorhome-hire-new-zealand/6-berth-campervan-river"
+      },
+      {
+        "label": "Maui FAQ · 12V 생활배터리와 외부 전원",
+        "url": "https://www.maui-rentals.com/faqs/support/solutions/5000160332"
+      }
+    ]
+  }
+];
+
+export function applyRoadbookTripUpdates(data) {
+  for (const change of dailyChanges) {
+    const day = data.days?.find(d => d.id === change.date);
+    if (!day) continue;
+    for (const [field, key] of [['mapPoints', 'name'], ['timeline', 'title']]) {
+      for (const update of change[field] || []) {
+        const row = day[field]?.find(item => item[key] === update[key]);
+        if (row) Object.assign(row, update);
+      }
+    }
+    if (change.meals) day.meals = { ...day.meals, ...change.meals };
+    if (change.sources) {
+      day.sources ||= [];
+      for (const source of change.sources) {
+        if (!day.sources.some(item => item.url === source.url)) day.sources.push({ ...source });
+      }
+    }
+  }
+  const firstMountainStay = data.confirmedStays?.find(stay => stay.key === 's16');
+  if (firstMountainStay) firstMountainStay.note = "결제 완료 · 무전원 Tent Site(사용자 확인) · 공용주방 이용 가능 · 7.7m 캠퍼밴 허용 확인 필요";
+  return data;
+}
