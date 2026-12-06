@@ -30,8 +30,8 @@ function graph(map,plan,selected=0){
  const path=(ids,color,width)=>'<polyline points="'+ids.map(id=>xy(id).join(',')).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-linecap="round"/>';
  const color=plan===1?'#a54521':'#2856aa';
  const ids=days.flat(),active=days[selected-3]||[];
- const keys=milestones.filter(id=>ids.includes(id));
- const pins=keys.map((id,i)=>{const [x,y]=xy(id);return '<g><title>'+places[id][0]+'</title><circle cx="'+x+'" cy="'+y+'" r="3.7" fill="#203e35" stroke="white" stroke-width=".6"/><text x="'+x+'" y="'+(y+1.6)+'" text-anchor="middle" fill="white" font-size="4.6" font-weight="700">'+(i+1)+'</text></g>';}).join('');
+ const keys=[...new Set(ids)];
+ const pins=keys.map((id,i)=>{const [x,y]=xy(id);return '<g><title>'+places[id][0]+'</title><circle cx="'+x+'" cy="'+y+'" r="5.2" fill="#203e35" stroke="white" stroke-width=".6"/><text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" fill="white" font-size="5.2" font-weight="700">'+(i+1)+'</text></g>';}).join('');
  return '<figure class="route-atlas"><figcaption>'+names[plan]+'</figcaption><svg viewBox="305 294 303 280" role="img" aria-label="'+names[plan]+' 남섬 전체 경로"><rect x="305" y="294" width="303" height="280" fill="#e5f1f3"/>'+map.coastline+path(shared.flat(),'#397b63',1.8)+path(tails[plan].flat(),color,2.5)+(active.length?path(active,'#d99410',3.6):'')+pins+(active.length?active.map(id=>{const [x,y]=xy(id);return '<circle cx="'+x+'" cy="'+y+'" r="5" fill="none" stroke="#ac7200" stroke-width="1"/>';}).join(''):'')+'</svg><div class="atlas-keys">'+keys.map((id,i)=>'<span><b>'+(i+1)+'</b> '+places[id][0]+'</span>').join('')+'</div></figure>';
 }
 export function routeOverview(map,n,selected){
