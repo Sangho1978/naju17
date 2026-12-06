@@ -1,0 +1,35 @@
+body:not(.is-locked){background:#f7f7f2;color:#18362e}
+body:not(.is-locked) #app{max-width:1160px;padding:16px clamp(12px,3vw,34px) 60px}
+body:not(.is-locked) .topbar{background:#163e36;padding:9px max(14px,calc((100vw - 1092px)/2));gap:10px}
+body:not(.is-locked) .mobile-nav{justify-content:center;background:#fafbf7;border-color:#d6e0d7}
+body:not(.is-locked) .mobile-nav a{background:transparent;color:#52645b;border-radius:0;border-bottom:2px solid transparent}
+body:not(.is-locked) .mobile-nav a[aria-current]{background:transparent;color:#12573e;border-color:#227252}
+.book-intro{padding:20px 0 16px;border-bottom:1px solid #cdd7ce}
+.book-intro span,.book-hero small,.book-card small,.book-swap small{font-weight:750;letter-spacing:.045em}
+.book-intro span{color:#586e60;font-size:12px}.book-intro h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.055em;margin:.18em 0}.book-intro p{margin:0;color:#617268}
+.book-chapter{margin:24px 0}.book-chapter h2{font-size:18px;margin:0 0 10px}
+.book-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:10px}
+.book-card{display:flex;gap:13px;border-radius:14px;background:white;color:inherit;text-decoration:none;overflow:hidden;border:1px solid #dde3db;align-items:center}
+.book-card img{width:100px;height:110px;object-fit:cover;flex:none}.book-card div{padding:10px 10px 10px 0;min-width:0}.book-card small,.book-card span{display:block;font-size:12px;color:#5a6c60}.book-card b{display:block;font-size:17px;line-height:1.4;letter-spacing:-.035em;margin:4px 0}.book-card:hover{border-color:#709b82}
+.book-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:#1b463e;height:clamp(210px,26vw,295px);color:white;margin:8px 0 14px}
+.book-hero img,.book-hero:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.book-hero:after{content:"";background:linear-gradient(80deg,#0a271fe8,#102a2240 75%),linear-gradient(0deg,#0f271d82,transparent 80%);z-index:-1}
+.book-overlay{position:absolute;bottom:30px;left:clamp(18px,4vw,48px);right:16px}
+.book-hero .book-overlay h1{color:white;font-size:clamp(25px,4vw,46px);line-height:1.18;letter-spacing:-.055em;margin:5px 0 8px;text-wrap:balance}
+.book-overlay p,.book-overlay small{color:#f2f7ed;margin:0}.book-overlay p{font-size:14px}.book-credit{position:absolute;bottom:5px;right:10px;font-size:10px;color:#fff;background:#112a2366;padding:2px 5px}
+.home-cover .book-overlay>a{display:inline-flex;background:#f5f5da;color:#203d2b;padding:10px 15px;border-radius:24px;font-size:14px;font-weight:bold;margin-top:12px}
+.book-tools{display:flex;gap:6px;flex-wrap:wrap}.book-tools a,.book-tools button{padding:8px 15px;background:white;color:#224c3c;border:1px solid #d6ded7;border-radius:25px;font:inherit;font-size:14px;font-weight:650}
+.book-swap{background:#edf2e6;border-left:3px solid #8caa74;padding:16px 18px;border-radius:0 12px 12px 0}.book-swap small{color:#4b6b40}.book-swap h2{font-size:17px;margin:4px 0}.book-swap p{font-size:14px;margin:0;line-height:1.65}
+.map-drawer summary{cursor:pointer;font-weight:750;padding:6px;min-height:38px}.map-drawer summary small{color:#617768;margin-left:6px;font-weight:450}
+.daily-map-links button{flex-shrink:0}.book-kind{color:#506d60}.book-kind[data-package=true]{color:#864a18;font-weight:750}
+.date-strip{background:#f7f7f2}.day-content,.day-side{display:grid;gap:12px}.day-content>.panel,.day-side>.panel{margin:0!important}
+@media(max-width:760px){body:not(.is-locked) .mobile-nav{justify-content:space-evenly}.book-hero{height:216px}.home-cover{height:240px}.book-hero .book-overlay h1{font-size:28px}.book-overlay p{font-size:12px}.book-card img{height:94px}.book-chapter{margin:18px 0}.taka-layout .day-content,.taka-layout .day-side,.taka-layout .taka-map{width:100%}.book-tools{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}.book-tools a,.book-tools button{padding:8px 2px}.map-drawer summary{padding:7px 5px}.topbar .save-status{display:none}.timeline-disclosure summary{grid-template-columns:28px minmax(52px,72px) minmax(0,1fr)}}
+.book-tabs{display:flex;gap:4px;margin:10px 0;padding:4px;border:1px solid #dfe5dc;border-radius:13px;background:#ebeee6;width:max-content;max-width:100%}
+.book-tabs button{border:0;background:transparent;color:#596a5c;font-size:14px;font-weight:650;padding:10px 17px;border-radius:9px;cursor:pointer}
+.book-tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #102b201c;color:#174334}
+.taka-layout:not([data-book-view=schedule])>.day-content:not(.book-local),.taka-layout:not([data-book-view=local])>.book-local,.taka-layout:not([data-book-view=stay])>.day-side{display:none!important}
+.taka-layout>.day-side,.taka-layout>.day-content{grid-row:1}
+@media(max-width:760px){.book-tabs{width:100%}.book-tabs button{flex:1;padding:9px 3px}.taka-layout .taka-map{order:0}.taka-layout>.day-content,.taka-layout>.day-side{order:1}.topbar .route-switch button{font-size:11px;white-space:nowrap}}
+body:not(.is-locked) .member-name{color:#f2f6ef}
+.book-hero .book-credit:focus-visible,.book-card:focus-visible,.book-tabs button:focus-visible{outline:3px solid #b88619;outline-offset:2px}
+.atlas-section{min-width:0;padding:14px;border-radius:16px;background:white;border:1px solid #d8dfd8}.atlas-section h2{margin:0;font-size:20px}.atlas-section p,.atlas-section td,.atlas-section th{font-size:13px}.atlas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:10px}.route-atlas{margin:0;min-width:0}.route-atlas svg{display:block;width:100%;border-radius:10px}.route-atlas figcaption,.atlas-section summary{font-weight:bold;padding:8px 0}.atlas-keys{display:flex;gap:3px 8px;flex-wrap:wrap;font-size:11px;margin:6px 0}.atlas-keys b{color:#235f47}.atlas-section table{border-collapse:collapse;width:100%;table-layout:fixed}.atlas-section td,.atlas-section th{border-bottom:1px solid #dce3dc;padding:7px 4px;text-align:left}.atlas-section th:first-child{width:52px}.route-compare-link{font-size:12px;color:white;text-decoration:underline;white-space:nowrap}.map-layout:has(.atlas-section){display:grid;grid-template-columns:minmax(0,2fr) minmax(210px,1fr)}@media(max-width:820px){.map-layout:has(.atlas-section){grid-template-columns:minmax(0,1fr)}.topbar .member-name{display:none}}

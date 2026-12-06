@@ -1,4 +1,7 @@
 export const localGuide={
+13:['광저우에서 보내는 첫밤','호텔에 짐을 맡긴 뒤 베이징루를 짧게 걸으세요.','베이징루 보행가에서 물과 다음 날 아침 간식을 준비하세요.','베이징루의 저녁 거리 · 여유가 있으면 화청광장 야경','쌀국수나 완탕면으로 가볍게 저녁 식사','https://www.google.com/maps/search/?api=1&query=Beijing+Road+Guangzhou'],
+14:['베이징루 아침 산책','숙소에 짐을 맡기고 전날 걸었던 거리의 아침 풍경을 보세요.','점심 전에 짐을 찾아 공항 이동 시간을 확보하세요.','베이징루 보행가의 간판과 아침 골목','딤섬이나 죽으로 간단한 아침','https://www.google.com/maps/search/?api=1&query=Beijing+Road+Guangzhou'],
+31:['환승과 귀국','연결편 탑승구와 탑승 시작 시각을 확인하세요.','환승 동선 안에서 필요한 물과 간식만 준비하세요.','귀국 후 가장 마음에 드는 사진을 하루 한 장씩 골라보세요.','탑승구를 확인한 뒤 식사 시간을 정하세요.','https://www.csair.com/'],
 15:['빙하호수와 루핀꽃','테카포 호숫가 루핀 사진 · 선한 목자 교회 외관 · 저녁 별 관측','크라이스트처치 대형마트에서 2일분 장보기: 쌀, 달걀, 빵, 우유, 채소, 즉석식품. 무전원 야영이므로 냉장 상태 확인 후 육류 구매.','호숫가 일출·저녁 역광, 교회 주변은 꽃 제거로 개체가 적을 수 있음. 루핀은 침입종이므로 채취 금지.','Geraldine 잼·소스, Fairlie 베이커리 파이','https://www.astris.co.nz/guides/lake-tekapo-lupins'],
 16:['만년설과 빙하','푸카키 호수 전망 · 아오라키 산책 · 빙하 보트 선택','Twizel High Country Salmon에서 연어, 냉장 보관 가능할 때만 구매','푸카키 전망대, Tasman Glacier 전망','연어 사시미·훈제연어','https://www.highcountrysalmon.co.nz/'],
 17:['체리 산지와 금광마을','크롬웰 과일 직판장 · 애로타운 · 퀸스타운 호숫가','New World Cromwell 2 Murray Terrace (07:30–20:00 통상), Jones Family Fruit Stall SH6 (08:30–18:00 통상). 체리 1kg, 제철 과일, 치즈, 육류 보충. Cheeki Cherries 체험은 우회 약 10–20분 추정.','크롬웰 구시가지·Lake Dunstan, 애로타운 골목','체리·과일 아이스크림·피노누아. Cherry Tree Farm은 21일 수확 목표로 17일은 불확실. 일요시장은 목요일 방문 불가.','https://www.cromwell.org.nz/section/orchards-and-fruit-stalls'],
