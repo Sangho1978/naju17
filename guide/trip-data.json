@@ -550,13 +550,24 @@
       "title": "퀸즈타운 ↔ 글레노키",
       "drive": "1.5~2시간",
       "km": 95,
-      "am": "오전에는 와카티푸 호수 서쪽 도로를 따라 글레노키를 다녀옵니다. 오후는 곤돌라·루지 또는 TSS Earnslaw 중 하나만 골라 퀸즈타운다운 경험을 더합니다.",
-      "pm": "",
+      "am": "오전 10:00–12:30 Skyline 곤돌라 + 루지 6회 추천(미예약). Creeksyde에서 도보 약 15–20분(약 1km), 차량 약 4–6분(주차 제외) 추정. 대형 캠퍼밴은 캠핑장에 두고 도보 권장.",
+      "pm": "시내 점심 후 글레노키 왕복 드라이브와 부두·석호 산책.",
       "eve": "",
       "tips": "밀포드 샌드위치 선택은 내일 15:00까지입니다.",
       "photo": "queenstown",
       "links": [],
       "mapPoints": [
+        {
+          "name": "Skyline Queenstown",
+          "lat": -45.0295,
+          "lon": 168.6562,
+          "type": "sight",
+          "time": "10:00–12:30",
+          "description": "곤돌라 + 루지 6회 추천 · 미예약",
+          "query": "Skyline Queenstown",
+          "required": true,
+          "official": "https://queenstown.skyline.co.nz/book-now/"
+        },
         {
           "name": "글레노키 선착장",
           "lat": -44.85,
@@ -600,47 +611,53 @@
       "stayNight": 2,
       "sleep": "Queenstown Holiday Park Creeksyde (결제 완료)",
       "stay": "s17",
-      "subtitle": "글레노키의 호수와 숲, 오후에는 나만의 선택",
-      "summary": "오전에는 와카티푸 호수 서쪽 도로를 따라 글레노키를 다녀옵니다. 오후는 곤돌라·루지 또는 TSS Earnslaw 중 하나만 골라 퀸즈타운다운 경험을 더합니다.",
-      "pace": "오전 드라이브 · 오후 택1",
+      "subtitle": "오전 곤돌라·루지 6회, 오후 글레노키",
+      "summary": "오전 10:00–12:30 Skyline 곤돌라 + 루지 6회 추천(미예약). Creeksyde에서 도보 약 15–20분(약 1km), 차량 약 4–6분(주차 제외) 추정. 대형 캠퍼밴은 캠핑장에 두고 도보 권장. 시내 점심 후 글레노키 왕복 드라이브와 부두·석호 산책.",
+      "pace": "오전 체험 · 오후 드라이브",
       "highlights": [
+        "곤돌라·루지 6회",
         "호숫길 전망",
-        "글레노키 부두와 석호",
-        "곤돌라·루지 또는 증기선"
+        "글레노키 부두와 석호"
       ],
       "timeline": [
         {
-          "time": "08:30–09:00",
-          "title": "퀸즈타운 출발",
-          "detail": "급커브와 좁은 구간을 여유 있게 운전합니다. 전망 정차는 주차 공간이 확보된 곳에서만 합니다.",
+          "time": "09:30–10:00",
+          "title": "Creeksyde 출발·티켓 확인",
+          "detail": "Creeksyde에서 도보 약 15–20분(약 1km), 차량 약 4–6분(주차 제외) 추정. 대형 캠퍼밴은 캠핑장에 두고 도보 권장.",
           "kind": "계획"
         },
         {
-          "time": "오전",
-          "title": "글레노키 부두·보트셰드",
-          "detail": "붉은 보트셰드와 부두, 산으로 둘러싸인 호수 풍경을 즐깁니다. 이어지는 석호 산책은 바람과 컨디션에 맞춰 길이를 정합니다.",
+          "time": "10:00–10:50",
+          "title": "Skyline 곤돌라와 전망대",
+          "detail": "곤돌라 상승 및 사진 촬영. 공식 예약: https://queenstown.skyline.co.nz/book-now/",
           "kind": "계획",
-          "query": "Glenorchy Wharf"
-        },
-        {
-          "time": "12:00 전후",
-          "title": "글레노키 점심 또는 도시락",
-          "detail": "식사와 휴식 시간을 확보하고 퀸즈타운으로 되돌아옵니다. 미포장 Paradise 안쪽 도로는 렌탈 약관과 도로 상태 확인 없이 추가하지 않습니다.",
-          "kind": "계획"
-        },
-        {
-          "time": "14:00 이후 · 택1",
-          "title": "Skyline 곤돌라와 루지",
-          "detail": "전망대에서 호수·시내·산맥을 보고 루지를 선택할 수 있습니다. 전날 이미 다녀왔으면 오늘은 호숫가 휴식으로 바꿉니다.",
-          "kind": "선택",
           "query": "Skyline Queenstown"
         },
         {
-          "time": "14:00 이후 · 대체",
-          "title": "TSS Earnslaw 유람선",
-          "detail": "예약한 출항시각에 맞춰 탑승합니다. Walter Peak 식사 포함 상품은 단순 왕복 크루즈보다 오래 걸리므로 오후 전체를 비웁니다.",
-          "kind": "선택",
-          "query": "TSS Earnslaw Queenstown"
+          "time": "10:50–12:10",
+          "title": "Gondola + 6 Luge Rides",
+          "detail": "11:00 첫 루지 권장, 안전교육 및 6회 탑승. 성인 3명 NZ$318 예상(1인 NZ$106, 미예약·가격 및 잔여석 미확인). 대기시간에 따라 연장 가능.",
+          "kind": "추천",
+          "query": "Skyline Queenstown Luge"
+        },
+        {
+          "time": "12:10–12:30",
+          "title": "곤돌라 하산",
+          "detail": "시내로 이동",
+          "kind": "계획"
+        },
+        {
+          "time": "12:30–13:30",
+          "title": "퀸스타운 시내 점심",
+          "detail": "가볍게 식사 후 캠핑장 차량 회수",
+          "kind": "계획"
+        },
+        {
+          "time": "13:30–17:30",
+          "title": "글레노키 왕복 드라이브",
+          "detail": "부두·붉은 보트셰드·석호 산책. 미포장 도로는 렌탈 약관 확인 없이 진입하지 않음.",
+          "kind": "계획",
+          "query": "Glenorchy Wharf"
         },
         {
           "time": "저녁",
@@ -651,8 +668,8 @@
       ],
       "meals": {
         "breakfast": "캠퍼밴 조식",
-        "lunch": "글레노키 카페 또는 도시락",
-        "dinner": "퀸즈타운 외식 / Walter Peak 상품 선택 시 포함 여부 확인"
+        "lunch": "퀸스타운 시내",
+        "dinner": "퀸스타운 외식"
       },
       "rainPlan": "글레노키 도로와 전망이 좋지 않으면 왕복을 줄이고 퀸즈타운 카페·쇼핑·식사로 전환합니다.",
       "tomorrow": "밀포드 샌드위치 선택은 내일 15:00까지입니다.",
@@ -664,6 +681,10 @@
         {
           "label": "NZTA 도로 상황",
           "url": "https://www.journeys.nzta.govt.nz/journey-planner"
+        },
+        {
+          "label": "Skyline 공식 예약",
+          "url": "https://queenstown.skyline.co.nz/book-now/"
         }
       ]
     },
@@ -2601,7 +2622,7 @@
       "typ": "powered",
       "place": "Queenstown Holiday Park Creeksyde",
       "loc": "퀸즈타운",
-      "base": 110.0,
+      "base": 110,
       "extra": 25,
       "link": "https://www.camp.co.nz/",
       "note": "결제 완료 · 2박 결제 확인 · 바우처 본문 열람 실패",
@@ -4001,7 +4022,7 @@
       ],
       "region": "Queenstown",
       "title": "호숫가 산책과 도시 전망",
-      "summary": "이동 후 야영장에 먼저 정착하고 퀸스타운 호숫가와 시내에서 저녁을 보낸다. 곤돌라를 이날 즐겼다면 다음 날은 글레노키와 호수 크루즈 선택에 여유를 준다.",
+      "summary": "야영장 정착 후 호숫가와 시내 저녁. 곤돌라·루지는 12/18 오전 추천.",
       "highlights": [
         {
           "name": "Lake Whakatipu 호숫가·시내",
@@ -4010,26 +4031,7 @@
           "note": "식사 대기와 캠퍼밴 주차 후 도보 이동 시간을 남겨둔다."
         }
       ],
-      "optionalTours": [
-        {
-          "name": "Skyline 곤돌라 + 선택 루지",
-          "duration": "계획상2–3시간, 혼잡 시 추가",
-          "whatToEnjoy": "Bob's Peak의 전망대에서 호수와 산맥을 보고 루지를 타고 싶으면 패키지를 선택한다. 곤돌라만으로 전망을 즐길 수도 있다.",
-          "when": "12/17 도착 여유가 있거나12/18 오후 중 한 번",
-          "exclusiveGroup": "queenstown-afternoon",
-          "links": [
-            {
-              "label": "Skyline 공식 패키지",
-              "url": "https://queenstown.skyline.co.nz/pricing-and-packages/"
-            },
-            {
-              "label": "곤돌라 공식 안내",
-              "url": "https://queenstown.skyline.co.nz/things-to-do/queenstown-gondola/"
-            }
-          ],
-          "note": "실제 확인 가능한 클룩 단독 판매상품 링크를 찾지 못해 공식 예약페이지를 사용. 첫 루지 이용시각을 선택하는 패키지가 있으므로 예약조건 확인. 캠퍼밴으로 정상까지 운전 불가."
-        }
-      ],
+      "optionalTours": [],
       "sources": [
         {
           "label": "Skyline 공식",
@@ -4051,8 +4053,8 @@
         "2026-12-18"
       ],
       "region": "Glenorchy / Queenstown",
-      "title": "글레노키의 습지와 산, 오후는 체험 하나",
-      "summary": "오전에는 호숫길을 따라 글레노키를 다녀오고 부두와 습지를 걷는다. 오후는 Skyline·루지 또는 TSS Earnslaw 중 하나를 선택해 바쁘지 않게 즐긴다.",
+      "title": "오전 곤돌라·루지 6회, 오후 글레노키",
+      "summary": "오전 10:00–12:30 Skyline 곤돌라 + 루지 6회 추천(미예약). Creeksyde에서 도보 약 15–20분(약 1km), 차량 약 4–6분(주차 제외) 추정. 대형 캠퍼밴은 캠핑장에 두고 도보 권장. 시내 점심 후 글레노키 왕복 드라이브와 부두·석호 산책.",
       "highlights": [
         {
           "name": "Glenorchy Lagoon Walkway",
@@ -4063,10 +4065,23 @@
       ],
       "optionalTours": [
         {
+          "name": "Gondola + 6 Luge Rides",
+          "duration": "2시간 30분 예정",
+          "whatToEnjoy": "곤돌라 왕복·전망대·루지 6회",
+          "when": "12/18 10:00–12:30 (첫 루지 11:00 권장)",
+          "links": [
+            {
+              "label": "공식 예약",
+              "url": "https://queenstown.skyline.co.nz/book-now/"
+            }
+          ],
+          "note": "Creeksyde에서 도보 약 15–20분(약 1km), 차량 약 4–6분(주차 제외) 추정. 대형 캠퍼밴은 캠핑장에 두고 도보 권장. 성인 3명 NZ$318 예상, 미예약."
+        },
+        {
           "name": "TSS Earnslaw 호수 크루즈",
           "duration": "크루즈만90분; 농장·식사 패키지는 약3–4시간",
           "whatToEnjoy": "전통 증기선의 갑판과 작동하는 기관실을 보고 와카티푸 호수와 산을 감상한다. 농장 체험·BBQ를 원하면 옵션을 따로 선택한다.",
-          "when": "글레노키에서 돌아온 뒤 충분한 여유를 둔 오후",
+          "when": "별도 대체 일정으로만 고려",
           "exclusiveGroup": "queenstown-afternoon",
           "links": [
             {
@@ -4079,19 +4094,6 @@
             }
           ],
           "note": "동일 판매페이지에 Spirit of Queenstown도 있으므로 증기선을 원하면 TSS Earnslaw 옵션을 선택. 모든 상품에 농장·식사가 포함되는 것은 아니다."
-        },
-        {
-          "name": "Skyline·루지",
-          "duration": "계획상2–3시간",
-          "whatToEnjoy": "호수 전망과 루지",
-          "when": "전날 이용하지 않았다면 크루즈 대신",
-          "exclusiveGroup": "queenstown-afternoon",
-          "links": [
-            {
-              "label": "공식 패키지",
-              "url": "https://queenstown.skyline.co.nz/pricing-and-packages/"
-            }
-          ]
         }
       ],
       "sources": [
@@ -7247,7 +7249,7 @@
         "name": "식빵",
         "unit": "1봉",
         "nz": {
-          "value": 4.0,
+          "value": 4,
           "status": "추정",
           "source": ""
         },
@@ -7264,7 +7266,7 @@
         "name": "한국 라면",
         "unit": "5개입",
         "nz": {
-          "value": 8.0,
+          "value": 8,
           "status": "추정",
           "source": ""
         },
@@ -7502,7 +7504,7 @@
         "name": "구운 김",
         "unit": "10봉(소포장)",
         "nz": {
-          "value": 10.0,
+          "value": 10,
           "status": "추정",
           "source": ""
         },
@@ -7519,7 +7521,7 @@
         "name": "소금",
         "unit": "500g",
         "nz": {
-          "value": 1.0,
+          "value": 1,
           "status": "추정",
           "source": ""
         },
@@ -7553,7 +7555,7 @@
         "name": "식용유",
         "unit": "500mL",
         "nz": {
-          "value": 4.0,
+          "value": 4,
           "status": "추정",
           "source": ""
         },
@@ -8184,7 +8186,7 @@
       "fac": 0.7506878874077263,
       "sc": 45.44,
       "dx": 288.510202856396,
-      "dy": 36.0
+      "dy": 36
     }
   },
   "sourceNotes": [
