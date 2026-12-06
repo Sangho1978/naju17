@@ -120,5 +120,19 @@ export function applyRoadbookTripUpdates(data) {
   }
   const firstMountainStay = data.confirmedStays?.find(stay => stay.key === 's16');
   if (firstMountainStay) firstMountainStay.note = "결제 완료 · 무전원 Tent Site(사용자 확인) · 공용주방 이용 가능 · 7.7m 캠퍼밴 허용 확인 필요";
+  const mountDay = data.days?.find(d => d.id === '2026-12-16');
+  if (mountDay) {
+    const t=mountDay.timeline;
+    t[0].time='06:00–06:45'; t[0].detail+=' 전날 저녁에 짐을 준비하고 06:45 출발 목표.';
+    t[1].time='07:15–07:25'; t[1].detail='푸카키 전망대에서 짧게 사진 촬영 후 SH80 이동. 지연 시 생략.';
+    t[2].time='08:15–08:30'; t[2].title='White Horse Hill 주차·DOC 통제 확인'; t[2].query='White Horse Hill Car Park'; t[2].detail='출발 전 온라인 DOC·산악 날씨 확인. 주차 및 화장실 이용 후 출발.';
+    t[3].time='08:30–12:30'; t[3].title='후커밸리 트레킹'; t[3].kind='계획'; t[3].detail='전체 개방 기준 왕복 10km. 10:30 호수 도착, 11:00 복귀 시작, 12:30 주차장 목표. 상세 가이드에서 구간별 설명과 준비물 확인.';
+    t[4].time='14:00 이후 · 선택'; t[4].title='타스만 빙하 전망대 또는 Glacier Explorers 보트'; t[4].detail='무료 전망대 약 40분 또는 예약 가능한 빙하 보트 약 2시간 45분 중 하나. 보트는 체크인 시간과 기상 확인, 지연 시 생략.';
+    t.splice(4,0,{time:'12:30–13:30',title:'점심과 휴식',detail:'준비한 참치 또띠아 랩 또는 빌리지 식당. 체력과 날씨에 따라 오후 관광 결정.',kind:'계획'});
+    mountDay.am='이른 출발 후 오전 후커밸리 트레킹(08:30–12:30).';
+    mountDay.pm='점심 후 타스만 전망대 또는 예약 가능한 빙하 보트.';
+    mountDay.summary=mountDay.am+' '+mountDay.pm+' 17:00–18:00 글렌태너 체크인 목표.';
+    mountDay.highlights=['오전 후커밸리 트레킹','푸카키 호수와 설산','오후 타스만 빙하 선택 관광','글렌태너 숙박'];
+  }
   return data;
 }
