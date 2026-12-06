@@ -1,7 +1,7 @@
-import {routeOverview} from './route-overview.js?v=41';
+import {routeOverview} from './route-overview.js?v=44';
 import {editorial,category} from './day-editorial.js?v=40';
 import {localGuide,northGuide} from './local-guide.js?v=39';
-import {routeData,routeBar} from './simple-route.js?v=41';
+import {routeData,routeBar} from './simple-route.js?v=44';
 let baseTripData,routeChoice=1;
 import {JOURNAL_URL} from './journal-link.js?v=31.0';
 import * as store from './storage.js?v=39.0';
@@ -182,6 +182,33 @@ const sources=items=>items?.length?`<div class="source-links">${[...new Map(item
 const badge=(value)=>`<span class="pill ${value==='confirmed'?'confirmed':value==='candidate'?'candidate':'plan'}">${value==='confirmed'?'예약 확인':value==='candidate'?'미예약 후보':'이동'}</span>`;
 function todayIndex(){return dashboardSelection(data.days,'',new Date()).day?.dayIndex-1||0;}
 const day=n=>data.days[Math.max(0,Math.min(18,(Number(n)||1)-1))];
+
+function enrichRoute(base,n){
+ const d=structuredClone(routeData(base,n));
+ const add=(date,index,time,name,detail,query,lat,lon,url,price,duration)=>{
+ const day=d.days.find(x=>x.id==='2026-12-'+date);if(!day)return;
+ const row={time,title:name,detail:detail+' · '+price,kind:'추천',query};
+ day.timeline.splice(index,0,row);
+ day.mapPoints ||= []; const p={name,query,lat,lon,type:'sight',time,description:detail}; const stay=day.mapPoints.findIndex(x=>x.type==='stay');day.mapPoints.splice(stay<0?day.mapPoints.length:stay,0,p);
+ day.highlights ||= [];day.highlights.push(name);
+ day.sources ||= [];day.sources.push({label:name,url});
+ d.attractions.push({id:'local-'+date+'-'+index,dates:[day.id],region:day.region,title:name,summary:detail,highlights:[{name,whatToDo:detail,duration}],optionalTours:[{name,duration,whatToEnjoy:detail,when:time,note:price+' · 710원/NZD 기준 예산, 운영·예약 미확인',links:[{label:'공식 안내·예약',url}]}],sources:[{label:name,url}]});
+ };
+ add(17,3,'13:30–14:00','크롬웰 체리 직판장','Jones Family Fruit Stall에서 제철 체리와 과일 구매. 목요일에는 일요시장 대신 직판장.','Jones Family Fruit Stall Cromwell',-45.064,169.186,'https://www.cromwell.org.nz/section/orchards-and-fruit-stalls','3인 장보기 NZ$20–40 (14,200–28,400원)','30분');
+ add(18,0,'09:00–09:25','퀸즈타운 워터프런트 마켓','Earnslaw Park 특별 금요일 시장 운영 확인 후 방문. 미운영 시 19일 아침 대체.','Earnslaw Park Queenstown',-45.033,168.659,'https://www.queenstownmarket.nz/','입장 무료','25분');
+ add(19,0,'09:00–09:45','Remarkables Market 토요시장','체크아웃 후 농산물·치즈·커피·공예품 구경. 밀포드 샌드위치 회신 마감 15시 유지.','Remarkables Market Queenstown',-45.026,168.753,'https://remarkablesmarket.com/','입장 무료','45분');
+ const q=d.days.find(x=>x.id.endsWith('-19'));q.timeline[1].time='10:00 전후';q.timeline[3].time='12:30–14:00';
+ add(21,3,'13:30–14:30','Bannockburn 와이너리 방문','크롬웰 인근 Mt Difficulty cellar door에서 피노누아 시음 및 포도밭 감상. 운전자는 시음하지 않음. 와나카 체크인 지연 시 생략.','Mt Difficulty Wines Bannockburn',-45.087,169.159,'https://www.mtdifficulty.nz/','1인 NZ$30–50 예산 · 3인 63,900–106,500원','60분');
+ if(n===2){
+ const a=d.days.find(x=>x.id.endsWith('-27'));a.timeline=[{time:'07:00',title:'넬슨 출발',detail:'마라하우 이동 약 1시간 이상. 카약 체크인 우선.',kind:'계획',query:'Nelson New Zealand'},{time:'08:30–12:30',title:'카약 준비 및 오전 체험',detail:'아래 예약 후보 시간에 맞춰 조정.',kind:'계획'},{time:'13:00',title:'점심·블레넘 이동',detail:'약 3시간 이상 운전 여유. 와이너리는 21일 방문으로 대체.',kind:'계획',query:'Blenheim New Zealand'}];a.km=250;a.drive='약 250km · 4시간 이상 운전 추정';a.summary='아벨태즈먼 카약 후 블레넘 이동';a.am='아벨태즈먼 카약';a.pm='블레넘 이동';a.highlights=['아벨태즈먼 카약','블레넘 이동'];a.mapPoints=[];
+ add(27,1,'08:30–12:30','아벨태즈먼 반일 가이드 카약','마라하우 출발 반일 해안 카약 후보. 운영사 체크인·수영 능력·기상 확인. 취소 시 넬슨 산책.','Abel Tasman Kayaks Marahau',-41.006,173.006,'https://www.abeltasmankayaks.co.nz/','1인 NZ$100–160 · 3인 213,000–340,800원','약 4시간');
+ a.timeline.splice(2,1);
+ const k=d.days.find(x=>x.id.endsWith('-28'));k.timeline=k.timeline.filter(x=>!x.title.includes('고래 관찰'));
+ add(28,2,'13:00–17:00','카이코우라 고래 관찰 크루즈','향유고래 관찰. 오후 회차 예약 확인, 출항 30분 전 체크인 조건 확인. 기상 취소 시 반도 산책. 다음날 차량 반납 때문에 오전 재예약은 신중히.','Whale Watch Kaikoura',-42.395,173.681,'https://whalewatch.co.nz/','1인 NZ$150–210 · 3인 319,500–447,300원','약 3–4시간');
+ }
+ return d;
+}
+
 const dayResearch=d=>data.attractions.filter(a=>a.dates.includes(d.id));
 const campGroup=d=>data.campGroups.find(g=>g.key===campKeys[d.stay]);
 function chosenCamp(g){if(!g)return null;const selected=state.camps[g.key];return g.candidates.find(c=>c.id===selected)||g.candidates.find(c=>c.name===legacyCampNames[selected])||g.candidates.find(c=>c.id===defaultCampIds[g.key])||g.candidates[0];}
@@ -238,7 +265,7 @@ function mountDailyMap(d){
  if(!window.L){el.textContent='지도를 로드하지 못했습니다. 아래 장소 버튼으로 지도를 여세요.';app.querySelectorAll('[data-map-pin]').forEach((b,i)=>b.onclick=()=>window.open(mapURL(pts[i].query||pts[i].name),'_blank','noopener'));return;}
  const m=L.map(el,{scrollWheelZoom:false});
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(m);
- const markers=pts.map(p=>L.marker([p.lat,p.lon],{title:p.name,icon:L.divIcon({className:'trip-pin',html:String(p.label),iconSize:[28,28]})}).addTo(m).bindPopup(esc(p.name)).on('click',()=>openStep(p)));
+ const markers=pts.map(p=>L.marker([p.lat,p.lon],{title:p.name,icon:L.divIcon({className:'trip-pin-v44',html:'<span style="display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#203e35;color:white;border:2px solid white;box-sizing:border-box;font:700 13px/1 Arial">'+String(p.label)+'</span>',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(m).bindPopup(esc(p.name)).on('click',()=>openStep(p)));
  const fit=()=>{m.invalidateSize();m.fitBounds(L.latLngBounds(pts.map(p=>[p.lat,p.lon])),{padding:[25,25],maxZoom:13});};
  fit();app.querySelector('.map-drawer')?.addEventListener('toggle',e=>{if(e.currentTarget.open)fit()});
  app.querySelectorAll('[data-map-pin]').forEach((b,i)=>b.onclick=()=>{m.setView(markers[i].getLatLng(),Math.max(m.getZoom(),12));markers[i].openPopup();openStep(pts[i]);});
@@ -333,7 +360,7 @@ function render(){
  document.getElementById('mobile-nav').innerHTML=[['days','하루 일정'],['home','오늘 홈'],['stays','숙박'],['map','지도'],['more','더보기']].map(([k,t])=>`<a href="#${k}" ${k==='days'?'class="nav-priority"':''} ${(k===active||(k==='more'&&['tours','budget'].includes(active)))?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
  const views={home:()=>home(arg),days:daysPage,day:()=>dayDetail(arg),stays:()=>staysPage(arg),stay:()=>renderStayDetail(uiContext(),arg),notifications:()=>renderNotifications(uiContext(),arg),tours:()=>toursPage(Number(arg)||0),map:()=>mapPage(Number(arg)||0),markets:()=>renderMarkets(uiContext(),arg),golf:()=>renderGolf(uiContext(),arg),budget:budgetPage,docs:()=>docsPage(Number(arg)||0),checks:()=>renderPreparation(uiContext(),arg||'packing'),food:()=>foodPage(Number(arg)||0),more:morePage,settings:settingsPage,sources:sourcesPage};
  app.innerHTML=views[page]();lastRenderedRoute=page+'/'+arg;
- document.querySelector('.topbar .route-switch')?.remove();document.querySelector('.mobile-brand').after(routeBar(routeChoice,n=>{routeChoice=n;data=routeData(baseTripData,n);render()}));
+ document.querySelector('.topbar .route-switch')?.remove();document.querySelector('.mobile-brand').after(routeBar(routeChoice,n=>{routeChoice=n;data=enrichRoute(baseTripData,n);render()}));
  for(const element of app.querySelectorAll('details[data-detail-key]')){const open=disclosureState.get(lastRenderedRoute+'|'+element.dataset.detailKey);if(open!==undefined)element.open=open;}
  document.title=(page==='day'?day(arg).date+' '+day(arg).title:({home:'오늘 여행',days:'하루 일정',stays:'전체 숙박',stay:'숙박 상세',notifications:'설치·일정 알림',tours:'관광·체험',map:'여행 지도',markets:'구간별 마트·장보기',golf:'골프·장비 대여',budget:'경비와 기록',docs:'서류함',checks:'여행 준비·장보기',food:'식사·장보기',more:'자료·준비',settings:'저장·동기화',sources:'정보 출처'})[page])+' · snuTrip';
  if(page==='day'){
@@ -476,7 +503,7 @@ async function init(){
   initPWA();
   try{
     const [itinerary]=await Promise.all([loadTripData(),store.initStore(),deviceAuth.initDeviceAuth().catch(error=>{lastLoginError=error.message;return null;})]);
-    baseTripData=itinerary;data=routeData(baseTripData,1);
+    baseTripData=itinerary;data=enrichRoute(baseTripData,1);
     legacySnapshot=await store.exportData();legacyAttachments=store.getAttachments();
     legacyCount=Object.keys(legacySnapshot.checks||{}).length+Object.keys(legacySnapshot.notes||{}).length+Object.keys(legacySnapshot.camps||{}).length+(legacySnapshot.expenses||[]).length;
     initNotifications({data,store,notify,render,isActive:()=>!!authSession&&!authTransition});
