@@ -1,4 +1,4 @@
-import {routeData,routeBar} from './simple-route.js?v=36.0';
+import {routeData,routeBar} from './simple-route.js?v=38.0';
 let baseTripData,routeChoice=1;
 import {JOURNAL_URL} from './journal-link.js?v=31.0';
 import * as store from './storage.js?v=29.0';
