@@ -45,7 +45,7 @@ function expenseValue(record) {
     id:key(record.id || crypto.randomUUID()), date,
     label:textValue(String(record.label ?? record.title ?? ''),200,'항목'), amount,currency,
     category:textValue(String(record.category ?? '기타'),50,'분류'),
-    note:textValue(String(record.note ?? ''),2000,'메모')
+    note:textValue(String(record.note ?? ''),2000,'메모'),payer:textValue(String(record.payer??''),50,'결제자'),split:['all','personal'].includes(record.split)?record.split:''
   };
 }
 function setConnection(next) {
