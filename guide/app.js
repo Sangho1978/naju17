@@ -1,3 +1,4 @@
+import {planner,plannerBudget} from './editable-planner.js?v=35.0';
 import {JOURNAL_URL} from './journal-link.js?v=31.0';
 import * as store from './storage.js?v=29.0';
 import {legacyReturnDestination} from './entry-routing.js?v=30.0';
@@ -285,6 +286,8 @@ function render(){
  document.getElementById('mobile-nav').innerHTML=[['days','하루 일정'],['home','오늘 홈'],['stays','숙박'],['map','지도'],['more','더보기']].map(([k,t])=>`<a href="#${k}" ${k==='days'?'class="nav-priority"':''} ${(k===active||(k==='more'&&['tours','budget'].includes(active)))?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
  const views={home:()=>home(arg),days:daysPage,day:()=>dayDetail(arg),stays:()=>staysPage(arg),stay:()=>renderStayDetail(uiContext(),arg),notifications:()=>renderNotifications(uiContext(),arg),tours:()=>toursPage(Number(arg)||0),map:()=>mapPage(Number(arg)||0),markets:()=>renderMarkets(uiContext(),arg),golf:()=>renderGolf(uiContext(),arg),budget:budgetPage,docs:()=>docsPage(Number(arg)||0),checks:()=>renderPreparation(uiContext(),arg||'packing'),food:()=>foodPage(Number(arg)||0),more:morePage,settings:settingsPage,sources:sourcesPage};
  app.innerHTML=views[page]();lastRenderedRoute=page+'/'+arg;
+ if(['day','days','home'].includes(page)){const p=planner(uiContext(),page==='day'?day(arg):null,(key,value)=>store.setNote(key,value,{expectedProfile:state.profile}),()=>{state=store.getState();render()});app.prepend(p);}
+ if(page==='budget')app.prepend(plannerBudget(uiContext()));
  for(const element of app.querySelectorAll('details[data-detail-key]')){const open=disclosureState.get(lastRenderedRoute+'|'+element.dataset.detailKey);if(open!==undefined)element.open=open;}
  document.title=(page==='day'?day(arg).date+' '+day(arg).title:({home:'오늘 여행',days:'하루 일정',stays:'전체 숙박',stay:'숙박 상세',notifications:'설치·일정 알림',tours:'관광·체험',map:'여행 지도',markets:'구간별 마트·장보기',golf:'골프·장비 대여',budget:'경비와 기록',docs:'서류함',checks:'여행 준비·장보기',food:'식사·장보기',more:'자료·준비',settings:'저장·동기화',sources:'정보 출처'})[page])+' · hansTrip';
  if(page==='day'){const activeDate=app.querySelector('.date-strip [aria-current]');if(activeDate){const strip=activeDate.parentElement;strip.scrollLeft=Math.max(0,activeDate.offsetLeft-strip.offsetLeft-strip.clientWidth/2+32);}cleanupDayWeather=hydrateDayWeather(app,uiContext(),day(arg));}
