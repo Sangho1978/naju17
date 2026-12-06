@@ -1,4 +1,4 @@
-// Reviewed 2026-12-05. Planning quantities are assumptions, not bookings or import permits.
+// Updated 2026-12-06. Planning quantities and estimated prices are not confirmed purchases or import permits.
 export const prepData = {
   "meta": {
     "people": 3,
@@ -9,11 +9,11 @@ export const prepData = {
     "riceKg": 5,
     "groupMeals": 32,
     "fx": {
-      "rate": 709.140715,
-      "date": "2026-12-05 09:02 KST",
-      "sourceId": "fx"
+      "rate": 710,
+      "date": "2026-12-06 사용자 지정",
+      "sourceId": ""
     },
-    "checkedAt": "2026-12-05",
+    "checkedAt": "2026-12-06",
     "budget": {
       "min": 650,
       "max": 850,
@@ -550,20 +550,9 @@ export const prepData = {
     },
     {
       "id": "kitchen",
-      "title": "주방·캠퍼밴 소모품",
+      "title": "한국 준비 · 주방용품",
       "scope": "차량 기본 제공품부터 확인하고 빠진 것만",
       "items": [
-        {
-          "id": "kitchen-inventory",
-          "name": "냄비·팬·그릇·칼·도마 확인",
-          "quantity": "인수 때 1회",
-          "note": "Maui 제공 목록에 냄비·팬·식기·도마·주전자 등이 있다. 무겁게 한국에서 중복 준비하지 말고 파손·누락을 확인.",
-          "where": "차량 인수",
-          "priority": "필수",
-          "sourceIds": [
-            "maui_included"
-          ]
-        },
         {
           "id": "chopsticks",
           "name": "젓가락",
@@ -603,84 +592,72 @@ export const prepData = {
           ]
         },
         {
-          "id": "dish-liquid",
-          "name": "주방세제·수세미",
-          "quantity": "작은 것 각 1개",
-          "note": "Maui 시작용 세제·수세미 제공 상태를 보고 보충.",
-          "where": "인수 후 현지",
-          "priority": "권장",
-          "sourceIds": [
-            "maui_included"
-          ]
-        },
-        {
-          "id": "paper-bags",
-          "name": "키친타월·쓰레기봉투",
-          "quantity": "키친타월 1–2롤 + 봉투 10장",
-          "note": "차량 쓰레기통 크기 확인 후 소량.",
-          "where": "현지 구매",
+          "id": "meat-tongs",
+          "name": "고기 집게",
+          "quantity": "1개",
+          "note": "차량 제공품과 중복 구매하지 않기",
+          "where": "한국 준비",
           "priority": "권장",
           "sourceIds": []
         },
         {
-          "id": "foil",
-          "name": "호일·랩",
-          "quantity": "소형 각 1개",
-          "note": "두 가지 다 필요하지 않으면 지퍼백·통으로 대체.",
-          "where": "현지 구매",
-          "priority": "선택",
+          "id": "gloves",
+          "name": "위생장갑·고무장갑",
+          "quantity": "30매·1세트",
+          "note": "차량 제공품과 중복 구매하지 않기",
+          "where": "한국 준비",
+          "priority": "권장",
           "sourceIds": []
         },
         {
-          "id": "rice-pot",
-          "name": "밥 지을 냄비·계량 기준",
-          "quantity": "뚜껑 냄비 1개 확인",
-          "note": "첫 2박 모두 무전원이다. 차량은 가스 냄비밥 기준으로 준비하고 16일 Glentanner 공용주방을 이용할 수 있다. 차량 전자레인지·240V 콘센트는 외부 전원 필요. 전기밥솥은 Maui 기본 제공 목록에 명시되지 않는다.",
-          "where": "차량 인수",
-          "priority": "필수",
-          "sourceIds": [
-            "maui_included",
-            "maui_river_power",
-            "glentanner_facilities"
-          ]
+          "id": "cloth",
+          "name": "행주",
+          "quantity": "2–3개",
+          "note": "차량 제공품과 중복 구매하지 않기",
+          "where": "한국 준비",
+          "priority": "권장",
+          "sourceIds": []
         },
         {
-          "id": "fridge",
-          "name": "냉장고 온도·생활배터리 확인",
-          "quantity": "인수 때 확인 · 첫 2박 수시 점검",
-          "note": "작은 냉장고 온도계로 2–5°C 확인 후 냉장품을 싣는다. 냉장고는 충전된 12V 생활배터리로 작동하지만 2박 자립은 보장되지 않는다. 첫 2박 무전원이라고 인수 담당자에게 알리고 배터리 완충·저전압 대처를 확인. 주행·태양광만으로 완충을 단정하지 않는다.",
-          "where": "차량 인수",
-          "priority": "필수",
-          "sourceIds": [
-            "maui_battery_faq",
-            "maui_river_power",
-            "mpi_food_safety"
-          ]
+          "id": "containers",
+          "name": "밀폐용기",
+          "quantity": "2–3개",
+          "note": "차량 제공품과 중복 구매하지 않기",
+          "where": "한국 준비",
+          "priority": "권장",
+          "sourceIds": []
         },
         {
-          "id": "water",
-          "name": "청수·폐수·가스·전원선",
-          "quantity": "인수 때 1회",
-          "note": "청수·덤프·LPG·변기·후진 안내 역할을 3명이 확인. 첫 2박 무전원, 17일 Creeksyde 전원 연결 시 배터리 충전. Maui는 첫날 및 약 2박마다 14–16시간 외부 전원 충전을 권장하므로 인수 때 자립 조건 확인.",
-          "where": "차량 인수",
-          "priority": "필수",
-          "sourceIds": [
-            "maui_river_power"
-          ]
+          "id": "spice-box",
+          "name": "소형 양념통",
+          "quantity": "필요시",
+          "note": "차량 제공품과 중복 구매하지 않기",
+          "where": "한국 준비",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "sponge",
+          "name": "수세미",
+          "quantity": "2개",
+          "note": "차량 제공품과 중복 구매하지 않기",
+          "where": "한국 준비",
+          "priority": "권장",
+          "sourceIds": []
         }
       ]
     },
     {
       "id": "carry-food",
-      "title": "한국에서 챙길 식품 후보",
-      "scope": "공용 총량 · 전부 신고 · 제품 조건 확인 후 선택",
+      "title": "한국 구매 · 식품 (검역 확인 후)",
+      "scope": "성인 3명, 전체 여행 19일 기준 후보량. 기존 14박 취사 계획과 별도이며 중복 구매 금지.",
       "items": [
         {
           "id": "gochujang",
           "name": "일반 고추장",
           "quantity": "300–500g",
           "note": "육류볶음·꿀 혼합 제품을 일반 고추장과 구분. 공장 원포장 소형 제품 우선.",
-          "where": "한국 준비 후보",
+          "where": "현지 구매 권장",
           "priority": "조건 확인",
           "sourceIds": [
             "mpi_food_2026"
@@ -691,7 +668,7 @@ export const prepData = {
           "name": "일반 간장",
           "quantity": "250–500mL",
           "note": "육수 섞인 쯔유와 구분. 누수 방지 포장, 100mL 초과 용기는 위탁 준비.",
-          "where": "한국 또는 현지",
+          "where": "현지 구매 권장",
           "priority": "조건 확인",
           "sourceIds": [
             "mpi_food_2026",
@@ -701,7 +678,7 @@ export const prepData = {
         {
           "id": "chilli",
           "name": "고춧가루",
-          "quantity": "100g",
+          "quantity": "200g",
           "note": "상업 건조·분쇄 제품. 여행 양은 대포장보다 작은 원포장.",
           "where": "한국 준비 후보",
           "priority": "조건 확인",
@@ -714,7 +691,7 @@ export const prepData = {
           "name": "참기름",
           "quantity": "100–160mL",
           "note": "한국이 반드시 크게 저렴한 품목은 아니다. 익숙한 맛·작은 포장의 편의를 보고 선택.",
-          "where": "한국 또는 현지",
+          "where": "현지 구매 권장",
           "priority": "조건 확인",
           "sourceIds": [
             "mpi_food_2026"
@@ -723,7 +700,7 @@ export const prepData = {
         {
           "id": "gim",
           "name": "김·건미역",
-          "quantity": "김 15–20소포장 + 미역 40–50g",
+          "quantity": "김 32봉",
           "note": "육류·꿀 등 추가 성분 없는 건조 완제품 우선.",
           "where": "한국 준비 후보",
           "priority": "조건 확인",
@@ -767,8 +744,8 @@ export const prepData = {
         {
           "id": "ramen-labels",
           "name": "라면 제품·함량 확인",
-          "quantity": "총 9봉 계획 중 반입분 미정",
-          "note": "너구리 얼큰한맛은 쇠고기, 오징어짬뽕은 돼지·쇠고기 함유. 현재 제조사 라벨만으로 육류 함량 조건 충족을 확인할 수 없어 현지 구매 예산에 포함.",
+          "quantity": "최대 30봉 후보",
+          "note": "너구리 얼큰한맛은 쇠고기, 오징어짬뽕은 돼지·쇠고기 함유. 현재 제조사 라벨만으로 육류 함량 조건 충족을 확인할 수 없어 현지 구매 예산에 포함. 반입 조건 미확인 시 한국 구매하지 말고 현지 구매.",
           "where": "제품 확인 후 결정",
           "priority": "필수",
           "sourceIds": [
@@ -786,6 +763,505 @@ export const prepData = {
           "priority": "필수",
           "sourceIds": [
             "mpi_food_2026"
+          ]
+        },
+        {
+          "id": "doenjang",
+          "name": "된장",
+          "quantity": "500g",
+          "note": "4,800원 예상; 모든 식품 신고",
+          "where": "한국 구매 후보",
+          "priority": "조건 확인",
+          "sourceIds": [
+            "mpi_food_2026"
+          ]
+        },
+        {
+          "id": "ssamjang",
+          "name": "쌈장",
+          "quantity": "500g",
+          "note": "4,500원 예상; 모든 식품 신고",
+          "where": "한국 구매 후보",
+          "priority": "조건 확인",
+          "sourceIds": [
+            "mpi_food_2026"
+          ]
+        },
+        {
+          "id": "dry-soup",
+          "name": "건조국",
+          "quantity": "30인분",
+          "note": "30,000원 예상. 육류·계란 등 성분 확인 전 반입 금지; 모든 식품 신고",
+          "where": "한국 구매 후보",
+          "priority": "조건 확인",
+          "sourceIds": [
+            "mpi_food_2026"
+          ]
+        },
+        {
+          "id": "stock-coins",
+          "name": "코인육수",
+          "quantity": "30개",
+          "note": "8,000원 예상. 육류 성분 및 반입 조건 확인; 모든 식품 신고",
+          "where": "한국 구매 후보",
+          "priority": "조건 확인",
+          "sourceIds": [
+            "mpi_food_2026"
+          ]
+        },
+        {
+          "id": "curry",
+          "name": "카레·짜장 분말",
+          "quantity": "소포장",
+          "note": "5,000원 예상. 육류 성분 확인; 모든 식품 신고",
+          "where": "한국 구매 후보",
+          "priority": "조건 확인",
+          "sourceIds": [
+            "mpi_food_2026"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nz-buy",
+      "title": "뉴질랜드 현지 구매 · 첫날 및 추가 장보기",
+      "scope": "환율 710원. 아래 가격은 예산용 추정치, 기존 가격 비교 탭의 출처 있는 표본과 구분.",
+      "items": [
+        {
+          "id": "dish-liquid",
+          "name": "주방세제·수세미",
+          "quantity": "작은 것 각 1개",
+          "note": "Maui 시작용 세제·수세미 제공 상태를 보고 보충.",
+          "where": "인수 후 현지",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "paper-bags",
+          "name": "키친타월·쓰레기봉투",
+          "quantity": "키친타월 1–2롤 + 봉투 10장",
+          "note": "차량 쓰레기통 크기 확인 후 소량.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "foil",
+          "name": "호일·랩",
+          "quantity": "소형 각 1개",
+          "note": "두 가지 다 필요하지 않으면 지퍼백·통으로 대체.",
+          "where": "현지 구매",
+          "priority": "선택",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-rice",
+          "name": "쌀",
+          "quantity": "5kg",
+          "note": "$15.49; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-paste",
+          "name": "고추장",
+          "quantity": "500g",
+          "note": "$9; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-soy",
+          "name": "간장",
+          "quantity": "500mL",
+          "note": "$5; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-sesame",
+          "name": "참기름",
+          "quantity": "160mL",
+          "note": "$9; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-oil",
+          "name": "식용유",
+          "quantity": "1L",
+          "note": "$5; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-kimchi",
+          "name": "김치",
+          "quantity": "1kg",
+          "note": "$18; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-tuna",
+          "name": "참치캔",
+          "quantity": "6개",
+          "note": "$18; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-season",
+          "name": "소금·설탕·후추",
+          "quantity": "소포장",
+          "note": "$7; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-water",
+          "name": "생수",
+          "quantity": "6L",
+          "note": "$5; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-eggs",
+          "name": "계란",
+          "quantity": "12개",
+          "note": "$9; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-bread",
+          "name": "식빵",
+          "quantity": "1봉",
+          "note": "$3; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-meat",
+          "name": "육류",
+          "quantity": "최대 1kg",
+          "note": "$25; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-veg",
+          "name": "양파·감자·당근",
+          "quantity": "소량",
+          "note": "$10; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-milk",
+          "name": "우유",
+          "quantity": "최대 2L",
+          "note": "$4.50; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-snack",
+          "name": "커피·간식",
+          "quantity": "소량",
+          "note": "$15; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-refill",
+          "name": "여행 중 신선식품·체리·살구",
+          "quantity": "필요시",
+          "note": "와나카·크롬웰·테아나우 등에서 보충; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        }
+      ]
+    },
+    {
+      "id": "vehicle-included",
+      "title": "캠핑카 기본 제공품 · 인수 시 확인",
+      "scope": "Maui River 일반 제공 기준. 실제 차량 수량 및 옵션은 인수 시 확인.",
+      "items": [
+        {
+          "id": "kitchen-inventory",
+          "name": "냄비·팬·그릇·칼·도마 확인",
+          "quantity": "인수 때 1회",
+          "note": "Maui 제공 목록에 냄비·팬·식기·도마·주전자 등이 있다. 무겁게 한국에서 중복 준비하지 말고 파손·누락을 확인.",
+          "where": "차량 인수",
+          "priority": "필수",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "rice-pot",
+          "name": "밥 지을 냄비·계량 기준",
+          "quantity": "뚜껑 냄비 1개 확인",
+          "note": "첫 2박 모두 무전원이다. 차량은 가스 냄비밥 기준으로 준비하고 16일 Glentanner 공용주방을 이용할 수 있다. 차량 전자레인지·240V 콘센트는 외부 전원 필요. 전기밥솥은 Maui 기본 제공 목록에 명시되지 않는다.",
+          "where": "차량 인수",
+          "priority": "필수",
+          "sourceIds": [
+            "maui_included",
+            "maui_river_power",
+            "glentanner_facilities"
+          ]
+        },
+        {
+          "id": "fridge",
+          "name": "냉장고 온도·생활배터리 확인",
+          "quantity": "인수 때 확인 · 첫 2박 수시 점검",
+          "note": "작은 냉장고 온도계로 2–5°C 확인 후 냉장품을 싣는다. 냉장고는 충전된 12V 생활배터리로 작동하지만 2박 자립은 보장되지 않는다. 첫 2박 무전원이라고 인수 담당자에게 알리고 배터리 완충·저전압 대처를 확인. 주행·태양광만으로 완충을 단정하지 않는다.",
+          "where": "차량 인수",
+          "priority": "필수",
+          "sourceIds": [
+            "maui_battery_faq",
+            "maui_river_power",
+            "mpi_food_safety"
+          ]
+        },
+        {
+          "id": "water",
+          "name": "청수·폐수·가스·전원선",
+          "quantity": "인수 때 1회",
+          "note": "청수·덤프·LPG·변기·후진 안내 역할을 3명이 확인. 첫 2박 무전원, 17일 Creeksyde 전원 연결 시 배터리 충전. Maui는 첫날 및 약 2박마다 14–16시간 외부 전원 충전을 권장하므로 인수 때 자립 조건 확인.",
+          "where": "차량 인수",
+          "priority": "필수",
+          "sourceIds": [
+            "maui_river_power"
+          ]
+        },
+        {
+          "id": "vehicle-0",
+          "name": "도마",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-1",
+          "name": "식칼",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-2",
+          "name": "냄비",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-3",
+          "name": "프라이팬",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-4",
+          "name": "접시·그릇·볼",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-5",
+          "name": "컵·머그잔",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-6",
+          "name": "숟가락·포크·나이프",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-7",
+          "name": "국자·뒤집개",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-8",
+          "name": "병따개·캔따개",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-9",
+          "name": "주전자",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-10",
+          "name": "가스레인지",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-11",
+          "name": "냉장고·냉동실",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-12",
+          "name": "전자레인지",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-13",
+          "name": "싱크대·온수",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-14",
+          "name": "침구·베개·수건",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-15",
+          "name": "화장실·샤워실",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-16",
+          "name": "실내 식탁",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-17",
+          "name": "전원 케이블·급수 호스",
+          "quantity": "인수 시 확인",
+          "note": "실제 수량·상태 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
+          ]
+        },
+        {
+          "id": "vehicle-18",
+          "name": "가위·채반·와인잔·야외 테이블·의자",
+          "quantity": "인수 시 확인",
+          "note": "기본 제공 확정 아님; 옵션 확인",
+          "where": "차량 인수",
+          "priority": "권장",
+          "sourceIds": [
+            "maui_included"
           ]
         }
       ]
@@ -1792,7 +2268,7 @@ export const prepData = {
       "name": "백미",
       "unit": "1kg",
       "nzd": 4.38,
-      "krw": 3798.0,
+      "krw": 3798,
       "nzLabel": "FreshChoice Barrington · Sun Rice Australian Medium Grain White Rice · 5kg NZ$21.90",
       "krLabel": "이마트몰/SSG · [26년 햅쌀] 단일품종미 신동진쌀 · 10kg 37,980원",
       "note": "호주산 중립종과 한국산 신동진은 품종·산지·포장 크기가 다름. 기존 NZ 1kg 프리미엄 쌀 비교 대신 5kg 생활 포장 사용. 검색 색인 19.90 행사가는 폐기하고 개별 상품 페이지 21.90 채택. 수집 시점: NZ 당일 수집 / 한국 당일 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
@@ -1820,7 +2296,7 @@ export const prepData = {
       "name": "계란",
       "unit": "10개",
       "nzd": 8.083333,
-      "krw": 4980.0,
+      "krw": 4980,
       "nzLabel": "FreshChoice Merivale · Hens Choice Eggs Cage Free Barn · 12개 NZ$9.70",
       "krLabel": "이마트몰/SSG · 우리집 신선계란 XL 10구 600g · 10개 4,980원",
       "note": "NZ barn cage-free와 한국 XL의 사육 방식·중량이 동일하지 않음. 같은 개수로 환산한 참고 비교. 수집 시점: NZ 3주 전 수집 / 한국 당일 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
@@ -1848,7 +2324,7 @@ export const prepData = {
       "name": "오트밀",
       "unit": "1kg",
       "nzd": 4.266667,
-      "krw": 8100.0,
+      "krw": 8100,
       "nzLabel": "FreshChoice Barrington · Select Rolled Oats · 0.75kg NZ$3.20",
       "krLabel": "이마트몰/SSG · [캐나다산] 오트밀 · 0.8kg 6,480원",
       "note": "일반 압착 귀리 기준. 한국 검색 결과에는 입고예정 표기가 있어 재고를 보장하지 않음. 시리얼과 오트밀은 선택식이므로 이중 구매하지 않음. 수집 시점: NZ 당일 수집 / 한국 당일 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
@@ -1862,7 +2338,7 @@ export const prepData = {
       "name": "스파게티 면",
       "unit": "500g",
       "nzd": 3.45,
-      "krw": 2670.0,
+      "krw": 2670,
       "nzLabel": "FreshChoice Barrington · Diamond Pasta Spaghetti · 0.5kg NZ$3.45",
       "krLabel": "이마트몰/SSG · 오뚜기 프레스코 스파게티 · 0.5kg 2,670원",
       "note": "브랜드가 다른 일반 건면. 한국 노브랜드 1kg 2,780원과 NZ WW 500g 2.00 등 더 저렴한 대안도 있어 국가 전체의 우열로 읽지 않음. 수집 시점: NZ 1개월 전 수집 / 한국 당일 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
@@ -1876,7 +2352,7 @@ export const prepData = {
       "name": "감자",
       "unit": "1kg",
       "nzd": 2.663333,
-      "krw": 3480.0,
+      "krw": 3480,
       "nzLabel": "FreshChoice Barrington · Potato Desiree · 3kg NZ$7.99",
       "krLabel": "이마트몰/SSG · 감자 1kg 봉 · 1kg 3,480원",
       "note": "NZ Desiree와 한국 감자는 품종·등급이 다름. NZ 3kg 봉지 가격을 kg로 환산. 수집 시점: NZ 2주 전 수집 / 한국 당일 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
@@ -1904,7 +2380,7 @@ export const prepData = {
       "name": "당근",
       "unit": "1kg",
       "nzd": 3.993333,
-      "krw": 4980.0,
+      "krw": 4980,
       "nzLabel": "FreshChoice Merivale · WW Carrots Prepack · 1.5kg NZ$5.99",
       "krLabel": "이마트몰/SSG · 흙당근 1kg 봉 · 1kg 4,980원",
       "note": "세척·산지·등급 차이가 있을 수 있음. 수집 시점: NZ 1일 전 수집 / 한국 1일 전 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
@@ -1918,7 +2394,7 @@ export const prepData = {
       "name": "바나나",
       "unit": "1kg",
       "nzd": 4.29,
-      "krw": 2900.0,
+      "krw": 2900,
       "nzLabel": "FreshChoice Merivale · Bananas Loose · 1kg NZ$4.29",
       "krLabel": "이마트몰/SSG · Dole 필리핀 바나나 · 1.2kg 3,480원",
       "note": "한국 행사가 적용. 정상가로 비교하면 방향이 달라질 수 있음. 과일은 무게와 숙도·등급을 확인. 한국 표시 할인 가격; 방문일 지속 여부 미확인 수집 시점: NZ 1일 전 수집 / 한국 당일 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
@@ -1932,7 +2408,7 @@ export const prepData = {
       "name": "냉장 닭가슴살",
       "unit": "1kg",
       "nzd": 19.99,
-      "krw": 11024.0,
+      "krw": 11024,
       "nzLabel": "FreshChoice Merivale · Chicken Breasts Fillets Skinless · 1kg NZ$19.99",
       "krLabel": "이마트몰/SSG · 하림 냉장 닭가슴살 · 0.5kg 5,512원",
       "note": "양쪽 생 냉장 가슴살. 한국 정상가 kg16,960원, 표시 행사가 kg11,024원. 행사 적용 여부에 따라 NZ와 비교 결과가 바뀜. 냉동 저가육과 신선육 혼합 비교를 피함. 한국 35% 즉시할인 표시, 2026-12-09까지; 일부 회원 적용 가능 수집 시점: NZ 1주 전 수집 / 한국 1일 전 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
@@ -1960,7 +2436,7 @@ export const prepData = {
       "name": "카놀라 식용유",
       "unit": "1L",
       "nzd": 6.666667,
-      "krw": 4440.0,
+      "krw": 4440,
       "nzLabel": "FreshChoice Barrington · WW Oil Canola · 0.75L NZ$5.00",
       "krLabel": "이마트몰/SSG · 노브랜드 카놀라유 식용유 · 2L 8,880원",
       "note": "두 상품 모두 카놀라유지만 포장 크기가 다름. 2L를 챙겨 가는 대신 필요한 750mL 구매 비용을 함께 고려. 수집 시점: NZ 당일 수집 / 한국 당일 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
@@ -1974,7 +2450,7 @@ export const prepData = {
       "name": "간장",
       "unit": "500mL",
       "nzd": 4.136364,
-      "krw": 4430.0,
+      "krw": 4430,
       "nzLabel": "FreshChoice Barrington · Highmark Premium Golden Soy Sauce · 0.55L NZ$4.55",
       "krLabel": "이마트몰/SSG · 샘표 진간장 금F3 · 0.5L 4,430원",
       "note": "서로 다른 스타일·브랜드로 맛과 염도가 동일하지 않음. 한국 저가 대안 노브랜드 다시마 더한 진간장900mL2,780원이 있어 브랜드 선택에 따라 결론이 바뀜. 수집 시점: NZ 3개월 전 수집 / 한국 당일 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
@@ -1988,7 +2464,7 @@ export const prepData = {
       "name": "고추장",
       "unit": "500g",
       "nzd": 9.99,
-      "krw": 3780.0,
+      "krw": 3780,
       "nzLabel": "Ken's Mart Christchurch · CJ Gochujang Red Pepper Paste · 0.5kg NZ$9.99",
       "krLabel": "이마트몰/SSG · 노브랜드 진짜 매운 고추장 · 0.5kg 3,780원",
       "note": "CJ와 노브랜드는 동일 상품이 아님. 선택한 한국 경제형 제품이 낮다는 비교. 모든 고추장이 한국에서 더 싸다는 뜻은 아님. NZ 페이지 내 sold out/재고 있음 문구 혼재; 실제 지점 재고 미검증 수집 시점: NZ 당일 수집 / 한국 당일 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
@@ -2002,7 +2478,7 @@ export const prepData = {
       "name": "참기름",
       "unit": "100mL",
       "nzd": 3.719807,
-      "krw": 2650.0,
+      "krw": 2650,
       "nzLabel": "FreshChoice Barrington · Lee Kum Kee Sesame Oil · 0.207L NZ$7.70",
       "krLabel": "이마트몰/SSG · 신송 참기름 · 0.32L 8,480원",
       "note": "브랜드·볶음 정도·포장 크기가 다름. 당일 원문 재확인에서 정상8.20/행사7.70 확인. 100mL당 현지 약2,638원, 한국2,650원으로 이 표본은 거의 비슷함. NZ 표시 행사가 NZ$7.70, 정상가 NZ$8.20. 행사 종료일 미표시로 방문일 재확인. 수집 시점: NZ 당일 수집 / 한국 당일 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
@@ -2016,7 +2492,7 @@ export const prepData = {
       "name": "소금",
       "unit": "500g",
       "nzd": 2.7,
-      "krw": 990.0,
+      "krw": 990,
       "nzLabel": "FreshChoice Barrington · WW Salt Table Drum Iodised · 0.5kg NZ$2.70",
       "krLabel": "이마트몰/SSG · 노브랜드 꽃소금 · 1kg 1,980원",
       "note": "NZ 요오드 첨가 식탁 소금과 한국 꽃소금은 가공 규격이 다름. 여행에서 쓰는 소량의 절약액은 작음. 수집 시점: NZ 당일 수집 / 한국 당일 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
@@ -2030,7 +2506,7 @@ export const prepData = {
       "name": "분말 후추",
       "unit": "50g",
       "nzd": 3.4,
-      "krw": 3480.0,
+      "krw": 3480,
       "nzLabel": "FreshChoice Barrington · Select Black Pepper Ground · 0.05kg NZ$3.40",
       "krLabel": "이마트몰/SSG · 피코크 순후추 · 0.05kg 3,480원",
       "note": "50g 포장 크기는 같고 브랜드는 다름. 분말과 통후추를 같은 제품으로 취급하지 않음. 수집 시점: NZ 당일 수집 / 한국 당일 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
@@ -2044,7 +2520,7 @@ export const prepData = {
       "name": "다진 마늘",
       "unit": "250g",
       "nzd": 2.8,
-      "krw": 5580.0,
+      "krw": 5580,
       "nzLabel": "FreshChoice Barrington · WW Minced Garlic · 0.25kg NZ$2.80",
       "krLabel": "이마트몰/SSG · 엔젤식품 깔끔하게 짜서쓰는 다진마늘 · 0.25kg 5,580원",
       "note": "마늘 함량·보존료·원산지·냉장 조건이 다를 수 있음. 한국 생마늘/다진마늘을 운반하는 근거로 사용하지 않음. 수집 시점: NZ 당일 수집 / 한국 1일 전 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
@@ -2058,7 +2534,7 @@ export const prepData = {
       "name": "신라면 5개",
       "unit": "5봉",
       "nzd": 13.99,
-      "krw": 4150.0,
+      "krw": 4150,
       "nzLabel": "Ken's Mart Christchurch · Nongshim Shin Ramen 120g × 5 · 5봉 NZ$13.99",
       "krLabel": "이마트몰/SSG · 농심 신라면 120g × 5 · 5봉 4,150원",
       "note": "상표·명목중량은 같지만 한국 내수판과 수출판은 제조국·스프 성분이 다를 수 있음. 가격 차이가 반입 허용을 뜻하지 않음. 수집 시점: NZ 당일 수집 / 한국 당일 수집. 조회일 가격·재고를 결제 단계에서 보증하지 않음.",
