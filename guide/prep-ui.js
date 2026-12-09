@@ -1,7 +1,16 @@
 import { prepData } from './prep-data.js?v=34.0';
 
-import {renderMarkets} from './roadbook-ui.js?v=34.0';
+import {renderMarkets} from './roadbook-ui.js?v=46.0';
 
+// Align the meal and shopping cards with the confirmed northern coastal route.
+const coastalMeals={
+14:{lunch:'웨스트포트 또는 이동 중 외식',note:'12/26 박싱데이 Westport/Richmond 한 곳에서 보충.'},
+15:{breakfast:'카약 전 토스트·과일·물',lunch:'마라하우 도시락 또는 카페',dinner:'블레넘 취사 또는 현지식',types:['cook','outside','cook'],note:'카약 후 오후 블레넘 이동. 와이너리는 시간 여유 시.'},
+16:{lunch:'카이코우라 크레이피시 또는 현지식',dinner:'남은 재료 정리 취사',note:'고래 관찰 전후 식사, 새 대포장 구매 금지.'}
+};
+for(const item of prepData.mealPlan)if(coastalMeals[item.dayIndex])Object.assign(item,coastalMeals[item.dayIndex]);
+for(const item of prepData.stages){if(item.id==='coast')Object.assign(item,{place:'웨스트포트·리치먼드',items:'26~27일 필요분',note:'박싱데이 실제 영업 확인. 두 매장 중 하나에서 보충.'});if(item.id==='finish')Object.assign(item,{place:'카이코우라 · 냉장고 정리',note:'고래 투어 전후 최소 구입, 다음 날 캠퍼밴 반납 준비.'});}
+if(!prepData.stages.some(x=>x.id==='blenheim27'))prepData.stages.splice(prepData.stages.findIndex(x=>x.id==='finish'),0,{id:'blenheim27',date:'2026-12-27',place:'블레넘 PAK’nSAVE',items:'27일 저녁과 28일 아침',note:'카약 후 필요한 양만. 12/27 공식 영업 07–21시.'});
 // Preparation is a view over reviewed data. Checkbox writes remain in app.js.
 const TABS = [
   ['packing', '준비물', 'checks'], ['shopping', '3인 장보기', 'food'],
