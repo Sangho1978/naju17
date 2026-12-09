@@ -59,6 +59,19 @@ service cloud.firestore {
             || (d.kind == 'expense' && expense(d.value) && d.value.id == d.key)
           )));
     }
+    function checklistItem(itemId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name','qty','cat','done','owner','deleted','updatedBy','updatedAt'])
+        && d.keys().hasAll(['updatedBy','updatedAt'])
+        && d.updatedBy == request.auth.uid && d.updatedAt == request.time
+        && ((!('cat' in d)) || (d.cat is int && d.cat >= 0 && d.cat <= 6))
+        && ((!('done' in d)) || d.done is bool)
+        && ((!('deleted' in d)) || d.deleted is bool)
+        && ((!('owner' in d)) || d.owner in ['공통','개별 (각자 준비)','한상호','류준호','정형모','담당자 미지정'])
+        && ((itemId.matches('base-[0-9]{1,3}') && !('name' in d) && !('qty' in d))
+          || (itemId.matches('custom-[a-f0-9-]{36}') && d.keys().hasAll(['name','qty','cat','done','owner','deleted'])
+           && shortText(d.name,100) && d.name.size() > 0 && shortText(d.qty,80)));
+    }
     function fileMetadata(tripId,uid,fileId) {
       let d = request.resource.data;
       return d.keys().hasAll(['name','date','size','contentType','storagePath','ownerUid','updatedAt'])
@@ -108,6 +121,12 @@ service cloud.firestore {
           // Only validated callable/scheduled Functions may create or change jobs.
           allow write: if false;
         }
+      }
+      // Per-item shared checklist; only authenticated active trip members.
+      match /checklist/{itemId} {
+        allow read: if member(tripId);
+        allow create, update: if editor(tripId) && checklistItem(itemId);
+        allow delete: if false;
       }
       match /shared/{recordId} {
         allow read: if member(tripId);
