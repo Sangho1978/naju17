@@ -19,10 +19,10 @@ const tails={
 };
 export function northernPoints(date){
  const route=tails[2][date-25];
- return route?.map(id=>({name:places[id][0],lat:places[id][1],lon:places[id][2],type:'sight',query:places[id][1]+','+places[id][2],description:'경로 비교용 지역 대표 위치'}))||[];
+ return route?.map(id=>({name:places[id][0],lat:places[id][1],lon:places[id][2],type:'sight',query:places[id][1]+','+places[id][2],description:'확정 북부 해안 경로의 지역 대표 위치'}))||[];
 }
 const milestones=['teanau','milford','queen','wanaka','tekapo','franz','puna','arthur','nelson','blenheim','kaikoura','chc'];
-const names={1:'1안 · 산악 귀환',2:'2안 · 북부 해안 귀환'};
+const names={1:'산악 귀환',2:'북부 해안 귀환'};
 function graph(map,plan,selected=0){
  const days=[...shared,...tails[plan],['chc']];
  const g=map.geo;
@@ -35,7 +35,6 @@ function graph(map,plan,selected=0){
  return '<figure class="route-atlas"><figcaption>'+names[plan]+'</figcaption><svg viewBox="305 294 303 280" role="img" aria-label="'+names[plan]+' 남섬 전체 경로"><rect x="305" y="294" width="303" height="280" fill="#e5f1f3"/>'+map.coastline+path(shared.flat(),'#397b63',1.8)+path(tails[plan].flat(),color,2.5)+(active.length?path(active,'#d99410',3.6):'')+pins+(active.length?active.map(id=>{const [x,y]=xy(id);return '<circle cx="'+x+'" cy="'+y+'" r="5" fill="none" stroke="#ac7200" stroke-width="1"/>';}).join(''):'')+'</svg><div class="atlas-keys">'+keys.map((id,i)=>'<span><b>'+(i+1)+'</b> '+places[id][0]+'</span>').join('')+'</div></figure>';
 }
 export function routeOverview(map,n,selected){
- const rows=tails[1].map((arr,i)=>'<tr><th>12/'+(25+i)+'</th>'+[arr,tails[2][i]].map(ids=>'<td>'+ids.map(id=>places[id][0]).join(' → ')+'</td>').join('')+'</tr>').join('');
- const both=!selected;
- return '<section class="atlas-section"><h2>'+(both?'1안·2안 전체 지도 비교':names[n]+' · 선택 날짜 지도')+'</h2><p>초록은 12/15~24 공통 동선, 주황은 1안, 파랑은 2안입니다. 선은 주요 방문 순서를 나타냅니다.</p><div class="atlas-grid">'+(both?[1,2]:[n]).map(plan=>graph(map,plan,selected)).join('')+'</div>'+(both?'<details open><summary>12/25~29 경로 차이</summary><table><thead><tr><th>날짜</th><th>1안 산악</th><th>2안 해안</th></tr></thead><tbody>'+rows+'</tbody></table></details>':'<a class="btn small" href="#map">두 경로 전체 비교</a>')+'</section>';
+ const rows=tails[2].map((ids,i)=>'<tr><th>12/'+(25+i)+'</th><td>'+ids.map(id=>places[id][0]).join(' → ')+'</td></tr>').join('');
+ return '<section class="atlas-section"><h2>'+(selected?'선택 날짜 지도':'남섬 전체 여행 지도')+'</h2><p>초록은 12/15~24, 파랑은 12/25~29 북부 해안 귀환 동선입니다. 노란색은 선택한 날짜입니다.</p><div class="atlas-grid" style="grid-template-columns:minmax(0,1fr)">'+graph(map,2,selected)+'</div>'+(selected?'<a class="btn small" href="#map">전체 여행 지도</a>':'<details open><summary>12/25~29 북부 해안 일정</summary><table><thead><tr><th>날짜</th><th>방문 순서</th></tr></thead><tbody>'+rows+'</tbody></table></details>')+'</section>';
 }
