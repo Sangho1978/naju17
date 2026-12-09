@@ -1,7 +1,7 @@
-import {applyCoastalGuide,coastalGuide} from './coastal-guide.js?v=46.0';
+import {applyCoastalGuide,coastalGuide} from './coastal-guide.js?v=46.1';
 import {routeOverview} from './route-overview.js?v=45';
 import {editorial,category} from './day-editorial.js?v=40';
-import {localGuide,northGuide} from './local-guide.js?v=39';
+import {localGuide,northGuide,placeDetails} from './local-guide.js?v=46.0';
 import {routeData} from './simple-route.js?v=45';
 let baseTripData;const routeChoice=2;
 import {JOURNAL_URL} from './journal-link.js?v=31.0';
@@ -271,7 +271,7 @@ function mountDailyMap(d){
  fit();app.querySelector('.map-drawer')?.addEventListener('toggle',e=>{if(e.currentTarget.open)fit()});
  app.querySelectorAll('[data-map-pin]').forEach((b,i)=>b.onclick=()=>{m.setView(markers[i].getLatLng(),Math.max(m.getZoom(),12));markers[i].openPopup();openStep(pts[i]);});
 }
-function dailyGuide(d){const n=Number(d.id.slice(-2)),coast=coastalGuide(n);if(coast)return '<section class="local-guide panel"><h2>'+esc(coast.theme)+'</h2>'+[['무엇을 볼까',coast.see],['무엇을 맛볼까',coast.eat],['무엇을 체험할까',coast.do],['유명한 동선 후보 · 일정 조정 시',coast.extra],['장보기',coast.shop]].map(([k,v])=>'<div class="guide-line"><b>'+esc(k)+'</b><span>'+esc(v)+'</span></div>').join('')+external('공식 관광·상품 안내',coast.link)+'</section>';const g=(routeChoice===2?northGuide[n]:null)||localGuide[n];if(!g)return '';return '<section class="local-guide panel"><h2>'+esc(g[0])+'</h2>'+[['꼭 할 일',g[1]],['시장·장보기',g[2]],['포토 명소',g[3]],['먹거리·특산품',g[4]]].map(([k,v])=>'<div class="guide-line"><b>'+k+'</b><span>'+esc(v)+'</span></div>').join('')+external('지역 정보',g[5])+'</section>';}
+function dailyGuide(d){const n=Number(d.id.slice(-2)),coast=coastalGuide(n);if(coast)return '<section class="local-guide panel"><h2>'+esc(coast.theme)+'</h2>'+[['무엇을 볼까',coast.see],['무엇을 맛볼까',coast.eat],['무엇을 체험할까',coast.do],['유명한 동선 후보 · 일정 조정 시',coast.extra],['장보기',coast.shop]].map(([k,v])=>'<div class="guide-line"><b>'+esc(k)+'</b><span>'+esc(v)+'</span></div>').join('')+external('공식 관광·상품 안내',coast.link)+'</section>';const g=(routeChoice===2?northGuide[n]:null)||localGuide[n];if(!g)return '';return '<section class="local-guide panel"><h2>'+esc(g[0])+'</h2>'+[...(placeDetails[n]?[['지역 특징',placeDetails[n][0]],['유명한 인근 후보 · 선택',placeDetails[n][1]]]:[]),['꼭 할 일',g[1]],['시장·장보기',g[2]],['포토 명소',g[3]],['먹거리·특산품',g[4]]].map(([k,v])=>'<div class="guide-line"><b>'+k+'</b><span>'+esc(v)+'</span></div>').join('')+external('지역 정보',g[5])+'</section>';}
 function dayDetail(n){
  const d=day(n),rs=dayResearch(d),rows=docsFor(d),next=data.days[d.dayIndex];
  const reminders=data.checks.filter(x=>x.dayId===d.id||x.due===d.id);
