@@ -83,7 +83,7 @@ function navigation(ctx, selected) {
 function packing(ctx) {
   const e = ctx.esc, filter = filterState.get(ctx.state?.profile || 'default') || {};
   const groups = arr(prepData.packingGroups);
-  return sectionTitle('가방에 넣기 전, 하나씩', '수량은 성인 3명 기준입니다. 개인용과 공용을 구분해 준비하세요.') +
+  return sectionTitle('가방에 넣기 전, 하나씩', '수량은 성인 3명 기준입니다. 개인용과 공용을 구분해 준비하세요.') + '<section class="panel"><h2>공동 준비물 체크리스트 v3.5</h2><p>190개 준비물 · 공통/개별/담당자 · 추가·삭제·카테고리 변경. Google 계정 연결 전에는 기기에만 저장됩니다.</p><a class="btn primary" href="./shared-checklist.html">최신 공동 체크리스트 열기</a></section>' +
     '<div class="prep-check-tools"><label class="prep-search"><span class="sr-only">준비물 검색</span><input type="search" data-prep-search-input value="' +
     e(filter.query || '') + '" placeholder="준비물·수량·메모 검색" autocomplete="off"></label>' +
     '<label class="prep-filter-toggle"><input type="checkbox" data-prep-remaining' + (filter.remaining ? ' checked' : '') + '>남은 항목만</label>' +
