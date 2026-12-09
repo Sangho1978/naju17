@@ -40,6 +40,6 @@ export function applyCoastalGuide(d){
  addTour(27,'Cloudy Bay Cellar Door','말버러 Sauvignon Blanc 등 시음. 운전자는 시음하지 않음. 시간이 남을 때만.','1인 NZ$30/35/50, 3인 90/105/150 (63,900/74,550/106,500원)','https://www.cloudybay.com/sites/default/files/media/pdf/CB-VisitUs-CellardoorMarlborough.pdf','30~60분 계획','오후 선택');
  addTour(28,'Whale Watch Kaikōura Ocean Cabin','향유고래 관찰; 공식 안내 전체 3시간15분. 고래 미관측 시 80% 환불 조건.','1인 NZ$185, 3인 NZ$555 (394,050원)','https://whalewatch.co.nz/your-experience/our-tours/whale-watch-tour/','3시간15분','오후');
  const k=d.days.find(x=>x.id===dayId(28));const w=k.timeline.find(x=>x.title.includes('고래 관찰'));if(w)w.detail='Whale Watch Ocean Cabin NZ$185/인, 3인 NZ$555 (394,050원). 공식 전체 3시간15분, 오후 회차 예약·기상 확인.';
- const a=d.days.find(x=>x.id===dayId(27));const q=a.timeline.find(x=>x.title.includes('카약'));if(q)q.detail='Kahu NZ$120부터 또는 Abel Tasman Kayaks NZ$170/인, 두 상품 중 하나. 3인 예약 확인. 오후 블레넘 이동.';
+ const a=d.days.find(x=>x.id===dayId(27));a.mapPoints=[{name:'넬슨 출발',lat:-41.27,lon:173.28,type:'transfer',query:'Nelson New Zealand'},...a.mapPoints,{name:'블레넘 도착',lat:-41.51,lon:173.96,type:'stay',query:'Blenheim New Zealand'}];a.primary=a.mapPoints[1]||a.mapPoints[0];const q=a.timeline.find(x=>x.title.includes('카약'));if(q)q.detail='Kahu NZ$120부터 또는 Abel Tasman Kayaks NZ$170/인, 두 상품 중 하나. 3인 예약 확인. 오후 블레넘 이동.';
  return d;
 }
