@@ -1,3 +1,4 @@
+import {applyCoastalGuide,coastalGuide} from './coastal-guide.js?v=46.0';
 import {routeOverview} from './route-overview.js?v=45';
 import {editorial,category} from './day-editorial.js?v=40';
 import {localGuide,northGuide} from './local-guide.js?v=39';
@@ -17,7 +18,7 @@ import {initPWA} from './pwa.js?v=28.0';
 import {renderDayWeather,hydrateDayWeather} from './weather-ui.js?v=32.0';
 import {renderPreparation,bindPreparation} from './prep-ui.js?v=36.0';
 import {prepData} from './prep-data.js?v=34.0';
-import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=34.0';
+import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=46.0';
 import {applyRoadbookTripUpdates} from './roadbook-trip-updates.js?v=43.0';
 
 const app=document.getElementById('app');
@@ -174,7 +175,7 @@ async function logout(){
     history.replaceState(null,'','#home');window.scrollTo(0,0);
   }catch(error){notify(error.message||'기록을 저장한 뒤 다시 로그아웃해 주세요.');}
 }
-const campKeys={s15:'tekapo',s21:'wanaka',s23:'haast',s24:'franz-josef',s26:'punakaiki',s27:'arthurs-pass',s28:'christchurch'};
+const campKeys={s15:'tekapo',s21:'wanaka',s23:'haast',s24:'franz-josef',s26:'punakaiki',s27:'arthurs-pass',s28:'christchurch',s26north:'nelson',s27north:'blenheim',s28north:'kaikoura'};
 const notify=message=>{clearTimeout(noticeTimer);document.getElementById('notice').textContent=message;noticeTimer=setTimeout(()=>document.getElementById('notice').textContent='',5500);};
 const panel=(title,body,cls='')=>`<section class="panel ${cls}"><h2>${title}</h2>${body}</section>`;
 const heading=(label,title,description='',action='')=>`<div class="pagehead" id="main-content"><div><span class="small-label">${esc(label)}</span><h1>${esc(title)}</h1>${description?`<p>${esc(description)}</p>`:''}</div>${action}</div>`;
@@ -206,7 +207,7 @@ function enrichRoute(base,n){
  const k=d.days.find(x=>x.id.endsWith('-28'));k.timeline=k.timeline.filter(x=>!x.title.includes('고래 관찰'));
  add(28,2,'13:00–17:00','카이코우라 고래 관찰 크루즈','향유고래 관찰. 오후 회차 예약 확인, 출항 30분 전 체크인 조건 확인. 기상 취소 시 반도 산책. 다음날 차량 반납 때문에 오전 재예약은 신중히.','Whale Watch Kaikoura',-42.395,173.681,'https://whalewatch.co.nz/','1인 NZ$150–210 · 3인 319,500–447,300원','약 3–4시간');
  }
- return d;
+ return n===2?applyCoastalGuide(d):d;
 }
 
 const dayResearch=d=>data.attractions.filter(a=>a.dates.includes(d.id));
@@ -270,7 +271,7 @@ function mountDailyMap(d){
  fit();app.querySelector('.map-drawer')?.addEventListener('toggle',e=>{if(e.currentTarget.open)fit()});
  app.querySelectorAll('[data-map-pin]').forEach((b,i)=>b.onclick=()=>{m.setView(markers[i].getLatLng(),Math.max(m.getZoom(),12));markers[i].openPopup();openStep(pts[i]);});
 }
-function dailyGuide(d){const n=Number(d.id.slice(-2)),g=(routeChoice===2?northGuide[n]:null)||localGuide[n];if(!g)return '';return '<section class="local-guide panel"><h2>'+esc(g[0])+'</h2>'+[['꼭 할 일',g[1]],['시장·장보기',g[2]],['포토 명소',g[3]],['먹거리·특산품',g[4]]].map(([k,v])=>'<div class="guide-line"><b>'+k+'</b><span>'+esc(v)+'</span></div>').join('')+external('지역 정보',g[5])+'</section>';}
+function dailyGuide(d){const n=Number(d.id.slice(-2)),coast=coastalGuide(n);if(coast)return '<section class="local-guide panel"><h2>'+esc(coast.theme)+'</h2>'+[['무엇을 볼까',coast.see],['무엇을 맛볼까',coast.eat],['무엇을 체험할까',coast.do],['유명한 동선 후보 · 일정 조정 시',coast.extra],['장보기',coast.shop]].map(([k,v])=>'<div class="guide-line"><b>'+esc(k)+'</b><span>'+esc(v)+'</span></div>').join('')+external('공식 관광·상품 안내',coast.link)+'</section>';const g=(routeChoice===2?northGuide[n]:null)||localGuide[n];if(!g)return '';return '<section class="local-guide panel"><h2>'+esc(g[0])+'</h2>'+[['꼭 할 일',g[1]],['시장·장보기',g[2]],['포토 명소',g[3]],['먹거리·특산품',g[4]]].map(([k,v])=>'<div class="guide-line"><b>'+k+'</b><span>'+esc(v)+'</span></div>').join('')+external('지역 정보',g[5])+'</section>';}
 function dayDetail(n){
  const d=day(n),rs=dayResearch(d),rows=docsFor(d),next=data.days[d.dayIndex];
  const reminders=data.checks.filter(x=>x.dayId===d.id||x.due===d.id);
