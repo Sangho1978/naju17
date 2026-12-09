@@ -1,4 +1,4 @@
-import { roadbookData as road } from './roadbook-data.js?v=34.0';
+import { roadbookData as road } from './roadbook-data.js?v=46.0';
 
 const list = x => Array.isArray(x) ? x : [];
 const money = n => 'NZ$' + Number(n).toLocaleString('ko-KR', { maximumFractionDigits: 2 });
