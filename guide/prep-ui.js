@@ -81,22 +81,7 @@ function navigation(ctx, selected) {
 }
 
 function packing(ctx) {
-  const e = ctx.esc, filter = filterState.get(ctx.state?.profile || 'default') || {};
-  const groups = arr(prepData.packingGroups);
-  return sectionTitle('가방에 넣기 전, 하나씩', '수량은 성인 3명 기준입니다. 개인용과 공용을 구분해 준비하세요.') + '<section class="panel"><h2>공동 준비물 체크리스트 v3.5</h2><p>190개 준비물 · 공통/개별/담당자 · 추가·삭제·카테고리 변경. Google 계정 연결 전에는 기기에만 저장됩니다.</p><a class="btn primary" href="./shared-checklist.html">최신 공동 체크리스트 열기</a></section>' +
-    '<div class="prep-check-tools"><label class="prep-search"><span class="sr-only">준비물 검색</span><input type="search" data-prep-search-input value="' +
-    e(filter.query || '') + '" placeholder="준비물·수량·메모 검색" autocomplete="off"></label>' +
-    '<label class="prep-filter-toggle"><input type="checkbox" data-prep-remaining' + (filter.remaining ? ' checked' : '') + '>남은 항목만</label>' +
-    '<button class="btn small" type="button" data-prep-expand>모두 펼치기</button></div>' +
-    '<p class="prep-filter-status" data-prep-filter-status role="status" aria-live="polite"></p>' +
-    '<div class="prep-packing-groups">' + groups.map((group, index) => {
-      const rows = arr(group.items), done = rows.filter(item => checked(ctx, idFor(item.id))).length;
-      return '<details class="prep-group" data-prep-group data-detail-key="prep-group-' + e(group.id) + '"' + (index === 0 ? ' open' : '') + '>' +
-        '<summary><span class="prep-group-number">' + String(index + 1).padStart(2, '0') + '</span><span class="prep-group-title"><b>' + e(group.title) +
-        '</b>' + (group.scope ? '<small>' + e(group.scope) + '</small>' : '') + '</span><span class="prep-group-count" data-prep-group-count>' + done + '/' +
-        rows.length + '</span><span class="prep-chevron" aria-hidden="true"></span></summary>' +
-        '<div class="prep-group-body">' + rows.map(item => checklistRow(ctx, item)).join('') + '</div></details>';
-    }).join('') + '</div><p class="prep-footnote">식품의 체크 표시는 준비 여부를 기록합니다. 반입 조건은 <a href="#checks/entry">입국·식품</a>에서 함께 확인하세요.</p>';
+  return '<section class="panel" style="padding:12px"><h2>공동 준비물 체크리스트 v3.5</h2><p>여행 앱 안에서 준비물 관리 · 담당자 지정 · 품목 추가 및 삭제</p><a class="btn soft" href="./shared-checklist.html" target="_blank" rel="noopener">전체 화면으로 열기</a><iframe data-shared-checklist title="공동 여행 준비물 체크리스트" src="./shared-checklist.html?embed=1&v=35.1" style="display:block;width:100%;height:75vh;min-height:550px;border:0;margin-top:12px;border-radius:12px"></iframe></section>';
 }
 
 function riceScenarios(ctx) {
@@ -318,9 +303,9 @@ export function renderPreparation(ctx, tab = 'packing', dayIndex = 0) {
   const pages = { packing, shopping, route:ctx=>renderMarkets(ctx,'',true), entry, prices, meals, audit };
   return '<div class="prep-ui" data-prep-ui data-prep-page="' + selected + '">' +
     ctx.heading('READY FOR OUR SOUTH ISLAND TRIP', '여행 준비·장보기', '기존 일정에서 이어온 성인 3명의 준비안 · ' +
-      String(prepData.meta?.checkedAt || '출처별 확인일 참조') + ' 확인') + summary(ctx) + navigation(ctx, selected) +
+      String(prepData.meta?.checkedAt || '출처별 확인일 참조') + ' 확인') + (selected === 'packing' ? '' : summary(ctx)) + navigation(ctx, selected) +
     '<section class="prep-tab-content" aria-label="' + TABS.find(item => item[0] === selected)[1] + '">' +
-    pages[selected](ctx, dayIndex) + '</section>' + sourceFootnotes(ctx, selected) + existingChecks(ctx) + '</div>';
+    pages[selected](ctx, dayIndex) + '</section>' + (selected === 'packing' ? '' : sourceFootnotes(ctx, selected) + existingChecks(ctx)) + '</div>';
 }
 
 export function bindPreparation(root, ctx) {
