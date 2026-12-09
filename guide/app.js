@@ -1,8 +1,8 @@
-import {routeOverview} from './route-overview.js?v=44';
+import {routeOverview} from './route-overview.js?v=45';
 import {editorial,category} from './day-editorial.js?v=40';
 import {localGuide,northGuide} from './local-guide.js?v=39';
-import {routeData,routeBar} from './simple-route.js?v=44';
-let baseTripData,routeChoice=1;
+import {routeData} from './simple-route.js?v=45';
+let baseTripData;const routeChoice=2;
 import {JOURNAL_URL} from './journal-link.js?v=31.0';
 import * as store from './storage.js?v=39.0';
 import {legacyReturnDestination} from './entry-routing.js?v=30.0';
@@ -220,7 +220,7 @@ function docsFor(d){return data.docs.filter(r=>r[3].includes(d.date));}
 function docRows(rows){return rows.map(([name,id,type,dates])=>`<a class="doc-row" href="https://drive.google.com/file/d/${encodeURIComponent(id)}/view" target="_blank" rel="noopener noreferrer">${icon('docs')}<span><b>${esc(name)}</b><small>${esc(type)} · ${esc(dates.join(' · '))}</small></span></a>`).join('');}
 function localDocRows(rows){return rows.map(f=>{const url=URL.createObjectURL(f.blob);urls.push(url);return `<div class="doc-row">${icon('docs')}<a href="${esc(url)}" target="_blank" rel="noopener"><b>${esc(f.name)}</b><small>${esc(f.date)} · 이 기기 파일</small></a><button class="btn small danger" data-delete-file="${esc(f.id)}" aria-label="${esc(f.name)} 기기 보관 삭제">삭제</button></div>`;}).join('');}
 function dateStrip(d){return `<div class="date-strip" aria-label="날짜 이동">${data.days.map(x=>`<a href="#day/${x.dayIndex}" ${x.id===d.id?'aria-current="date"':''}><b>${x.date}</b>${x.dow}요일</a>`).join('')}</div>`;}
-function meals(d){const plan=prepData.mealPlan.find(p=>p.dayIndex===d.dayIndex),menu=plan?{breakfast:plan.breakfast,lunch:plan.lunch,dinner:plan.dinner}:d.meals;return Object.entries(menu).map(([k,v])=>`<div class="meal-row"><strong>${({breakfast:'아침',lunch:'점심',dinner:'저녁'})[k]}</strong><span>${esc(v)}</span></div>`).join('')+(plan?`<p class="meta">성인 3인 장보기 기준 제안 · <a class="text-link" href="#food/${d.dayIndex}">하루 식단·장보기</a></p>`:'');}
+function meals(d){const plan=Number(d.id.slice(-2))>=25&&Number(d.id.slice(-2))<=29?null:prepData.mealPlan.find(p=>p.dayIndex===d.dayIndex),menu=plan?{breakfast:plan.breakfast,lunch:plan.lunch,dinner:plan.dinner}:d.meals;return Object.entries(menu).map(([k,v])=>`<div class="meal-row"><strong>${({breakfast:'아침',lunch:'점심',dinner:'저녁'})[k]}</strong><span>${esc(v)}</span></div>`).join('')+(plan?`<p class="meta">성인 3인 장보기 기준 제안 · <a class="text-link" href="#food/${d.dayIndex}">하루 식단·장보기</a></p>`:'');}
 function home(arg=''){return renderDashboard({...uiContext(),routeChoice},arg);}
 function resourceGrid(){return `<div class="resource-grid"><a class="resource-card journal-resource" href="${JOURNAL_URL}" target="_blank" rel="noopener noreferrer">${icon('journal')}<span><b>공개 여행일지</b><small>매일의 사진과 이야기</small></span></a>${[['markets','구간별 마트','위치·구매 시점·수량·가격 비교'],['golf','골프·장비 대여','추천일·9/18홀·3인 비용'],['checks/packing','준비물·장보기','3인 수량·식품 반입·가격 비교'],['notifications','설치·알림','앱 설치와 일정 알림'],['docs','서류함','예약·결제 증빙 22건'],['budget','경비 기록','확인액과 추가 지출'],['checks/meals','하루 식단','직접 준비·외식·투어 포함 식사'],['map','지도·동선','방문지와 길찾기'],['settings','저장·동기화','기기 저장과 백업']].map(([id,title,desc])=>`<a class="resource-card" href="#${id}">${icon(id.split('/')[0])}<span><b>${title}</b><small>${desc}</small></span></a>`).join('')}</div>`;}
 function daysPage(){
@@ -360,7 +360,7 @@ function render(){
  document.getElementById('mobile-nav').innerHTML=[['days','하루 일정'],['home','오늘 홈'],['stays','숙박'],['map','지도'],['more','더보기']].map(([k,t])=>`<a href="#${k}" ${k==='days'?'class="nav-priority"':''} ${(k===active||(k==='more'&&['tours','budget'].includes(active)))?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
  const views={home:()=>home(arg),days:daysPage,day:()=>dayDetail(arg),stays:()=>staysPage(arg),stay:()=>renderStayDetail(uiContext(),arg),notifications:()=>renderNotifications(uiContext(),arg),tours:()=>toursPage(Number(arg)||0),map:()=>mapPage(Number(arg)||0),markets:()=>renderMarkets(uiContext(),arg),golf:()=>renderGolf(uiContext(),arg),budget:budgetPage,docs:()=>docsPage(Number(arg)||0),checks:()=>renderPreparation(uiContext(),arg||'packing'),food:()=>foodPage(Number(arg)||0),more:morePage,settings:settingsPage,sources:sourcesPage};
  app.innerHTML=views[page]();lastRenderedRoute=page+'/'+arg;
- document.querySelector('.topbar .route-switch')?.remove();document.querySelector('.mobile-brand').after(routeBar(routeChoice,n=>{routeChoice=n;data=enrichRoute(baseTripData,n);render()}));
+ document.querySelector('.topbar .route-switch')?.remove();
  for(const element of app.querySelectorAll('details[data-detail-key]')){const open=disclosureState.get(lastRenderedRoute+'|'+element.dataset.detailKey);if(open!==undefined)element.open=open;}
  document.title=(page==='day'?day(arg).date+' '+day(arg).title:({home:'오늘 여행',days:'하루 일정',stays:'전체 숙박',stay:'숙박 상세',notifications:'설치·일정 알림',tours:'관광·체험',map:'여행 지도',markets:'구간별 마트·장보기',golf:'골프·장비 대여',budget:'경비와 기록',docs:'서류함',checks:'여행 준비·장보기',food:'식사·장보기',more:'자료·준비',settings:'저장·동기화',sources:'정보 출처'})[page])+' · snuTrip';
  if(page==='day'){
@@ -503,7 +503,7 @@ async function init(){
   initPWA();
   try{
     const [itinerary]=await Promise.all([loadTripData(),store.initStore(),deviceAuth.initDeviceAuth().catch(error=>{lastLoginError=error.message;return null;})]);
-    baseTripData=itinerary;data=enrichRoute(baseTripData,1);
+    baseTripData=itinerary;data=enrichRoute(baseTripData,routeChoice);
     legacySnapshot=await store.exportData();legacyAttachments=store.getAttachments();
     legacyCount=Object.keys(legacySnapshot.checks||{}).length+Object.keys(legacySnapshot.notes||{}).length+Object.keys(legacySnapshot.camps||{}).length+(legacySnapshot.expenses||[]).length;
     initNotifications({data,store,notify,render,isActive:()=>!!authSession&&!authTransition});
