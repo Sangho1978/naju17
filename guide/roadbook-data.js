@@ -1,7 +1,7 @@
-// Reviewed route shopping and golf options; amounts are planning snapshots, not bookings.
+// Coastal itinerary shopping and golf planning snapshots.
 export const roadbookData = {
   "meta": {
-    "checkedAt": "2026-12-05",
+    "checkedAt": "2026-12-09",
     "people": 3,
     "fx": {
       "rate": 709.140715,
@@ -363,9 +363,9 @@ export const roadbookData = {
       "opening": "일반 매일 08:00–21:00 · 뉴질랜드 현지 시각 · 방문일 변경 가능",
       "holiday": "",
       "bestBuys": [
-        "12/26–28 아침까지 2일분 고기·달걀·우유·채소·빵"
+        "다른 날 경유 시 부족분"
       ],
-      "note": "12/26 Boxing Day의 실제 영업시간은 방문 전 다시 확인합니다. 여기서 장을 마치면 Greymouth에서 같은 물품을 다시 살 필요는 없습니다.",
+      "note": "12/25 성탄절 휴무 전제로 전날 보충. 비상 시 영업 여부 직접 확인.",
       "website": "https://www.newworld.co.nz/south-island/west-coast/hokitika",
       "sources": [
         {
@@ -383,14 +383,114 @@ export const roadbookData = {
       "opening": "일반 매일 07:00–21:00 · 뉴질랜드 현지 시각 · 방문일 변경 가능",
       "holiday": "",
       "bestBuys": [
-        "Hokitika 장보기를 놓쳤을 때 Punakaiki 진입 전 대체"
+        "다른 날 경유 시 부족분"
       ],
-      "note": "12/26 영업시간 변경 여부를 확인합니다. Punakaiki·Arthur’s Pass에서 대형마트 장보기를 할 계획으로 미루지 않습니다.",
+      "note": "12/25 성탄절 휴무 전제로 전날 보충. 비상 시 영업 여부 직접 확인.",
       "website": "https://www.newworld.co.nz/south-island/west-coast/greymouth",
       "sources": [
         {
           "label": "New World Greymouth 공식 지점",
           "url": "https://www.newworld.co.nz/south-island/west-coast/greymouth"
+        }
+      ]
+    },
+    {
+      "id": "westport",
+      "name": "New World Westport",
+      "region": "Westport",
+      "address": "244 Palmerston Street, Westport 7825",
+      "query": "New World Westport 244 Palmerston Street, Westport 7825",
+      "opening": "통상 08:00–20:30",
+      "holiday": "12/26 영업시간 다시 확인",
+      "bestBuys": [
+        "신선식품·물·간식 부족분"
+      ],
+      "note": "북부 해안 이동 중 장보기",
+      "website": "https://www.newworld.co.nz/south-island/west-coast/westport",
+      "sources": [
+        {
+          "label": "공식 매장 안내",
+          "url": "https://www.newworld.co.nz/south-island/west-coast/westport"
+        }
+      ]
+    },
+    {
+      "id": "richmond",
+      "name": "PAK’nSAVE Richmond",
+      "region": "Nelson",
+      "address": "Richmond Mall, Queen/Croucher/Talbot Streets, Richmond 7020",
+      "query": "PAK’nSAVE Richmond Richmond Mall, Queen/Croucher/Talbot Streets, Richmond 7020",
+      "opening": "통상 07:30–21:00",
+      "holiday": "12/26 영업시간 다시 확인",
+      "bestBuys": [
+        "신선식품·물·간식 부족분"
+      ],
+      "note": "넬슨 진입 전 보충",
+      "website": "https://www.paknsave.co.nz/south-island/nelson/richmond",
+      "sources": [
+        {
+          "label": "공식 매장 안내",
+          "url": "https://www.paknsave.co.nz/south-island/nelson/richmond"
+        }
+      ]
+    },
+    {
+      "id": "motueka",
+      "name": "New World Motueka",
+      "region": "Motueka",
+      "address": "271 High Street, Motueka 7120",
+      "query": "New World Motueka 271 High Street, Motueka 7120",
+      "opening": "통상 07:30–21:00",
+      "holiday": "휴일 변경 확인",
+      "bestBuys": [
+        "신선식품·물·간식 부족분"
+      ],
+      "note": "마라하우 진입 전 부족분",
+      "website": "https://www.newworld.co.nz/south-island/nelson-city-and-marlborough/motueka",
+      "sources": [
+        {
+          "label": "공식 매장 안내",
+          "url": "https://www.newworld.co.nz/south-island/nelson-city-and-marlborough/motueka"
+        }
+      ]
+    },
+    {
+      "id": "blenheim",
+      "name": "PAK’nSAVE Blenheim",
+      "region": "Blenheim",
+      "address": "1 Westwood Avenue, Springlands, Blenheim 7271",
+      "query": "PAK’nSAVE Blenheim 1 Westwood Avenue, Springlands, Blenheim 7271",
+      "opening": "통상 07:00–21:00",
+      "holiday": "12/27 공식 안내 07:00–21:00",
+      "bestBuys": [
+        "신선식품·물·간식 부족분"
+      ],
+      "note": "저녁·다음 날 아침 소량",
+      "website": "https://www.paknsave.co.nz/south-island/marlborough/blenheim",
+      "sources": [
+        {
+          "label": "공식 매장 안내",
+          "url": "https://www.paknsave.co.nz/south-island/marlborough/blenheim"
+        }
+      ]
+    },
+    {
+      "id": "kaikoura",
+      "name": "New World Kaikoura",
+      "region": "Kaikoura",
+      "address": "124–128 Beach Road, Kaikōura 7300",
+      "query": "New World Kaikoura 124–128 Beach Road, Kaikōura 7300",
+      "opening": "통상 08:00–20:00",
+      "holiday": "12/28 대체 공휴일 변경 확인",
+      "bestBuys": [
+        "신선식품·물·간식 부족분"
+      ],
+      "note": "캠퍼밴 반납 전 최소 구매",
+      "website": "https://www.newworld.co.nz/south-island/nelson-city-and-marlborough/kaikoura",
+      "sources": [
+        {
+          "label": "공식 매장 안내",
+          "url": "https://www.newworld.co.nz/south-island/nelson-city-and-marlborough/kaikoura"
         }
       ]
     }
@@ -630,68 +730,98 @@ export const roadbookData = {
           "note": "25일 3인의 세 끼에 필요한 양입니다. 이전 구매분을 빼고 삽니다."
         }
       ],
-      "next": "26일 Hokitika 또는 Greymouth 중 한 곳.",
+      "next": "26일 Westport 또는 Richmond 중 한 곳에서 보충.",
       "note": "공식 2026 연말 안내: 12/24 07:45–20:00, 12/25 휴무, 12/26 07:45–20:00. 24일에 영업하더라도 원하는 상품의 재고까지 보장되지는 않습니다.",
       "alternativeNote": "2026 공식 연말 안내: 24일 07:45–20:00, 25일 휴무, 26일 07:45–20:00. 22일에 확보한 식품과 중복 구매하지 않음."
     },
     {
-      "id": "west26",
+      "id": "north26",
       "date": "2026-12-26",
       "dayIndex": 14,
-      "title": "산악 구간 전 마지막 큰 보충",
-      "when": "Hokitika 관광 중 · Boxing Day 시간 확인",
-      "storeId": "hokitika",
+      "title": "박싱데이 북부 보충",
+      "when": "Westport 또는 넬슨 도착 전",
+      "storeId": "westport",
       "alternativeIds": [
-        "greymouth"
+        "richmond"
       ],
-      "purpose": "3인 식단의 분할 구매 예시입니다. 살 때마다 남은 재료와 외식 계획을 먼저 뺍니다.",
+      "purpose": "성인 3명 · 남은 식재료와 대조한 후 구입",
       "items": [
         {
-          "name": "돼지고기·두부",
-          "quantity": "900g · 400–500g",
-          "note": "26일 구이·27일 찌개용입니다. 참치가 남아 있으면 함께 활용합니다."
+          "name": "육류·달걀",
+          "quantity": "1끼 / 6개",
+          "note": "냉장 유지 확인"
         },
         {
-          "name": "우유·계란·채소·과일",
-          "quantity": "1–2L · 6–12개 · 1–1.5kg · 부족분",
-          "note": "28일까지 잔량을 보고 보충."
+          "name": "빵·우유·과일",
+          "quantity": "1봉·1L·3~6개",
+          "note": "카약 아침과 간식"
         },
         {
-          "name": "산책 점심·물·간식",
-          "quantity": "27일 3인분",
-          "note": "Arthur’s Pass에서 대형마트를 찾는 계획으로 미루지 않음."
+          "name": "물·채소",
+          "quantity": "부족분",
+          "note": "대포장 금지"
         }
       ],
-      "next": "28일 Christchurch에서는 29일 아침 부족분만 삽니다.",
-      "note": "Hokitika에서 장을 마치면 Greymouth 마트는 생략합니다. 26일 공휴일의 실제 영업시간은 해당 지점 공식 안내로 다시 확인합니다.",
-      "alternativeNote": "Hokitika에서 완료하면 Greymouth 마트는 생략. 해당일 공휴일 영업시각은 별도 확인."
+      "next": "27일 블레넘 보충",
+      "note": "박싱데이 실제 영업 확인; 한 곳만 방문.",
+      "alternativeNote": "대체 매장은 우회 최소화; 중복 구매하지 않음."
     },
     {
-      "id": "chc28",
-      "date": "2026-12-28",
-      "dayIndex": 16,
-      "title": "반납 전 소량만 · 남은 재료 쓰기",
-      "when": "Christchurch 복귀 후 숙소 가까운 곳",
-      "storeId": "hornby",
+      "id": "north27",
+      "date": "2026-12-27",
+      "dayIndex": 15,
+      "title": "카약 후 블레넘 장보기",
+      "when": "오후 17시 전후",
+      "storeId": "blenheim",
       "alternativeIds": [
-        "moorhouse"
+        "motueka"
       ],
-      "purpose": "3인 식단의 분할 구매 예시입니다. 살 때마다 남은 재료와 외식 계획을 먼저 뺍니다.",
+      "purpose": "성인 3명 · 남은 식재료와 대조한 후 구입",
       "items": [
         {
-          "name": "우유·빵·과일",
-          "quantity": "우유 500mL–1L 등 부족분만",
-          "note": "28일 저녁·29일 아침에 남은 재료를 먼저 소비합니다."
+          "name": "고기·채소",
+          "quantity": "저녁 3인분",
+          "note": "냉장 상태 확인"
         },
         {
-          "name": "새 양념·쌀·대포장 고기",
-          "quantity": "추가 구매하지 않기",
-          "note": "29일 차량 반납 후 호텔로 이동합니다. 호텔에서 취사할 수 있다고 가정해 새 식재료를 사지 않습니다."
+          "name": "빵·과일·물",
+          "quantity": "다음 날 분량",
+          "note": "고래 투어 준비"
+        },
+        {
+          "name": "치즈·간식",
+          "quantity": "소량",
+          "note": "와이너리 대신 현지 특산품"
         }
       ],
-      "next": "29일 캠퍼밴을 반납합니다. 이후 시내 식사는 외식을 중심으로 잡습니다.",
-      "note": "Hornby는 후보이며 실제 숙소·반납 동선에서 더 가까운 매장으로 바꿔도 됩니다. 일부러 남쪽 시내까지 우회하지 않습니다.",
-      "alternativeNote": "29일 캠퍼밴 반납 전 음식·냉장고를 정리. 호텔에서 취사할 수 있다고 가정해 추가 식재료를 사지 않음."
+      "next": "28일 Kaikoura 소량 구매",
+      "note": "27일 공식 PAK’nSAVE Blenheim 영업 안내 07:00–21:00, 변동 확인.",
+      "alternativeNote": "대체 매장은 우회 최소화; 중복 구매하지 않음."
+    },
+    {
+      "id": "north28",
+      "date": "2026-12-28",
+      "dayIndex": 16,
+      "title": "마지막 캠퍼밴 식사",
+      "when": "고래 투어 전후",
+      "storeId": "kaikoura",
+      "alternativeIds": [],
+      "purpose": "성인 3명 · 남은 식재료와 대조한 후 구입",
+      "items": [
+        {
+          "name": "빵·우유·과일",
+          "quantity": "1끼 분량",
+          "note": "잔량 활용"
+        },
+        {
+          "name": "새 쌀·양념·고기",
+          "quantity": "추가 구매 금지",
+          "note": "반납 전 냉장고 비우기"
+        }
+      ],
+      "next": "29일 반납 후 외식",
+      "note": "28일 대체 공휴일 운영 확인.",
+      "alternativeNote": "대체 매장은 우회 최소화; 중복 구매하지 않음."
     }
   ],
   "stageIntro": "15·17·19·22·24·26·28일이 주력 구매일입니다. 16일 Tekapo와 23일 Haast는 빠진 물건이 있을 때만 들릅니다. 아래 수량은 기존 14박 전체 계획을 나누어 사는 예시이며, 새로운 추가 총량이 아닙니다.",
@@ -752,7 +882,7 @@ export const roadbookData = {
       "name": "WW Canola Oil",
       "pack": "750mL",
       "a": {
-        "price": 5.0,
+        "price": 5,
         "url": "https://barrington.store.freshchoice.co.nz/category/cooking-oils",
         "condition": "당일 페이지 확인"
       },
@@ -882,8 +1012,10 @@ export const roadbookData = {
     "2026-12-20": "장보기는 19일에 마칩니다. 투어 후 저녁은 보유 재료로 간단히 준비합니다. 동행 2명의 점심 포함 여부는 별도로 확인합니다.",
     "2026-12-21": "22일 주력 장보기 전까지 남은 재료를 확인합니다. 와나카 도착 후 우유·빵이 부족하면 시내 New World에서 소량만 삽니다.",
     "2026-12-25": "Four Square Franz Josef의 공식 휴무일입니다. 24일까지 확보한 재료로 세 끼를 준비합니다.",
-    "2026-12-27": "Arthur’s Pass의 대형 장보기에 의존하지 않고 26일 확보한 식품을 사용합니다. 선택한 캠핑장의 전원 조건도 확인하세요.",
-    "2026-12-29": "캠퍼밴 반납 전에 냉장고를 정리합니다. 호텔에서 취사할 수 있다고 가정해 새 식재료를 사지 않습니다."
+    "2026-12-27": "카약 오전 출발 전 물·간식 준비, 오후 블레넘 이동 후 장보기.",
+    "2026-12-29": "캠퍼밴 반납 전에 냉장고를 정리합니다. 호텔에서 취사할 수 있다고 가정해 새 식재료를 사지 않습니다.",
+    "2026-12-26": "박싱데이 Westport 또는 Richmond에서 필요한 것만 보충.",
+    "2026-12-28": "고래 투어 우선. 29일 반납 전 재료 소진."
   },
   "golf": {
     "title": "한 번이면 와나카, 풍경을 더하면 퀸즈타운",
