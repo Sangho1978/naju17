@@ -90,7 +90,7 @@ function navigation(ctx, selected) {
 }
 
 function packing(ctx) {
-  return '<section class="panel" style="padding:12px"><h2>공동 준비물 체크리스트 v3.6</h2><p>여행 앱 안에서 준비물 관리 · 담당자 지정 · 품목 추가 및 삭제</p><a class="btn soft" href="./shared-checklist.html" target="_blank" rel="noopener">전체 화면으로 열기</a><iframe data-shared-checklist title="공동 여행 준비물 체크리스트" src="./shared-checklist.html?embed=1&v=36.0" style="display:block;width:100%;height:75vh;min-height:550px;border:0;margin-top:12px;border-radius:12px"></iframe></section>';
+  return '<section class="panel" style="padding:12px"><h2>공동 준비물 체크리스트 v3.7</h2><p>여행 앱 안에서 준비물 관리 · 담당자 지정 · 품목 추가 및 삭제</p><a class="btn soft" href="./shared-checklist.html" target="_blank" rel="noopener">전체 화면으로 열기</a><iframe data-shared-checklist title="공동 여행 준비물 체크리스트" src="./shared-checklist.html?embed=1&v=37.0" style="display:block;width:100%;height:75vh;min-height:550px;border:0;margin-top:12px;border-radius:12px"></iframe></section>';
 }
 
 function riceScenarios(ctx) {
