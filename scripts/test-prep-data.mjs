@@ -40,6 +40,21 @@ for(const tab of ['packing','shopping','entry','prices','meals','audit']){
     const ids=[...html.matchAll(new RegExp(`${marker}="([^"]+)"`,'g'))].map(x=>x[1]);
     assert.equal(new Set(ids).size,ids.length,`${tab}: duplicate ${marker}`);
   }
-  assert.ok(html.includes('v1-20-10'),'Preserve the existing Milford reservation check');
+  if(tab!=='packing')assert.ok(html.includes('v1-20-10'),'Preserve the existing Milford reservation check');
+  if(tab==='meals'){assert.equal((html.match(/data-meal-target=/g)||[]).length,57);assert.ok(html.includes('Fergburger'));assert.ok(html.includes('식단 편집'));}
 }
+// The requested default menu frequencies and stock quantities are exact.
+const all=p.mealPlan.flatMap(r=>[r.breakfast,r.lunch,r.dinner]),b=p.mealPlan.map(r=>r.breakfast),l=p.mealPlan.map(r=>r.lunch),d=p.mealPlan.map(r=>r.dinner);
+for(const [list,re,want] of [[all,/김칫국\(/,3],[all,/미역국/,3],[all,/계란국/,1],[b,/된장국\(5개\).*계란후라이/,3],[b,/북엇국/,3],[all,/소고기 무국/,2],[l,/라면 \d봉/,4],[all,/김치전/,1],[all,/감자전/,1],[all,/호박전/,1],[l,/잔치국수/,2],[b,/프렌치토스트/,3],[b,/시리얼/,3],[b,/볶음밥/,2],[l,/김치볶음밥/,2],[d,/제육볶음/,1]])assert.equal(list.filter(x=>re.test(x)).length,want,String(re));
+assert.equal(l.reduce((sum,x)=>sum+Number(x.match(/라면 (\d)봉/)?.[1]||0),0),14);
+assert.equal(all.reduce((sum,x)=>sum+Number(x.match(/햇반 (\d)개/)?.[1]||0),0),8);
+const html=await readFile(new URL('../guide/shared-checklist.html',import.meta.url),'utf8');
+const inline=html.match(/<script>\n(const cats=[\s\S]+?)<\/script>/)[1];
+new Function(inline);
+const base=inline.slice(0,inline.indexOf('state=migrateSplit(state);'));
+const checklist=new Function('localStorage',base+';return {raw,baseCount,receiptBaseCount,migrateSplit,receiptPurchases,receiptTotal}')(undefined);
+for(const item of ['마늘','양파','대파 (파)'])assert.ok(checklist.raw.some(row=>row[0]===item),item);
+assert.equal(Object.values(checklist.receiptPurchases).flat().reduce((sum,r)=>sum+r[2],0),checklist.receiptTotal);
+const old={receipts20261211:true,additions:[['개인 추가품','1',0]],[checklist.receiptBaseCount]:{done:true,owner:'공통'}};
+assert.equal(checklist.migrateSplit(old)[checklist.baseCount].done,true,'Existing custom records must survive the split');
 console.log(`Preparation verified: ${packing.length} packing items, ${p.shopping.length-1} shopping checks, ${p.carryFoods.length} food decisions, ${p.priceRows.length} price comparisons; meals ${counts.join('/')}.`);

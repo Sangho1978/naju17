@@ -1,21 +1,16 @@
-import { prepData } from './prep-data.js?v=34.0';
+import { prepData } from './prep-data.js?v=47.0';
+import {renderMealPlanner,bindMealPlanner} from './meal-planner.js?v=47.0';
 
 import {renderMarkets} from './roadbook-ui.js?v=46.0';
 
 // Align the meal and shopping cards with the confirmed northern coastal route.
-const coastalMeals={
-14:{lunch:'웨스트포트 또는 이동 중 외식',note:'12/26 박싱데이 Westport/Richmond 한 곳에서 보충.'},
-15:{breakfast:'카약 전 토스트·과일·물',lunch:'마라하우 도시락 또는 카페',dinner:'블레넘 취사 또는 현지식',types:['cook','outside','cook'],note:'카약 후 오후 블레넘 이동. 와이너리는 시간 여유 시.'},
-16:{lunch:'카이코우라 크레이피시 또는 현지식',dinner:'남은 재료 정리 취사',note:'고래 관찰 전후 식사, 새 대포장 구매 금지.'}
-};
-for(const item of prepData.mealPlan)if(coastalMeals[item.dayIndex])Object.assign(item,coastalMeals[item.dayIndex]);
 for(const item of prepData.stages){if(item.id==='coast')Object.assign(item,{place:'웨스트포트·리치먼드',items:'26~27일 필요분',note:'박싱데이 실제 영업 확인. 두 매장 중 하나에서 보충.'});if(item.id==='finish')Object.assign(item,{place:'카이코우라 · 냉장고 정리',note:'고래 투어 전후 최소 구입, 다음 날 캠퍼밴 반납 준비.'});}
 if(!prepData.stages.some(x=>x.id==='blenheim27'))prepData.stages.splice(prepData.stages.findIndex(x=>x.id==='finish'),0,{id:'blenheim27',date:'2026-12-27',place:'블레넘 PAK’nSAVE',items:'27일 저녁과 28일 아침',note:'카약 후 필요한 양만. 12/27 공식 영업 07–21시.'});
 // Preparation is a view over reviewed data. Checkbox writes remain in app.js.
 const TABS = [
   ['packing', '준비물', 'checks'], ['shopping', '3인 장보기', 'food'],
   ['route', '구간별 마트', 'map'], ['entry', '입국·식품', 'docs'], ['prices', '한국·NZ 물가', 'budget'],
-  ['meals', '하루 식단', 'days'], ['audit', '다시 확인한 것', 'info']
+  ['meals', '식단 편집', 'days'], ['audit', '다시 확인한 것', 'info']
 ];
 const DECISIONS = {
   bring: ['한국 준비 후보', 'teal'], local: ['현지에서 구매', 'blue'],
@@ -90,7 +85,7 @@ function navigation(ctx, selected) {
 }
 
 function packing(ctx) {
-  return '<section class="panel" style="padding:12px"><h2>공동 준비물 체크리스트 v3.8</h2><p>여행 앱 안에서 준비물 관리 · 담당자 지정 · 품목 추가 및 삭제</p><a class="btn soft" href="./shared-checklist.html" target="_blank" rel="noopener">전체 화면으로 열기</a><iframe data-shared-checklist title="공동 여행 준비물 체크리스트" src="./shared-checklist.html?embed=1&v=38.0" style="display:block;width:100%;height:75vh;min-height:550px;border:0;margin-top:12px;border-radius:12px"></iframe></section>';
+  return '<section class="panel" style="padding:12px"><h2>공동 준비물 체크리스트 v3.9</h2><p>여행 앱 안에서 준비물 관리 · 담당자 지정 · 품목 추가 및 삭제</p><a class="btn soft" href="./shared-checklist.html" target="_blank" rel="noopener">전체 화면으로 열기</a><iframe data-shared-checklist title="공동 여행 준비물 체크리스트" src="./shared-checklist.html?embed=1&v=39.0" style="display:block;width:100%;height:75vh;min-height:550px;border:0;margin-top:12px;border-radius:12px"></iframe></section>';
 }
 
 function riceScenarios(ctx) {
@@ -251,25 +246,7 @@ function prices(ctx) {
 }
 
 function meals(ctx, dayIndex) {
-  const e = ctx.esc, rows = arr(prepData.mealPlan), meta = prepData.meta || {};
-  const selected = rows.some(row => Number(row.dayIndex) === Number(dayIndex)) ? Number(dayIndex) : 0;
-  return sectionTitle('하루 식단에서 장보기 수량까지', '성인 3명이 함께 먹는 한 끼를 1회로 계산했습니다. 준비용 식단이며 예약 내용을 바꾸지 않습니다.') +
-    (meta.mealAssumption ? '<p class="prep-price-note">' + e(meta.mealAssumption) + '</p>' : '') +
-    '<div class="prep-meal-summary"><span>아침 <b>' + e(meta.cookBreakfasts ?? '—') + '회</b></span><span>점심 <b>' +
-    e(meta.cookLunches ?? '—') + '회</b></span><span>저녁 <b>' + e(meta.cookDinners ?? '—') + '회</b></span><span>함께 준비할 식사 <b>' +
-    e(meta.groupMeals ?? 32) + '회</b></span></div><div class="prep-meal-controls"><label for="prep-meal-day">날짜별로 보기</label>' +
-    '<select id="prep-meal-day" data-prep-meal-day><option value="0"' + (!selected ? ' selected' : '') + '>전체 식단</option>' +
-    rows.map(row => '<option value="' + Number(row.dayIndex) + '"' + (selected === Number(row.dayIndex) ? ' selected' : '') + '>' +
-      e(md(row.date)) + ' · DAY ' + Number(row.dayIndex) + '</option>').join('') + '</select>' +
-    '<a class="btn small" href="#checks/shopping">이 식단의 장보기</a></div><div class="prep-meal-plan">' +
-    rows.map(row => '<article class="prep-meal-day" data-prep-meal-card="' + Number(row.dayIndex) + '"' +
-      (selected && selected !== Number(row.dayIndex) ? ' hidden' : '') + '><header><div><time>' + e(md(row.date)) +
-      '</time><span>DAY ' + Number(row.dayIndex) + '</span></div><a class="prep-inline-link" href="#day/' + Number(row.dayIndex) + '">하루 일정 보기 →</a></header>' +
-      '<div class="prep-meal-slots">' + ['breakfast', 'lunch', 'dinner'].map((meal, index) => {
-        const type = arr(row.types)[index] || 'cook';
-        return '<div class="prep-meal-slot"><div><h3>' + ['아침', '점심', '저녁'][index] + '</h3><span class="prep-meal-type prep-meal-' + e(type) + '">' +
-          e(MEAL_TYPES[type] || type) + '</span></div><p>' + e(row[meal] || '현장 상황에 맞춰 선택') + '</p></div>';
-      }).join('') + '</div>' + (row.note ? '<p class="prep-meal-note">' + e(row.note) + '</p>' : '') + '</article>').join('') + '</div>';
+  return renderMealPlanner(ctx, dayIndex);
 }
 
 function audit(ctx) {
@@ -310,9 +287,9 @@ function existingChecks(ctx) {
 export function renderPreparation(ctx, tab = 'packing', dayIndex = 0) {
   const selected = TABS.some(item => item[0] === tab) ? tab : 'packing';
   const pages = { packing, shopping, route:ctx=>renderMarkets(ctx,'',true), entry, prices, meals, audit };
-  return '<div class="prep-ui" data-prep-ui data-prep-page="' + selected + '">' +
+  return '<div class="prep-ui" data-prep-ui data-prep-page="' + selected + '" data-prep-meal-argument="' + (Number(dayIndex)||0) + '">' +
     ctx.heading('READY FOR OUR SOUTH ISLAND TRIP', '여행 준비·장보기', '기존 일정에서 이어온 성인 3명의 준비안 · ' +
-      String(prepData.meta?.checkedAt || '출처별 확인일 참조') + ' 확인') + (selected === 'packing' ? '' : summary(ctx)) + navigation(ctx, selected) +
+      (selected==='meals'?'식단 추천 '+prepData.meta.mealPlanUpdated+' · 자료 확인 ':'')+String(prepData.meta?.checkedAt || '출처별 확인일 참조') + ' 확인') + (selected === 'packing' ? '' : summary(ctx)) + navigation(ctx, selected) +
     '<section class="prep-tab-content" aria-label="' + TABS.find(item => item[0] === selected)[1] + '">' +
     pages[selected](ctx, dayIndex) + '</section>' + (selected === 'packing' ? '' : sourceFootnotes(ctx, selected) + existingChecks(ctx)) + '</div>';
 }
@@ -321,6 +298,7 @@ export function bindPreparation(root, ctx) {
   const view = root?.matches?.('[data-prep-ui]') ? root : root?.querySelector?.('[data-prep-ui]');
   if (!view) return () => {};
   const profile = ctx.state?.profile || 'default';
+  const mealCleanup=bindMealPlanner(view,ctx,Number(view.dataset.prepMealArgument)||0);
   const search = view.querySelector('[data-prep-search-input]');
   const remaining = view.querySelector('[data-prep-remaining]');
   const status = view.querySelector('[data-prep-filter-status]');
@@ -417,7 +395,7 @@ export function bindPreparation(root, ctx) {
   view.addEventListener('keydown', onKeydown);
   updateCounts(); applyFilter();
   return () => {
-    disposed = true;
+    disposed = true;mealCleanup();
     view.removeEventListener('input', onInput);
     view.removeEventListener('change', onChange);
     view.removeEventListener('click', onClick);

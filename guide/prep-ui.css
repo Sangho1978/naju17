@@ -362,3 +362,25 @@
 
 .prep-price-detail>summary{cursor:pointer;color:#1e5d9b;font-size:.875rem;line-height:1.55;padding:4px 0;min-height:32px}
 .prep-price-detail[open]{min-width:270px}
+
+/* snuTrip v47 — editable meal board (desktop drag, mobile tap). */
+.meal-board-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,280px);gap:16px;align-items:start}
+.meal-board-layout .meal-palette{grid-column:2;grid-row:1;position:sticky;top:12px;border:1px solid var(--prep-line,#d9e3e1);border-radius:12px;background:#fff;padding:12px;min-width:0}
+.meal-board-layout .prep-meal-plan{grid-column:1;grid-row:1;min-width:0}
+.meal-palette-title{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}.meal-palette-title h3{margin:0;font-size:1rem}.meal-palette-title span{font-size:.78rem;color:#526c60}
+.meal-palette input[type=search],.meal-palette select{width:100%;margin:0 0 8px;padding:8px;border:1px solid #b9cfc5;border-radius:8px;font-size:16px;background:#fff;color:#243e34}
+.meal-add{display:flex;align-items:center;gap:6px;font-size:.9rem;margin-bottom:8px}.meal-add input{width:18px;height:18px}
+.meal-picked{padding:8px;border-radius:8px;background:#e6f2ec;color:#214c38;font-size:.85rem;min-height:42px;margin-bottom:8px}
+.meal-menu-list{max-height:50vh;overflow:auto;overscroll-behavior:contain;display:grid;gap:10px}
+.meal-palette-group{display:grid;gap:5px}.meal-palette-group h4{font-size:.83rem;color:#406454;margin:6px 0}
+.meal-menu-choice{display:block;text-align:left;border:1px solid #c7d9d0;color:#214b3b;background:#f6faf7;border-radius:8px;padding:9px;font:inherit;font-size:.87rem;cursor:grab;overflow-wrap:anywhere}
+.meal-menu-choice[aria-pressed=true]{background:#215942;color:#fff;border-color:#215942}
+.meal-edit-slot{min-width:0}.meal-slot-button{width:100%;min-height:55px;background:#f5f9f7;color:#243e34;border:1px solid #bed4c8;border-radius:8px;font:inherit;font-size:.93rem;text-align:left;padding:9px;overflow-wrap:anywhere;cursor:pointer}
+.meal-edit-button,.meal-day-focus{border:0;background:transparent;color:#245d45;font:inherit;cursor:pointer;text-decoration:underline;text-align:left;padding:5px 0}
+.meal-edit-button{font-size:.85rem;margin-top:4px}.meal-day-focus{font-size:.88rem;line-height:1.35}
+.meal-edit-slot.meal-drag-over{background:#d6ebdf;outline:2px dashed #24744b;outline-offset:-3px}
+.meal-board .prep-meal-day header>div{align-items:center;min-width:0}.meal-board .prep-meal-day header time{flex:none}
+.meal-inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.meal-inventory>div{display:flex;flex-direction:column;gap:3px;background:#f1f7f3;border-radius:8px;padding:8px 10px;font-size:.9rem}.meal-inventory span{color:#426353;font-size:.85rem}
+@media(max-width:1040px){.meal-board-layout{grid-template-columns:1fr}.meal-board-layout .meal-palette,.meal-board-layout .prep-meal-plan{grid-column:1;grid-row:auto;position:static}.meal-menu-list{max-height:240px}.meal-menu-choice{cursor:pointer}}
+@media(max-width:760px){.meal-board .prep-meal-day header{padding:12px}.meal-board .prep-meal-slots{grid-template-columns:1fr;padding:0 10px}.meal-board .prep-meal-slot{padding:12px 0}.meal-menu-list{max-height:185px}.meal-board .prep-meal-controls select{min-width:0;width:100%}.meal-slot-button{font-size:1rem}}
+@media print{.meal-board-layout{display:block}.meal-palette,.meal-edit-button{display:none!important}.meal-board .meal-slot-button{display:block!important;border:0;padding:0;text-align:left;background:transparent}}
