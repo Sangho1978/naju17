@@ -1,0 +1,432 @@
+// Date-linked South Island recommendations; public planning only. Checked 2026-12-12 KST.
+// Existing booking, notes and ledger records are not modified by these editorial cards.
+export const recommendationCategories={"food":["먹거리","🍴","#a54612","#fff2e3"],"experience":["필수·추천 체험","🏞️","#155b9a","#eaf4ff"],"wine":["와이너리","🍇","#6b318b","#f3eafa"],"shop":["현지 장보기","🛒","#087566","#e7f7f1"],"gift":["한국에 가져갈 선물","🎁","#a32964","#fcebf3"]};
+export const recommendationRows=[
+  [
+    15,
+    "food",
+    "Fairlie Bakehouse 파이",
+    "테카포 이동 중 점심 또는 간식 · 시간 여유 시",
+    "Fairlie에서 고기 파이 또는 연어 파이. 품절 시 일반 베이커리 대체.",
+    "1개 NZ$8–15 예산",
+    "Fairlie Bakehouse Fairlie New Zealand",
+    "https://www.google.com/maps/search/?api=1&query=Fairlie+Bakehouse+Fairlie",
+    "추천"
+  ],
+  [
+    15,
+    "shop",
+    "첫 대형마트 장보기",
+    "차량 인수 후 · 12:00–13:30 기존 일정에 포함",
+    "PAK'nSAVE 또는 Woolworths에서 쌀·또띠아·참치캔·상온우유·물·소스·소모품. 첫 2박 무전원이라 냉장고 온도 확인 전 육류·치즈 대량 구매 금지.",
+    "3인 NZ$80–150 계획",
+    "PAK'nSAVE Christchurch New Zealand",
+    "https://www.paknsave.co.nz/",
+    "우선"
+  ],
+  [
+    15,
+    "experience",
+    "테카포 별과 루핀꽃",
+    "해 지기 전 호숫가 · 밤에는 숙소에서",
+    "호수·선한 목자 교회 사진, 맑으면 별 보기. 첫날 피로 시 유료 투어는 생략. 루핀 채취 금지.",
+    "산책 무료",
+    "Church of the Good Shepherd Lake Tekapo",
+    "https://www.christchurchnz.com/",
+    "우선"
+  ],
+  [
+    16,
+    "experience",
+    "후커밸리 트레킹 · 빙하 전망",
+    "오전 트레킹 우선 · 타스만 전망/보트는 오후 택1",
+    "DOC의 당일 개방구간·날씨 확인 후 걷기. 기존 글렌태너 체크인 우선. 빙하호 보트는 좌석·기상 확인.",
+    "산책 무료 · 보트 별도",
+    "White Horse Hill Car Park Mount Cook",
+    "https://www.doc.govt.nz/",
+    "우선"
+  ],
+  [
+    17,
+    "food",
+    "High Country Salmon 연어회",
+    "글렌태너 출발 후 트와이젤 남쪽 · 린디스 패스 전",
+    "Logans Restaurant 09:00–20:00, Fish Shop 09:00–19:00 공식 통상. 회·훈제연어를 맛보고 차에 보관할 경우 냉장 온도 유지. 16일 아침 일찍 트레킹하는 대신 17일 이동 중 추천.",
+    "현장 메뉴 확인",
+    "High Country Salmon 2602 Twizel-Omarama Highway",
+    "https://www.highcountrysalmon.co.nz/pages/contact-us",
+    "우선"
+  ],
+  [
+    17,
+    "food",
+    "크롬웰 제철 체리",
+    "기존 13:30–14:00 직판장 일정",
+    "Jones Family Fruit Stall 등 도로변 과일점. 12월 수확 초기라 품종·재고 확인, 시즌에 따라 직접 따기 대신 구입. 현지에서 먹기.",
+    "1kg NZ$15–30 예산",
+    "Jones Family Fruit Stall Cromwell",
+    "https://www.centralotagonz.com/wine-and-food/stories/pick-your-own-summerfruit/",
+    "우선"
+  ],
+  [
+    17,
+    "experience",
+    "카와라우 브리지 번지점프 (43m)",
+    "선택 · 크롬웰에서 퀸즈타운으로 가는 SH6 도중",
+    "1988년 상업 번지의 시작지. 자가 이동 시 1시간 30분 확보, 1인만 점프해도 나머지는 전망대에서 관람 가능. 14시대 예약이 맞고 Creeksyde 체크인 지연이 허용될 때만; 불가하면 18일 글레노키 대신. 개인 체중 35–160kg, 운영사 건강·위험 고지 및 체크인 조건 확인. 음주 후 참여 금지. 여름 공식 운영 08:30–17:00(마지막 점프 16:30), 예약 15분 전 체크인. 현장 무료 주차 안내이나 7.7m 차량 출입은 확인.",
+    "성인 NZ$320부터 (약 227,200원/인; 3인 NZ$960부터)",
+    "AJ Hackett Kawarau Bungy Centre Queenstown New Zealand",
+    "https://www.bungy.co.nz/queenstown/kawarau-bungy-centre/kawarau-bridge-bungy/",
+    "우선 추천·예약 후보"
+  ],
+  [
+    18,
+    "experience",
+    "번지점프 대안 비교 · Ledge / Nevis",
+    "17일 미실시 시 · 기존 글레노키 대신 선택",
+    "Ledge 47m: Skyline 곤돌라 상부, 약 1.5시간(곤돌라 포함 이동 여유; 티켓 조건 확인), 체중 35–127kg. Nevis 134m: 전용 교통, 약 3.5시간, 45–127kg. 처음이라면 카와라우 43m 우선. 예약·기상·신체조건 확인. 무리해서 모두 체험하지 않기.",
+    "공식 시작가 Ledge NZ$240 · Nevis NZ$395 · Kawarau NZ$320",
+    "AJ Hackett Bungy Queenstown New Zealand",
+    "https://www.bungy.co.nz/compare/",
+    "대안·택1"
+  ],
+  [
+    18,
+    "experience",
+    "Skyline 곤돌라·루지",
+    "10:00–12:30 기존 일정 우선",
+    "루지와 전망대를 즐기고 체험 대기가 길면 횟수 줄이기. 글레노키 왕복 또는 번지 대안 중 하나를 선택.",
+    "현장·공식 상품가 확인",
+    "Skyline Queenstown Gondola",
+    "https://queenstown.skyline.co.nz/book-now/",
+    "우선"
+  ],
+  [
+    18,
+    "food",
+    "Fergburger · 호키포키 아이스크림",
+    "12:30–13:30 점심 또는 저녁",
+    "42 Shotover St의 Fergburger(공식 일반 영업 07:00–02:30), 기본 버거 NZ$17.20. 줄이 길면 Fergbaker 등 대체하고 디저트로 호키포키 아이스크림.",
+    "기본 버거 NZ$17.20 · 아이스크림 NZ$5–10 예산",
+    "Fergburger Queenstown",
+    "https://www.fergburger.com/",
+    "우선"
+  ],
+  [
+    19,
+    "shop",
+    "Remarkables 토요시장",
+    "09:00–09:45 기존 일정",
+    "커피·치즈·베이커리·과일과 공예품. 캠퍼밴 냉장고 상태 확인 후 2인/3인 소비량에 맞춰. 15시 밀포드 도시락 회신 마감 유지.",
+    "입장 무료 · 장보기 별도",
+    "Remarkables Market Queenstown",
+    "https://remarkablesmarket.com/",
+    "추천"
+  ],
+  [
+    19,
+    "food",
+    "뉴질랜드 양갈비·치즈",
+    "테아나우 장보기 시 · 저녁 취사 또는 다음날",
+    "전원 캠핑장에서 냉장 상태 확인 후 양갈비를 사서 BBQ. 현지 체더·블루치즈도 소량 맛보기. 당일 먹을 계획으로 구입.",
+    "3인 식재료 NZ$35–65 예산",
+    "FreshChoice Te Anau New Zealand",
+    "https://www.google.com/maps/search/?api=1&query=FreshChoice+Te+Anau",
+    "추천"
+  ],
+  [
+    20,
+    "experience",
+    "밀포드사운드 자연 크루즈",
+    "08:00 예약 투어 · 기존 시간 그대로",
+    "폭포·Mitre Peak·피오르드 감상. 07:50 리셉션 도착, 샌드플라이·우비 준비, 추가 예약보다 기존 투어 우선. 바우처 인원 확인.",
+    "기존 투어 예약·비용 유지",
+    "Milford Sound New Zealand",
+    "https://www.fiordlandtours.co.nz/",
+    "예약 일정"
+  ],
+  [
+    21,
+    "wine",
+    "Akarua Cellar Door (배넉번)",
+    "13:30–14:30 · 크롬웰 점심 후, 월요일 영업",
+    "센트럴오타고 피노누아 Discovery 또는 Pioneer 시음. Rapid 210 Cairnmuir Rd, 월 10:30–16:30 안내. 예약 요청 후 회신 확인. 운전자는 시음하지 않고 무엇이든 구매만; 지연 시 와나카 체크인 우선. 기존 Mt Difficulty는 월요일 휴무라 교체.",
+    "Discovery NZ$25 · Pioneer NZ$38 / 시음 2인 NZ$50 또는 76",
+    "Akarua Cellar Door Cairnmuir Road Bannockburn",
+    "https://akarua.com/experiences",
+    "우선 추천·예약 후보"
+  ],
+  [
+    21,
+    "wine",
+    "Gibbston Valley 와인 동굴 / Mt Difficulty 대안",
+    "Akarua 대신 · Gibbston은 이동 도중 점심 전에 들를 수 있을 때",
+    "Gibbston cellar door 매일 10–17시, 자체 시음은 예약 불필요. 동굴투어 30분 NZ$30부터(10·11·13·15시 공개 회차, 예약 확인). Mt Difficulty는 수–일 10:30–16:30, 일반 시음 NZ$25/프리미엄 NZ$35 — 21일 월요일은 불가, 17일에 동선 맞을 때만. 운전자 시음 금지.",
+    "Gibbston 동굴 NZ$30부터/인 · Mt Difficulty NZ$25–35",
+    "Gibbston Valley Winery 1820 State Highway 6",
+    "https://www.gibbstonvalley.com/nz/experiences/tours/cave-tour/",
+    "대안·택1"
+  ],
+  [
+    22,
+    "wine",
+    "Rippon 와이너리 · 와나카 최고의 호수뷰",
+    "오후 선택 · 퍼즐링월드/크루즈 대신 또는 전날 생략 시",
+    "11–17시 예약제로 와이너리 방문, 일반 셀러도어 시음 약 30분 무료. 시음 인원 2명＋비시음 운전자 1명으로 예약 메모. 예약 없는 단순 관광은 불가, 구매만 가능. 노쇼 NZ$10/인.",
+    "일반 시음 무료 · 와인 구입 별도",
+    "Rippon Winery 246 Wanaka Mount Aspiring Road",
+    "https://rippon.co.nz/pages/tastings",
+    "우선 추천·예약 후보"
+  ],
+  [
+    22,
+    "experience",
+    "That Wanaka Tree와 호숫가",
+    "08:00–09:30 기존 일정",
+    "잔잔한 아침에 호숫가 나무를 다양한 각도에서 촬영, Mount Iron은 컨디션에 맞춰. 비·강풍 시 실내 대안.",
+    "산책 무료",
+    "That Wanaka Tree New Zealand",
+    "https://www.lakewanaka.co.nz/",
+    "우선"
+  ],
+  [
+    22,
+    "shop",
+    "서해안 2일 전 보급",
+    "16:30 이후 와나카 마트",
+    "간편식·생수·빵·과일·냉장 가능한 식재료·벌레기피제. 24일 성탄 전 추가 보급 예정; 연료 여유 확보.",
+    "3인 NZ$50–100 계획",
+    "New World Wanaka",
+    "https://www.newworld.co.nz/",
+    "우선"
+  ],
+  [
+    23,
+    "food",
+    "화이트베이트 프리터",
+    "하스트 또는 서해안 카페 · 영업·판매 시",
+    "뉴질랜드식 화이트베이트 오믈렛/프리터. 제철·당일 수급에 따라 메뉴가 다름. 없으면 피시앤칩스.",
+    "NZ$15–30 예산",
+    "Haast whitebait fritter cafe New Zealand",
+    "https://www.westcoast.co.nz/",
+    "추천"
+  ],
+  [
+    23,
+    "experience",
+    "하스트패스의 폭포와 열대우림",
+    "이동 중 기존 정차 일정",
+    "Blue Pools 통제 확인 후 가능한 구간만, Thunder Creek Falls 짧게 걷기. 불안정한 날씨에는 주행 우선.",
+    "무료 산책",
+    "Thunder Creek Falls Haast Pass",
+    "https://www.doc.govt.nz/",
+    "추천"
+  ],
+  [
+    24,
+    "experience",
+    "Lake Matheson 반영 사진",
+    "12:30–14:00 기존 선택 산책",
+    "바람과 구름이 적을 때 산의 반영 사진. 빙하 체험은 기상·영업 조건과 숙소 도착을 우선.",
+    "산책 무료",
+    "Lake Matheson Fox Glacier New Zealand",
+    "https://www.doc.govt.nz/",
+    "추천"
+  ],
+  [
+    24,
+    "shop",
+    "크리스마스 장보기 필수",
+    "가게 영업 종료 전 · 기존 마지막 일정",
+    "25일 성탄절 슈퍼마켓 휴무 가정. 25일 3끼+26일 아침, 물, 상온식품, 연료를 미리 확보. 영업 종료시간 현지 확인.",
+    "3인 NZ$60–120 계획",
+    "Four Square Franz Josef",
+    "https://www.foursquare.co.nz/",
+    "우선"
+  ],
+  [
+    25,
+    "gift",
+    "호키티카 포우나무 그린스톤",
+    "12월 25일 호키티카 점심 경유 · 휴일 영업 확인 필수",
+    "뉴질랜드산 인증마크와 고유 추적코드를 확인할 것. 성탄절 닫았으면 크라이스트처치에서 인증된 제품 구매. 길가 돌 채취 금지.",
+    "NZ$40–150 이상 예산",
+    "Hokitika Pounamu Greenstone New Zealand",
+    "https://ngaitahupounamu.com/pages/trace",
+    "추천"
+  ],
+  [
+    25,
+    "experience",
+    "Pancake Rocks와 Blowholes",
+    "16시 전후 기존 일정 · 성탄절",
+    "만조 전후가 좋은 전망 후보. 파도 강할 때 통제 및 안전선 준수. 주차·숙소 접근 먼저 확인.",
+    "산책 무료 · 주차 별도",
+    "Pancake Rocks Punakaiki",
+    "https://www.doc.govt.nz/parks-and-recreation/places-to-go/west-coast/places/paparoa-national-park/things-to-do/tracks/pancake-rocks-and-blowholes-walk/",
+    "우선"
+  ],
+  [
+    26,
+    "gift",
+    "넬슨 공예·현지 디자인",
+    "오후 도착 후 · 박싱데이 영업 확인",
+    "토요일 Nelson Market 통상 오전 운영이라 현재 오후 도착에는 맞지 않음. 시내 공예점·작은 기념품을 영업 중이면 선택.",
+    "NZ$20–80 예산",
+    "Nelson city crafts New Zealand",
+    "https://www.nelsonmarket.co.nz/visiting/",
+    "선택"
+  ],
+  [
+    27,
+    "experience",
+    "아벨태즈먼 반일 카약",
+    "08:30–12:30 기존 예약 후보",
+    "가이드 반일 카약 택1. 3인 자리·체크인·수영 능력과 기상 확인. 취소 시 해안 산책, 오후 블레넘 운행시간 확보.",
+    "Kahu NZ$120부터 또는 Abel Tasman Kayaks NZ$170/인",
+    "Abel Tasman Kayaks Marahau",
+    "https://www.abeltasmankayaks.co.nz/guided-kayak-tours/",
+    "우선 추천·예약 후보"
+  ],
+  [
+    27,
+    "food",
+    "Havelock 초록입홍합 · The Mussel Pot",
+    "카약 후 점심/블레넘 이동 중 선택",
+    "공식 12/26–1/31 매일 영업, 점심 12–15시 마지막 주문 14:30. 카약 종료 후 이동시간상 지각하면 생략하고 블레넘에서 식사. 예약 필요. 홍합찜·차우더 추천.",
+    "메뉴별 현장 확인",
+    "The Mussel Pot Havelock New Zealand",
+    "https://themusselpot.co.nz/pages/faq",
+    "추천"
+  ],
+  [
+    27,
+    "wine",
+    "Cloudy Bay 말버러 소비뇽블랑",
+    "오후 선택 · 카약과 블레넘 이동 뒤 17시 마감 전 가능할 때만",
+    "셀러도어 매일 10–17시, 예약 권장. 도착이 늦으면 방문 무리 금지. 28일 고래 투어 일정 우선; 구매만 하거나 와인 선물은 마지막 날 대체. 운전자 시음 금지.",
+    "공식 예약 페이지 상품별 가격 확인",
+    "Cloudy Bay Cellar Door Marlborough",
+    "https://www.cloudybay.com/en-nz/visit-us/marlborough",
+    "선택"
+  ],
+  [
+    28,
+    "food",
+    "Nin’s Bin 크레이피시(바닷가재)",
+    "11시 기존 점심 정차 · 블레넘→카이코우라",
+    "당일 어획·시세·영업 확인. 3인이 1마리를 나눠 맛볼 수 있음. 고래 투어 체크인에 늦으면 생략.",
+    "크기별 시세 · 현장 확인",
+    "Nin's Bin Kaikoura New Zealand",
+    "https://www.ninsbin.co.nz/",
+    "우선"
+  ],
+  [
+    28,
+    "experience",
+    "카이코우라 고래 관찰",
+    "13:00–17:00 기존 선택 일정",
+    "향유고래 관찰은 기상 영향이 큼. Ocean Cabin 성인 NZ$185 안내, 전체 약 3시간15분. 오후 좌석 확인, 반납 다음 날이라 오전 재예약 주의.",
+    "3인 NZ$555 (약 394,050원)",
+    "Whale Watch Kaikoura",
+    "https://whalewatch.co.nz/your-experience/our-tours/whale-watch-tour/",
+    "우선 추천·예약 후보"
+  ],
+  [
+    29,
+    "food",
+    "Riverside Market 미식",
+    "캠퍼밴 반납·짐 보관 후 점심",
+    "시내 마켓에서 커피, 해산물, 베이커리, 치즈 등 골라 세 명이 맛보기. 월–수 07:30 개장, 모든 매장 10시까지 개점, 20시 마감(업체별 차이).",
+    "1인 NZ$20–35 예산",
+    "Riverside Market Christchurch New Zealand",
+    "https://riverside.nz/visiting",
+    "우선"
+  ],
+  [
+    29,
+    "gift",
+    "Whittaker’s 초콜릿 250g",
+    "차량 반납·숙소 체크인 후 마트 · 30일 대체",
+    "Creamy Milk, Hokey Pokey Crunch, Almond 추천. 직장 동료용 10개 목표. 가격 비교 예시 NZ$6.59–8.49 (일부 점포/멤버십; 현지 실판매가 확인). 기내·수하물에서 녹지 않게 보관.",
+    "10개 약 NZ$66–85 (46,860–60,350원)",
+    "PAK'nSAVE Christchurch New Zealand",
+    "https://pricer.nz/products/whittakers/58755",
+    "우선"
+  ],
+  [
+    29,
+    "gift",
+    "마누카꿀 UMF 10+ 250g",
+    "Chemist Warehouse · 29일 또는 30일",
+    "Manuka Health MGO263+/UMF10, Mother Earth 또는 Comvita 비교. 온라인 공개 예시 NZ$26.99–44.99, 온라인 할인·점포 재고 다름. 밀봉·영수증 보관, 한국 입국 시 검역 대상 여부 신고·확인하고 광저우 환승 규정도 확인; 검역 통과 보장 아님.",
+    "2개 NZ$54–90 예산",
+    "Chemist Warehouse Christchurch CBD",
+    "https://www.chemistwarehouse.co.nz/buy/99930/manuka-health-mgo263-umf10-manuka-honey-250g",
+    "추천"
+  ],
+  [
+    29,
+    "gift",
+    "라놀린 보습크림 · 메리노 양말",
+    "29일 시내 약국·의류점",
+    "라놀린 크림 5개, 메리노 양말 2켤레 후보. 제조국·울 함량·성분 라벨, 국내가 비교. 메리노는 골프·산책 실용 선물.",
+    "크림 NZ$8–20/개 · 양말 NZ$15–35/켤레 계획",
+    "Christchurch Central City New Zealand",
+    "https://nznature.co.nz/products/m-tec-perf-hike-socks",
+    "추천"
+  ],
+  [
+    30,
+    "gift",
+    "포섬 메리노 · 올블랙스 · 포우나무",
+    "오전/점심 자유시간 · 공항 이동 전",
+    "목도리/장갑·올블랙스 모자는 실사용 목적, 포우나무는 호키티카 미구매 시 정품 추적코드 확인. 기념품은 필요한 것만, 온라인 국내가보다 비싸면 생략.",
+    "목도리 NZ$30–100 · 모자 NZ$25–60 계획",
+    "Cashel Street Christchurch New Zealand",
+    "https://www.christchurchnz.com/",
+    "선택"
+  ],
+  [
+    30,
+    "gift",
+    "와인 2병 · 귀국 짐 최종 확인",
+    "와이너리에서 이미 구입했으면 중복 구매하지 않기",
+    "센트럴오타고 피노누아와 말버러 소비뇽블랑 각 1병 후보. 개별 가격 확인. 한국 성인 주류 별도 면세는 합계 2L 및 미화 400달러 이하, 일반물품 미화 800달러 이하(개인 기준). 밀봉해 위탁수하물 완충, 환승 및 항공 규정 확인. 신선 과일·육류·생식품은 현지에서 소진.",
+    "2병 NZ$50–100 계획",
+    "Christchurch New Zealand",
+    "https://m.customs.go.kr/tms/html/mos/psnr/MOS4001004S.do",
+    "추천"
+  ]
+];
+export const recCategory=(s)=>{
+ const t=s.title||'';
+ if(/와이너리|Cellar Door|와인 동굴|시음/i.test(t))return 'wine';
+ if(/그린스톤|포우나무|선물|기념품|공예품 쇼핑/i.test(t))return 'gift';
+ if(/장보기|시장|마트|보급|쇼핑|식품·연료/i.test(t))return 'shop';
+ if(/점심|저녁|아침 식사|체리|연어|크레이피시|버거|파이/i.test(t))return 'food';
+ if(/번지|트레킹|루지|Luge|곤돌라|크루즈|카약|고래 관찰|빙하.*보트|반딧불|Pancake Rocks|별 관측|호숫가 산책/i.test(t))return 'experience';
+ return '';
+};
+export const recLabel=k=>recommendationCategories[k]?.[0]||'';
+function legend(ctx){return '<div class="snu-rec-legend" aria-label="추천 분류 색상">'+Object.entries(recommendationCategories).map(([key,[label,icon]])=>'<span class="snu-rec-tag" data-rec="'+key+'">'+icon+' '+ctx.esc(label)+'</span>').join('')+'</div>'}
+function card(r,ctx,showDate=false){
+ const [date,cat,title,when,detail,price,query,url,priority]=r;const {esc,external,mapURL}=ctx;const [label,emoji]=recommendationCategories[cat];
+ return '<article class="snu-rec-card" data-rec="'+cat+'"><div class="snu-rec-card-head"><span class="snu-rec-tag" data-rec="'+cat+'">'+emoji+' '+esc(label)+'</span><span class="snu-rec-priority">'+esc(priority)+'</span></div><h3>'+esc(title)+'</h3><p class="snu-rec-when">'+(showDate?'<a href="#day/'+(date-12)+'">12/'+date+' 일정</a> · ':'')+esc(when)+'</p><p>'+esc(detail)+'</p><p class="snu-rec-price">'+esc(price)+'</p><div class="actions">'+external('지도',mapURL(query),'btn small')+external('상세·공식 안내',url,'btn small')+(title.includes('마누카꿀')?external('한국 반입·검역 안내','https://iasc.airport.kr/ap_en/1445/subview.do','btn small'):'')+(title.includes('Mt Difficulty')?external('Mt Difficulty 운영시간','https://www.mtdifficulty.nz/cellar-door','btn small'):'')+'</div></article>';
+}
+export function renderDayRecommendations(d,ctx){
+ const rows=recommendationRows.filter(r=>r[0]===Number(d.id.slice(-2)));
+ if(!rows.length)return '';
+ return '<section class="panel snu-rec-section"><div class="snu-rec-heading"><div><span class="small-label">NZ MUST-TRY · RECOMMENDATIONS</span><h2>오늘의 먹거리·체험·쇼핑 추천</h2></div><a class="btn small soft" href="#recommendations">전체 추천</a></div><p class="meta">예약된 일정은 그대로 · 선택 추천은 시간과 상황에 맞춰 기존 일정과 교체</p>'+legend(ctx)+'<div class="snu-rec-grid">'+rows.map(r=>card(r,ctx)).join('')+'</div></section>';
+}
+export function renderRecommendations(filter,ctx){
+ const {esc,heading}=ctx;const active=Object.hasOwn(recommendationCategories,filter)?filter:'all';
+ const rows=recommendationRows.filter(r=>active==='all'||r[1]===active);
+ const keylist=[['all','전체'],...Object.entries(recommendationCategories).map(([k,c])=>[k,c[1]+' '+c[0]])];
+ const links='<nav class="snu-rec-filters" aria-label="추천 분류">'+keylist.map(([k,label])=>'<a href="#recommendations'+(k==='all'?'':'/'+k)+'" class="snu-rec-filter" data-rec="'+k+'" '+(active===k?'aria-current="page"':'')+'>'+esc(label)+'</a>').join('')+'</nav>';
+ const sections=[...new Set(rows.map(r=>r[0]))].map(n=>{
+  const d=ctx.data.days.find(x=>Number(x.id.slice(-2))===n);
+  return '<section class="snu-rec-day"><div class="snu-rec-heading"><h2>12/'+n+' · '+esc(d?.title||'')+'</h2><a class="btn small" href="#day/'+(n-12)+'">하루 일정</a></div><div class="snu-rec-grid">'+rows.filter(r=>r[0]===n).map(r=>card(r,ctx)).join('')+'</div></section>';
+ }).join('');
+ return heading('SOUTH ISLAND MUST-TRY','먹거리·체험·쇼핑 추천','일정에 맞춰 현지에서 먹고 즐기고 구매할 것들을 한곳에 정리했습니다.')+'<section class="panel snu-rec-intro"><h2>이번 여행의 우선순위</h2><p>17일 카와라우 번지, 21일 Akarua 와인, 22일 Rippon, 28일 크레이피시, 29–30일 선물 쇼핑을 우선 추천합니다. 모두 예약 후보이며 기상·영업·체크인에 맞춰 선택하세요.</p><p class="meta">2026.12.12 확인 · NZD 710원 환산은 예산용 · 공식 공개 시작가 및 장보기 예상가는 구분 표기 · 실제 좌석·가격·점포 재고 미확인 · 운전자는 시음하지 않기.</p>'+legend(ctx)+links+'</section>'+sections;
+}
