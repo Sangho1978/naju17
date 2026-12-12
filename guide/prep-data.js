@@ -1757,7 +1757,10 @@ export const prepData = {
       "enQty": "23 g (10 sheets) per pack; confirm count",
       "ingredients": "김(국산) 100% 표시",
       "enIngredients": "100% Korean seaweed (label)",
-      "note": "원포장과 제품명 표시 유지"
+      "note": "원포장과 제품명 표시 유지",
+      "status": "packed",
+      "purpose": "김밥 만들기",
+      "enPurpose": "For making gimbap (rice rolls)"
     },
     {
       "id": "sesame-sachet",
@@ -1767,7 +1770,10 @@ export const prepData = {
       "enQty": "3 mL per sachet; confirm count",
       "ingredients": "참기름 표시 · 상세 원료 미확인",
       "enIngredients": "Sesame oil; full ingredient list not verified",
-      "note": "외포장 또는 성분표가 있으면 함께 지참"
+      "note": "외포장 또는 성분표가 있으면 함께 지참",
+      "status": "packed",
+      "purpose": "비빔밥·김밥·나물 조리",
+      "enPurpose": "Seasoning for rice, gimbap and vegetables"
     },
     {
       "id": "wasabi-soy",
@@ -1777,7 +1783,10 @@ export const prepData = {
       "enQty": "10 g per sachet; confirm count",
       "ingredients": "와사비 혼합 간장 소스 · 상세 원료 미확인",
       "enIngredients": "Wasabi soy sauce; full ingredient list not verified",
-      "note": "성분표 확인 및 신고"
+      "note": "성분표 확인 및 신고",
+      "status": "packed",
+      "purpose": "회·연어를 찍어 먹는 소스",
+      "enPurpose": "Dipping sauce for sashimi or salmon"
     },
     {
       "id": "soy-f3",
@@ -1787,17 +1796,23 @@ export const prepData = {
       "enQty": "250 mL per bottle; confirm count",
       "ingredients": "간장 · 전체 원료 미확인",
       "enIngredients": "Soy sauce; full ingredient list not verified",
-      "note": "기내 액체 제한과 별도로 검역 신고; 원포장 유지"
+      "note": "기내 액체 제한과 별도로 검역 신고; 원포장 유지",
+      "status": "packed",
+      "purpose": "국·볶음·무침 조미",
+      "enPurpose": "Seasoning soups, stir-fries and side dishes"
     },
     {
       "id": "chili-powder",
       "ko": "고춧가루 (소분 용기)",
       "en": "Dried ground red chilli pepper (gochugaru), repacked",
-      "qty": "1통 사진 확인 · 순중량 확인 필요",
-      "enQty": "1 container shown; weigh actual contents",
+      "qty": "100g (소분 1통)",
+      "enQty": "100 g, one repacked container",
       "ingredients": "고춧가루로 표시 · 소분 상태, 원산지/혼합 여부 미확인",
       "enIngredients": "Labeled ground red chilli; source package and other ingredients not verified",
-      "note": "소분품 우선 확인: 원제품 라벨·성분표가 있으면 지참"
+      "note": "소분품 우선 확인: 원제품 라벨·성분표가 있으면 지참",
+      "status": "packed",
+      "purpose": "김치전·국·매운 양념",
+      "enPurpose": "Seasoning pancakes, soups and spicy dishes"
     },
     {
       "id": "kimchi-soup",
@@ -1807,7 +1822,10 @@ export const prepData = {
       "enQty": "2 boxes × 50 g = 100 g (10 sachets)",
       "ingredients": "김치 24.15%, 새우젓, 멸치액젓·멸치추출물, 대두·밀·새우·조개류(바지락) 함유 표시",
       "enIngredients": "24.15% kimchi, salted shrimp, anchovy fish sauce/extract; label declares soy, wheat, shrimp and clam",
-      "note": "수산물 혼합 동결건조 국; 외상자가 열린 사진이 있어 개별 밀봉·원재료 표시 유지. 전체 성분과 현품 상태 확인"
+      "note": "수산물 혼합 동결건조 국; 외상자가 열린 사진이 있어 개별 밀봉·원재료 표시 유지. 전체 성분과 현품 상태 확인",
+      "status": "packed",
+      "purpose": "즉석 김칫국 (식사용)",
+      "enPurpose": "Instant kimchi soup for meals"
     },
     {
       "id": "tuna-240",
@@ -1817,17 +1835,23 @@ export const prepData = {
       "enQty": "240 g per bottle; confirm count",
       "ingredients": "훈연참치추출물 80% 표시 · 전체 성분은 작은 병 라벨 확인",
       "enIngredients": "80% smoked tuna extract (front label); check exact full 240 g label",
-      "note": "수산물 함유 소스 · 500g와 별도 신고"
+      "note": "수산물 함유 소스 · 240g 제품만 반입 예정(500g 제외)",
+      "status": "packed",
+      "purpose": "국·찌개·육수 감칠맛 조미",
+      "enPurpose": "Liquid seasoning for soups and stews"
     },
     {
       "id": "canned-kimchi",
       "ko": "종가 볶음김치 통조림",
       "en": "Jongga canned stir-fried kimchi",
-      "qty": "160g/캔 (고형량 130g) · 총 캔수 확인",
-      "enQty": "160 g per can (130 g drained weight); confirm count",
+      "qty": "160g × 4캔 = 640g (고형량 합계 520g)",
+      "enQty": "4 cans × 160 g = 640 g (520 g drained weight)",
       "ingredients": "볶음김치 · 뒷면 전체 성분 판독 불충분",
       "enIngredients": "Stir-fried kimchi; full ingredients not verified",
-      "note": "젓갈·육류 등 혼합 성분과 보존 상태 확인. 캔 원포장 유지"
+      "note": "젓갈·육류 등 혼합 성분과 보존 상태 확인. 캔 원포장 유지",
+      "status": "packed",
+      "purpose": "밥 반찬·볶음밥·김치전",
+      "enPurpose": "Side dish, fried rice and kimchi pancakes"
     },
     {
       "id": "crab-soup",
@@ -1837,7 +1861,10 @@ export const prepData = {
       "enQty": "50 g per box (5 × 10 g); confirm number of boxes",
       "ingredients": "된장 35.2%, 홍게 3.0% 표시 · 육류·달걀 등은 같은 제조시설 문구, 전체 원재료 면 미확인",
       "enIngredients": "35.2% soybean paste, 3% crab (front label); full ingredients not verified; shared-facility warning is not an ingredient list",
-      "note": "게 함유 동결건조 국 · 외상자 열림, 개별 밀봉 및 전체 성분 확인"
+      "note": "게 함유 동결건조 국 · 외상자 열림, 개별 밀봉 및 전체 성분 확인",
+      "status": "packed",
+      "purpose": "즉석 된장국 (식사용)",
+      "enPurpose": "Instant soybean paste soup for meals"
     },
     {
       "id": "sugar",
@@ -1847,7 +1874,10 @@ export const prepData = {
       "enQty": "400 g per pack; confirm count",
       "ingredients": "하얀설탕 표시",
       "enIngredients": "White sugar (label)",
-      "note": "원포장 및 식품 신고"
+      "note": "원포장 및 식품 신고",
+      "status": "packed",
+      "purpose": "조리·양념용",
+      "enPurpose": "Sweetener for cooking and seasoning"
     },
     {
       "id": "stock-rings",
@@ -1857,17 +1887,153 @@ export const prepData = {
       "enQty": "2 packs × 80 g = 160 g (40 rings)",
       "ingredients": "멸치 15.2%, 디포리 1.3% 표시 · 전체 원료 미확인",
       "enIngredients": "Anchovy 15.2%, dried herring (dipori) 1.3% as labeled; full ingredients not verified",
-      "note": "수산물 함유 고형 육수 조미료 · 원재료 표기 유지"
+      "note": "수산물 함유 고형 육수 조미료 · 원재료 표기 유지",
+      "status": "packed",
+      "purpose": "국·찌개·국수 육수 만들기",
+      "enPurpose": "Making broth for soups, stews and noodles"
     },
     {
-      "id": "tuna-500",
-      "ko": "동원 참치액 진 500g",
-      "en": "Dongwon Tuna Fish Sauce Original (Jin), 500 g",
-      "qty": "500g/병 · 총 병수 확인",
-      "enQty": "500 g per bottle; confirm count",
-      "ingredients": "살균 소스, 훈연참치추출물 80%, 참치엑기스, 다시마육수, 표고버섯엑기스, 마늘엑기스, 대두·밀 함유 표시",
-      "enIngredients": "Pasteurised fish-based sauce; smoked tuna extract 80%, tuna extract, kelp stock, shiitake and garlic extracts; soy and wheat declared",
-      "note": "개봉 후 냉장 또는 빠른 사용 표시. 240g와 별도 신고"
+      "id": "ramen-neoguri",
+      "ko": "농심 얼큰한 너구리",
+      "en": "Nongshim Spicy Neoguri instant noodles",
+      "qty": "5봉 (120g/봉 기준, 포장 확인)",
+      "enQty": "5 packs (120 g each, check label)",
+      "ingredients": "기존 검토 라벨 쇠고기·계란 표시. 현재 포장 원료·함량 확인 필요",
+      "enIngredients": "Previously reviewed label lists beef and egg; exact package and percentages unverified",
+      "note": "육류·계란 조건 확인; 반입 승인 아님",
+      "status": "packed",
+      "purpose": "간편한 점심·저녁 식사",
+      "enPurpose": "Quick lunch or dinner"
+    },
+    {
+      "id": "ramen-ojingeo",
+      "ko": "농심 오징어짬뽕",
+      "en": "Nongshim Squid Jjamppong instant noodles",
+      "qty": "5봉 (124g/봉 기준, 포장 확인)",
+      "enQty": "5 packs (124 g each, check label)",
+      "ingredients": "기존 검토 라벨 돼지고기·쇠고기·계란 표시. 실제 포장 확인",
+      "enIngredients": "Previously reviewed label lists pork, beef and egg; verify exact packet and percentages",
+      "note": "육류·계란 성분 때문에 우선 검역 확인",
+      "status": "packed",
+      "purpose": "간편한 점심·저녁 식사",
+      "enPurpose": "Quick lunch or dinner"
+    },
+    {
+      "id": "ramen-jin",
+      "ko": "오뚜기 진라면",
+      "en": "Ottogi Jin Ramen instant noodles",
+      "qty": "4봉 · 맛 종류 및 중량 확인",
+      "enQty": "4 packs; verify flavour and weight",
+      "ingredients": "맛 종류(순한맛/매운맛) 및 전체 성분 미확인",
+      "enIngredients": "Exact flavour and ingredients not verified",
+      "note": "스프의 육류·계란·꿀 등 혼합 원료 확인; 반입 승인 아님",
+      "status": "packed",
+      "purpose": "간편한 점심·저녁 식사",
+      "enPurpose": "Quick lunch or dinner"
+    },
+    {
+      "id": "rice-cooked",
+      "ko": "햇반(즉석밥)",
+      "en": "Cooked instant rice",
+      "qty": "7개 · 개별 중량 확인",
+      "enQty": "7 packs; verify package weight",
+      "ingredients": "흰밥 기준 계획 · 실제 제품 확인",
+      "enIngredients": "Plain cooked rice planned; verify actual product label",
+      "note": "실제 수량 확인",
+      "status": "packed",
+      "purpose": "캠퍼밴 간편 식사·밥",
+      "enPurpose": "Ready-to-heat rice for campervan meals"
+    },
+    {
+      "id": "wakame",
+      "ko": "오뚜기 옛날 자른 미역",
+      "en": "Ottogi dried cut seaweed (wakame)",
+      "qty": "50g 구매 · 휴대 여부 확인",
+      "enQty": "50 g purchased; confirm whether carried",
+      "ingredients": "건조 미역",
+      "enIngredients": "Dried seaweed; check label",
+      "note": "원포장 유지",
+      "status": "purchased",
+      "purpose": "미역국 끓이기",
+      "enPurpose": "For making seaweed soup"
+    },
+    {
+      "id": "ssamjang",
+      "ko": "순창 쌈장 골드",
+      "en": "Sunchang Gold seasoned soybean paste (ssamjang)",
+      "qty": "170g × 2 = 340g 구매 · 휴대 여부 확인",
+      "enQty": "2 × 170 g = 340 g purchased; confirm whether carried",
+      "ingredients": "쌈장; 상세 원료 확인",
+      "enIngredients": "Seasoned soybean paste; verify complete ingredients",
+      "note": "혼합 원료 확인",
+      "status": "purchased",
+      "purpose": "고기·채소 쌈용 양념",
+      "enPurpose": "Dipping paste for grilled food and vegetables"
+    },
+    {
+      "id": "pancake-mix",
+      "ko": "오뚜기 부침가루",
+      "en": "Ottogi Korean pancake mix",
+      "qty": "500g 구매 · 휴대 여부 확인",
+      "enQty": "500 g purchased; confirm whether carried",
+      "ingredients": "부침용 가루; 상세 원료 확인",
+      "enIngredients": "Flour mix; verify ingredient label",
+      "note": "계란·동물 유래 혼합 성분 확인",
+      "status": "purchased",
+      "purpose": "김치전·감자전·호박전",
+      "enPurpose": "For making Korean savoury pancakes"
+    },
+    {
+      "id": "wheat-noodles",
+      "ko": "오뚜기 옛날국수 중면",
+      "en": "Ottogi dried wheat noodles",
+      "qty": "700g 구매 · 휴대 여부 확인",
+      "enQty": "700 g purchased; confirm whether carried",
+      "ingredients": "건조 국수; 상세 원료 확인",
+      "enIngredients": "Dried noodles; verify label",
+      "note": "원포장 유지",
+      "status": "purchased",
+      "purpose": "잔치국수 등 면 요리",
+      "enPurpose": "For making noodle dishes"
+    },
+    {
+      "id": "black-pepper",
+      "ko": "오뚜기 순후추",
+      "en": "Ottogi ground black pepper",
+      "qty": "20g 구매 · 휴대 여부 확인",
+      "enQty": "20 g purchased; confirm whether carried",
+      "ingredients": "분쇄 후추; 라벨 확인",
+      "enIngredients": "Ground pepper; verify label",
+      "note": "향신료도 신고",
+      "status": "purchased",
+      "purpose": "국·고기 요리 조미",
+      "enPurpose": "Seasoning soups and grilled meat"
+    },
+    {
+      "id": "herb-salt",
+      "ko": "백설 허브맛솔트",
+      "en": "Beksul herb seasoning salt",
+      "qty": "50g 구매 · 휴대 여부 확인",
+      "enQty": "50 g purchased; confirm whether carried",
+      "ingredients": "혼합 조미 소금; 상세 원료 확인",
+      "enIngredients": "Seasoned salt with herbs; verify full ingredient list",
+      "note": "혼합 육류·씨앗 성분 확인",
+      "status": "purchased",
+      "purpose": "고기·채소 구이 조미",
+      "enPurpose": "Seasoning grilled meat and vegetables"
+    },
+    {
+      "id": "himalayan-salt",
+      "ko": "히말라야 눈꽃소금",
+      "en": "Himalayan salt",
+      "qty": "160g 구매 · 휴대 여부 확인",
+      "enQty": "160 g purchased; confirm whether carried",
+      "ingredients": "소금; 라벨 확인",
+      "enIngredients": "Salt; verify label",
+      "note": "식품 신고",
+      "status": "purchased",
+      "purpose": "일반 조리용 소금",
+      "enPurpose": "Cooking salt"
     }
   ],
   "carryFoods": [
@@ -3627,7 +3793,7 @@ export const prepData = {
       "confidence": "절차·과거 경험 참고"
     }
   ],
-  "englishFoodList": "FOOD DECLARATION LIST — New Zealand (12 Dec 2026)\nFood items intended to be carried; actual counts and net weights must be checked before inspection. All food will be declared. Original labels will be presented where available. This is a supporting list, not a clearance permit.\n\n1. Haeuirak double-roasted seaweed sheets (gimbap nori)\nQuantity: 23 g (10 sheets) per pack; confirm count\nIngredients: 100% Korean seaweed (label)\n\n2. Sesame oil sachets\nQuantity: 3 mL per sachet; confirm count\nIngredients: Sesame oil; full ingredient list not verified\n\n3. Um Tree wasabi soy sauce sachets\nQuantity: 10 g per sachet; confirm count\nIngredients: Wasabi soy sauce; full ingredient list not verified\n\n4. Sempio Jin soy sauce Gold F3\nQuantity: 250 mL per bottle; confirm count\nIngredients: Soy sauce; full ingredient list not verified\n\n5. Dried ground red chilli pepper (gochugaru), repacked\nQuantity: 1 container shown; weigh actual contents\nIngredients: Labeled ground red chilli; source package and other ingredients not verified\n\n6. Yechannwon freeze-dried kimchi soup\nQuantity: 2 boxes × 50 g = 100 g (10 sachets)\nIngredients: 24.15% kimchi, salted shrimp, anchovy fish sauce/extract; label declares soy, wheat, shrimp and clam\n\n7. Dongwon Tuna Fish Sauce Original (Jin), 240 g\nQuantity: 240 g per bottle; confirm count\nIngredients: 80% smoked tuna extract (front label); check exact full 240 g label\n\n8. Jongga canned stir-fried kimchi\nQuantity: 160 g per can (130 g drained weight); confirm count\nIngredients: Stir-fried kimchi; full ingredients not verified\n\n9. Sing Song freeze-dried soybean paste soup with crab\nQuantity: 50 g per box (5 × 10 g); confirm number of boxes\nIngredients: 35.2% soybean paste, 3% crab (front label); full ingredients not verified; shared-facility warning is not an ingredient list\n\n10. Beksul white sugar\nQuantity: 400 g per pack; confirm count\nIngredients: White sugar (label)\n\n11. Beksul anchovy and dried herring stock rings (broth seasoning)\nQuantity: 2 packs × 80 g = 160 g (40 rings)\nIngredients: Anchovy 15.2%, dried herring (dipori) 1.3% as labeled; full ingredients not verified\n\n12. Dongwon Tuna Fish Sauce Original (Jin), 500 g\nQuantity: 500 g per bottle; confirm count\nIngredients: Pasteurised fish-based sauce; smoked tuna extract 80%, tuna extract, kelp stock, shiitake and garlic extracts; soy and wheat declared\n\nOTHER ITEMS: Add all additional packed foods, including any noodles, rice and seasonings, with exact quantities and ingredients. Do not claim no meat, egg or honey without verifying the ingredient labels.",
+  "englishFoodList": "FOOD DECLARATION WORKSHEET — New Zealand (12 Dec 2026)\nFor personal consumption during a campervan trip. Not for sale. All food actually carried must be declared. This is an inspection aid, not a clearance permit. Verify package counts and ingredients before presenting.\n\nA. INTENDED FOOD — CONFIRM UNKNOWN PACKAGE COUNTS (15 types)\n1. Haeuirak double-roasted seaweed sheets (gimbap nori)\nQuantity: 23 g (10 sheets) per pack; confirm count\nPurpose: For making gimbap (rice rolls)\nIngredients: 100% Korean seaweed (label)\n\n2. Sesame oil sachets\nQuantity: 3 mL per sachet; confirm count\nPurpose: Seasoning for rice, gimbap and vegetables\nIngredients: Sesame oil; full ingredient list not verified\n\n3. Um Tree wasabi soy sauce sachets\nQuantity: 10 g per sachet; confirm count\nPurpose: Dipping sauce for sashimi or salmon\nIngredients: Wasabi soy sauce; full ingredient list not verified\n\n4. Sempio Jin soy sauce Gold F3\nQuantity: 250 mL per bottle; confirm count\nPurpose: Seasoning soups, stir-fries and side dishes\nIngredients: Soy sauce; full ingredient list not verified\n\n5. Dried ground red chilli pepper (gochugaru), repacked\nQuantity: 100 g, one repacked container\nPurpose: Seasoning pancakes, soups and spicy dishes\nIngredients: Labeled ground red chilli; source package and other ingredients not verified\n\n6. Yechannwon freeze-dried kimchi soup\nQuantity: 2 boxes × 50 g = 100 g (10 sachets)\nPurpose: Instant kimchi soup for meals\nIngredients: 24.15% kimchi, salted shrimp, anchovy fish sauce/extract; label declares soy, wheat, shrimp and clam\n\n7. Dongwon Tuna Fish Sauce Original (Jin), 240 g\nQuantity: 240 g per bottle; confirm count\nPurpose: Liquid seasoning for soups and stews\nIngredients: 80% smoked tuna extract (front label); check exact full 240 g label\n\n8. Jongga canned stir-fried kimchi\nQuantity: 4 cans × 160 g = 640 g (520 g drained weight)\nPurpose: Side dish, fried rice and kimchi pancakes\nIngredients: Stir-fried kimchi; full ingredients not verified\n\n9. Sing Song freeze-dried soybean paste soup with crab\nQuantity: 50 g per box (5 × 10 g); confirm number of boxes\nPurpose: Instant soybean paste soup for meals\nIngredients: 35.2% soybean paste, 3% crab (front label); full ingredients not verified; shared-facility warning is not an ingredient list\n\n10. Beksul white sugar\nQuantity: 400 g per pack; confirm count\nPurpose: Sweetener for cooking and seasoning\nIngredients: White sugar (label)\n\n11. Beksul anchovy and dried herring stock rings (broth seasoning)\nQuantity: 2 packs × 80 g = 160 g (40 rings)\nPurpose: Making broth for soups, stews and noodles\nIngredients: Anchovy 15.2%, dried herring (dipori) 1.3% as labeled; full ingredients not verified\n\n12. Nongshim Spicy Neoguri instant noodles\nQuantity: 5 packs (120 g each, check label)\nPurpose: Quick lunch or dinner\nIngredients: Previously reviewed label lists beef and egg; exact package and percentages unverified\n\n13. Nongshim Squid Jjamppong instant noodles\nQuantity: 5 packs (124 g each, check label)\nPurpose: Quick lunch or dinner\nIngredients: Previously reviewed label lists pork, beef and egg; verify exact packet and percentages\n\n14. Ottogi Jin Ramen instant noodles\nQuantity: 4 packs; verify flavour and weight\nPurpose: Quick lunch or dinner\nIngredients: Exact flavour and ingredients not verified\n\n15. Cooked instant rice\nQuantity: 7 packs; verify package weight\nPurpose: Ready-to-heat rice for campervan meals\nIngredients: Plain cooked rice planned; verify actual product label\n\nB. PURCHASED — INCLUDE ONLY IF ACTUALLY CARRIED (7 types)\n1. Ottogi dried cut seaweed (wakame)\nQuantity: 50 g purchased; confirm whether carried\nPurpose: For making seaweed soup\nIngredients: Dried seaweed; check label\n\n2. Sunchang Gold seasoned soybean paste (ssamjang)\nQuantity: 2 × 170 g = 340 g purchased; confirm whether carried\nPurpose: Dipping paste for grilled food and vegetables\nIngredients: Seasoned soybean paste; verify complete ingredients\n\n3. Ottogi Korean pancake mix\nQuantity: 500 g purchased; confirm whether carried\nPurpose: For making Korean savoury pancakes\nIngredients: Flour mix; verify ingredient label\n\n4. Ottogi dried wheat noodles\nQuantity: 700 g purchased; confirm whether carried\nPurpose: For making noodle dishes\nIngredients: Dried noodles; verify label\n\n5. Ottogi ground black pepper\nQuantity: 20 g purchased; confirm whether carried\nPurpose: Seasoning soups and grilled meat\nIngredients: Ground pepper; verify label\n\n6. Beksul herb seasoning salt\nQuantity: 50 g purchased; confirm whether carried\nPurpose: Seasoning grilled meat and vegetables\nIngredients: Seasoned salt with herbs; verify full ingredient list\n\n7. Himalayan salt\nQuantity: 160 g purchased; confirm whether carried\nPurpose: Cooking salt\nIngredients: Salt; verify label\n\nInstant noodles: 14 packs (5 Neoguri, 5 Squid Jjamppong, 4 Jin Ramen). Cooked rice: 7 packs. Remove any food not carried and add any other food packed. Do not claim an item is free of meat, egg or honey without checking the exact label.",
   "riceScenarios": [
     {
       "label": "현재 혼합 식단",
