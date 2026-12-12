@@ -1747,6 +1747,129 @@ export const prepData = {
       "note": "원하는 과자·견과류·에너지바 등. 일률적으로 큰 박스를 구매하지 않기."
     }
   ],
+  "packedFoodUpdated": "2026-12-12",
+  "packedFoods": [
+    {
+      "id": "gim-roll",
+      "ko": "해의락 두 번 구운 김밥김",
+      "en": "Haeuirak double-roasted seaweed sheets (gimbap nori)",
+      "qty": "23g (전장 10매)/봉 · 총 봉수 확인",
+      "enQty": "23 g (10 sheets) per pack; confirm count",
+      "ingredients": "김(국산) 100% 표시",
+      "enIngredients": "100% Korean seaweed (label)",
+      "note": "원포장과 제품명 표시 유지"
+    },
+    {
+      "id": "sesame-sachet",
+      "ko": "참기름 소포장",
+      "en": "Sesame oil sachets",
+      "qty": "3mL/포 · 총 개수 확인",
+      "enQty": "3 mL per sachet; confirm count",
+      "ingredients": "참기름 표시 · 상세 원료 미확인",
+      "enIngredients": "Sesame oil; full ingredient list not verified",
+      "note": "외포장 또는 성분표가 있으면 함께 지참"
+    },
+    {
+      "id": "wasabi-soy",
+      "ko": "움트리 와사비 믹스 간장",
+      "en": "Um Tree wasabi soy sauce sachets",
+      "qty": "10g/포 · 총 개수 확인",
+      "enQty": "10 g per sachet; confirm count",
+      "ingredients": "와사비 혼합 간장 소스 · 상세 원료 미확인",
+      "enIngredients": "Wasabi soy sauce; full ingredient list not verified",
+      "note": "성분표 확인 및 신고"
+    },
+    {
+      "id": "soy-f3",
+      "ko": "샘표 진간장 금F3",
+      "en": "Sempio Jin soy sauce Gold F3",
+      "qty": "250mL/병 · 총 병수 확인",
+      "enQty": "250 mL per bottle; confirm count",
+      "ingredients": "간장 · 전체 원료 미확인",
+      "enIngredients": "Soy sauce; full ingredient list not verified",
+      "note": "기내 액체 제한과 별도로 검역 신고; 원포장 유지"
+    },
+    {
+      "id": "chili-powder",
+      "ko": "고춧가루 (소분 용기)",
+      "en": "Dried ground red chilli pepper (gochugaru), repacked",
+      "qty": "1통 사진 확인 · 순중량 확인 필요",
+      "enQty": "1 container shown; weigh actual contents",
+      "ingredients": "고춧가루로 표시 · 소분 상태, 원산지/혼합 여부 미확인",
+      "enIngredients": "Labeled ground red chilli; source package and other ingredients not verified",
+      "note": "소분품 우선 확인: 원제품 라벨·성분표가 있으면 지참"
+    },
+    {
+      "id": "kimchi-soup",
+      "ko": "예찬원 동결건조 김칫국",
+      "en": "Yechannwon freeze-dried kimchi soup",
+      "qty": "50g × 2상자 = 100g (10개입)",
+      "enQty": "2 boxes × 50 g = 100 g (10 sachets)",
+      "ingredients": "김치 24.15%, 새우젓, 멸치액젓·멸치추출물, 대두·밀·새우·조개류(바지락) 함유 표시",
+      "enIngredients": "24.15% kimchi, salted shrimp, anchovy fish sauce/extract; label declares soy, wheat, shrimp and clam",
+      "note": "수산물 혼합 동결건조 국; 외상자가 열린 사진이 있어 개별 밀봉·원재료 표시 유지. 전체 성분과 현품 상태 확인"
+    },
+    {
+      "id": "tuna-240",
+      "ko": "동원 참치액 진 240g",
+      "en": "Dongwon Tuna Fish Sauce Original (Jin), 240 g",
+      "qty": "240g/병 · 총 병수 확인",
+      "enQty": "240 g per bottle; confirm count",
+      "ingredients": "훈연참치추출물 80% 표시 · 전체 성분은 작은 병 라벨 확인",
+      "enIngredients": "80% smoked tuna extract (front label); check exact full 240 g label",
+      "note": "수산물 함유 소스 · 500g와 별도 신고"
+    },
+    {
+      "id": "canned-kimchi",
+      "ko": "종가 볶음김치 통조림",
+      "en": "Jongga canned stir-fried kimchi",
+      "qty": "160g/캔 (고형량 130g) · 총 캔수 확인",
+      "enQty": "160 g per can (130 g drained weight); confirm count",
+      "ingredients": "볶음김치 · 뒷면 전체 성분 판독 불충분",
+      "enIngredients": "Stir-fried kimchi; full ingredients not verified",
+      "note": "젓갈·육류 등 혼합 성분과 보존 상태 확인. 캔 원포장 유지"
+    },
+    {
+      "id": "crab-soup",
+      "ko": "신송 맛있게 칼칼한 홍게된장국",
+      "en": "Sing Song freeze-dried soybean paste soup with crab",
+      "qty": "50g/상자 (10g × 5포) · 총 상자수 확인",
+      "enQty": "50 g per box (5 × 10 g); confirm number of boxes",
+      "ingredients": "된장 35.2%, 홍게 3.0% 표시 · 육류·달걀 등은 같은 제조시설 문구, 전체 원재료 면 미확인",
+      "enIngredients": "35.2% soybean paste, 3% crab (front label); full ingredients not verified; shared-facility warning is not an ingredient list",
+      "note": "게 함유 동결건조 국 · 외상자 열림, 개별 밀봉 및 전체 성분 확인"
+    },
+    {
+      "id": "sugar",
+      "ko": "백설 하얀설탕",
+      "en": "Beksul white sugar",
+      "qty": "400g/봉 · 총 봉수 확인",
+      "enQty": "400 g per pack; confirm count",
+      "ingredients": "하얀설탕 표시",
+      "enIngredients": "White sugar (label)",
+      "note": "원포장 및 식품 신고"
+    },
+    {
+      "id": "stock-rings",
+      "ko": "백설 육수에는 1분링 멸치디포리",
+      "en": "Beksul anchovy and dried herring stock rings (broth seasoning)",
+      "qty": "80g × 2봉 = 160g (40개입)",
+      "enQty": "2 packs × 80 g = 160 g (40 rings)",
+      "ingredients": "멸치 15.2%, 디포리 1.3% 표시 · 전체 원료 미확인",
+      "enIngredients": "Anchovy 15.2%, dried herring (dipori) 1.3% as labeled; full ingredients not verified",
+      "note": "수산물 함유 고형 육수 조미료 · 원재료 표기 유지"
+    },
+    {
+      "id": "tuna-500",
+      "ko": "동원 참치액 진 500g",
+      "en": "Dongwon Tuna Fish Sauce Original (Jin), 500 g",
+      "qty": "500g/병 · 총 병수 확인",
+      "enQty": "500 g per bottle; confirm count",
+      "ingredients": "살균 소스, 훈연참치추출물 80%, 참치엑기스, 다시마육수, 표고버섯엑기스, 마늘엑기스, 대두·밀 함유 표시",
+      "enIngredients": "Pasteurised fish-based sauce; smoked tuna extract 80%, tuna extract, kelp stock, shiitake and garlic extracts; soy and wheat declared",
+      "note": "개봉 후 냉장 또는 빠른 사용 표시. 240g와 별도 신고"
+    }
+  ],
   "carryFoods": [
     {
       "id": "neoguri",
@@ -3504,7 +3627,7 @@ export const prepData = {
       "confidence": "절차·과거 경험 참고"
     }
   ],
-  "englishFoodList": "FOOD DECLARATION WORKSHEET — edit to match the items actually packed.\n\nItem / exact brand: ______\nQuantity and net weight: ______\nCountry of manufacture: ______\nIngredients (including meat, egg, honey): ______\nStorage: shelf-stable / refrigerated / other: ______\nOriginal package and ingredient label attached: ______\n\nRepeat for every food item. This worksheet is not a permit. Declare all food on the NZTD.\n\nCandidate only — not confirmed packed:\nNongshim Neoguri Spicy 120g (Korean domestic): label lists beef and egg. Percentages unconfirmed.\nNongshim Ojingeo Jjambbong 124g (Korean domestic): label lists pork, beef and egg. Percentages unconfirmed.\nSeafood ramen: exact brand and ingredients not yet identified.\n\nDo not write seafood only or no meat unless the actual ingredient label supports it.",
+  "englishFoodList": "FOOD DECLARATION LIST — New Zealand (12 Dec 2026)\nFood items intended to be carried; actual counts and net weights must be checked before inspection. All food will be declared. Original labels will be presented where available. This is a supporting list, not a clearance permit.\n\n1. Haeuirak double-roasted seaweed sheets (gimbap nori)\nQuantity: 23 g (10 sheets) per pack; confirm count\nIngredients: 100% Korean seaweed (label)\n\n2. Sesame oil sachets\nQuantity: 3 mL per sachet; confirm count\nIngredients: Sesame oil; full ingredient list not verified\n\n3. Um Tree wasabi soy sauce sachets\nQuantity: 10 g per sachet; confirm count\nIngredients: Wasabi soy sauce; full ingredient list not verified\n\n4. Sempio Jin soy sauce Gold F3\nQuantity: 250 mL per bottle; confirm count\nIngredients: Soy sauce; full ingredient list not verified\n\n5. Dried ground red chilli pepper (gochugaru), repacked\nQuantity: 1 container shown; weigh actual contents\nIngredients: Labeled ground red chilli; source package and other ingredients not verified\n\n6. Yechannwon freeze-dried kimchi soup\nQuantity: 2 boxes × 50 g = 100 g (10 sachets)\nIngredients: 24.15% kimchi, salted shrimp, anchovy fish sauce/extract; label declares soy, wheat, shrimp and clam\n\n7. Dongwon Tuna Fish Sauce Original (Jin), 240 g\nQuantity: 240 g per bottle; confirm count\nIngredients: 80% smoked tuna extract (front label); check exact full 240 g label\n\n8. Jongga canned stir-fried kimchi\nQuantity: 160 g per can (130 g drained weight); confirm count\nIngredients: Stir-fried kimchi; full ingredients not verified\n\n9. Sing Song freeze-dried soybean paste soup with crab\nQuantity: 50 g per box (5 × 10 g); confirm number of boxes\nIngredients: 35.2% soybean paste, 3% crab (front label); full ingredients not verified; shared-facility warning is not an ingredient list\n\n10. Beksul white sugar\nQuantity: 400 g per pack; confirm count\nIngredients: White sugar (label)\n\n11. Beksul anchovy and dried herring stock rings (broth seasoning)\nQuantity: 2 packs × 80 g = 160 g (40 rings)\nIngredients: Anchovy 15.2%, dried herring (dipori) 1.3% as labeled; full ingredients not verified\n\n12. Dongwon Tuna Fish Sauce Original (Jin), 500 g\nQuantity: 500 g per bottle; confirm count\nIngredients: Pasteurised fish-based sauce; smoked tuna extract 80%, tuna extract, kelp stock, shiitake and garlic extracts; soy and wheat declared\n\nOTHER ITEMS: Add all additional packed foods, including any noodles, rice and seasonings, with exact quantities and ingredients. Do not claim no meat, egg or honey without verifying the ingredient labels.",
   "riceScenarios": [
     {
       "label": "현재 혼합 식단",
