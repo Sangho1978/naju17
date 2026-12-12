@@ -117,3 +117,75 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .mobile-nav a.nav-priority[aria-current]{background:#2858ba;color:#fff}
 .mobile-nav a.nav-priority[aria-current]:before{background:#adc9ff}
 @media(max-width:380px){.mobile-nav a{font-size:.7rem}}
+
+/* v47.5: Expense view only — no fixed-width tables or clipped action columns. */
+body[data-view="budget"] #app { min-width:0; overflow-wrap:anywhere; }
+body[data-view="budget"] #app > .panel { margin:0 0 16px; }
+body[data-view="budget"] .budget-cards,
+body[data-view="budget"] .budget-person-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:10px; min-width:0;
+}
+body[data-view="budget"] .budget-card,
+body[data-view="budget"] .budget-person {
+  min-width:0; border:1px solid var(--line); border-radius:12px; padding:13px; display:grid; gap:8px; align-content:start;
+}
+body[data-view="budget"] .budget-card-head {
+  display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px;
+}
+body[data-view="budget"] .budget-card-title { flex:1 1 155px; min-width:0; font-size:1rem; line-height:1.45; }
+body[data-view="budget"] .budget-card-amount { max-width:100%; font-size:1.02rem; text-align:right; font-variant-numeric:tabular-nums; }
+body[data-view="budget"] .budget-card-meta { display:flex; flex-wrap:wrap; gap:3px 12px; align-items:baseline; color:var(--muted); font-size:.79rem; line-height:1.5; }
+body[data-view="budget"] .budget-card-meta span { min-width:0; max-width:100%; }
+body[data-view="budget"] .budget-card-meta b { color:inherit; font-weight:650; }
+body[data-view="budget"] .budget-note-disclosure { min-width:0; border-top:1px solid var(--line); padding-top:5px; font-size:.84rem; }
+body[data-view="budget"] .budget-note-disclosure summary { cursor:pointer; min-height:36px; padding:6px 0; color:inherit; }
+body[data-view="budget"] .budget-note-disclosure p { margin:5px 0 3px; white-space:pre-wrap; color:var(--muted); line-height:1.65; overflow-wrap:anywhere; }
+body[data-view="budget"] .budget-card-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+body[data-view="budget"] .budget-card-actions .btn { min-height:44px; min-width:64px; white-space:normal; }
+body[data-view="budget"] .budget-card-actions .meta { font-size:.73rem; order:-1; margin-right:auto; }
+body[data-view="budget"] .budget-settlement { margin:8px 0 12px; }
+body[data-view="budget"] .budget-settlement-total { display:block; margin-bottom:9px; }
+body[data-view="budget"] .budget-person-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); }
+body[data-view="budget"] .budget-person h4 { margin:0; }
+body[data-view="budget"] .budget-person-values, body[data-view="budget"] .budget-summary-list { margin:0; min-width:0; }
+body[data-view="budget"] .budget-person-values > div,
+body[data-view="budget"] .budget-summary-list > div {
+  display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:3px 12px; padding:7px 0;
+}
+body[data-view="budget"] .budget-person-values dt { font-size:.84rem; color:var(--muted); }
+body[data-view="budget"] .budget-person-values dd,
+body[data-view="budget"] .budget-summary-list dd { margin:0 0 0 auto; min-width:0; max-width:100%; text-align:right; font-weight:650; }
+body[data-view="budget"] .budget-net { border-top:1px solid var(--line); font-weight:750; }
+body[data-view="budget"] .budget-net dt { color:inherit; font-weight:750; }
+body[data-view="budget"] .budget-summary-list > div+div { border-top:1px solid var(--line); }
+body[data-view="budget"] .budget-summary-list dt { min-width:0; flex:1 1 105px; font-weight:600; }
+body[data-view="budget"] .budget-summary-list dd { flex:0 1 auto; }
+body[data-view="budget"] .budget-group { min-width:0; }
+body[data-view="budget"] .stat-card { min-width:0; }
+body[data-view="budget"] .stat-card .amount { white-space:normal; overflow-wrap:anywhere; line-height:1.4; }
+body[data-view="budget"] .form-grid label, body[data-view="budget"] .form-grid .actions { min-width:0; max-width:100%; }
+body[data-view="budget"] .form-grid input, body[data-view="budget"] .form-grid select { width:100%; min-width:0; max-width:100%; }
+body[data-view="budget"] .form-grid .btn { max-width:100%; white-space:normal; }
+body[data-view="budget"] .section-heading { flex-wrap:wrap; }
+body[data-view="budget"] .section-heading .legacy-button { max-width:100%; white-space:normal; }
+@media(max-width:760px){
+  body[data-view="budget"] #app { padding-inline:12px; }
+  body[data-view="budget"] #app > .panel { padding:14px; }
+  body[data-view="budget"] #app > .panel h2 { font-size:1.18rem; margin-bottom:12px; }
+  body[data-view="budget"] .budget-cards, body[data-view="budget"] .budget-person-grid { grid-template-columns:minmax(0,1fr); }
+  body[data-view="budget"] .budget-card, body[data-view="budget"] .budget-person { padding:12px; }
+  body[data-view="budget"] .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  body[data-view="budget"] .form-grid .actions { align-self:end; }
+  body[data-view="budget"] .form-grid .btn { width:100%; justify-self:stretch; }
+  body[data-view="budget"] .form-grid label:has(input[type="date"]) { grid-column:1/-1; }
+  body[data-view="budget"] .stat-card .amount { font-size:1.2rem; }
+}
+@media(max-width:360px){
+  body[data-view="budget"] .form-grid { grid-template-columns:minmax(0,1fr); }
+  body[data-view="budget"] .budget-card-title { flex-basis:100%; }
+  body[data-view="budget"] .budget-card-amount { text-align:left; }
+}
+@media print {
+  body[data-view="budget"] .budget-card, body[data-view="budget"] .budget-person { break-inside:avoid; }
+  body[data-view="budget"] .budget-card-actions { display:none; }
+}
