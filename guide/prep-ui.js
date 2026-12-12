@@ -1,4 +1,4 @@
-import { prepData } from './prep-data.js?v=47.1';
+import { prepData } from './prep-data.js?v=47.2';
 import {renderMealPlanner,bindMealPlanner} from './meal-planner.js?v=47.0';
 
 import {renderMarkets} from './roadbook-ui.js?v=46.0';
@@ -170,7 +170,7 @@ function shops(ctx) {
 function carryFoods(ctx) {
   const e = ctx.esc, rows = arr(prepData.carryFoods);
   return sectionTitle('기존 반입 후보·공식 조건 (참고)', '상업용 포장이나 통과 후기만으로 모든 제품이 허용되는 것은 아닙니다. 현재 제품의 원료와 가공 상태를 확인하세요.') +
-    '<div class="prep-scope-note"><b>이번 라면 검토 범위</b><p>국내 판매 봉지 제품을 기준으로, 너구리는 얼큰한너구리 120g·오징어짬뽕은 124g을 잠정 대조했습니다. 실제 포장이 다르거나 해물라면의 정확한 상품이 정해지면 원재료부터 다시 확인합니다. 아래 표시는 준비 방향이며 모든 제품의 반입 가능 여부가 확정됐다는 뜻은 아닙니다.</p></div>' +
+    '<div class="prep-scope-note"><b>이번 라면 검토 범위</b><p>국내 판매 봉지 제품을 기준으로, 너구리는 얼큰한너구리 120g·오징어짬뽕은 124g을 잠정 대조했습니다. 실제 포장이 다르거나 진라면은 맛 종류와 정확한 상품 원재료를 확인합니다. 아래 표시는 준비 방향이며 모든 제품의 반입 가능 여부가 확정됐다는 뜻은 아닙니다.</p></div>' +
     '<div class="prep-decision-key" aria-label="준비 방향">' + Object.values(DECISIONS).map(([label, tone]) =>
       '<span class="prep-badge prep-' + tone + '">' + label + '</span>').join('') + '</div>' +
     '<div class="prep-food-grid">' + rows.map(item => {
@@ -191,10 +191,12 @@ function carryFoods(ctx) {
 function packedFoodList(ctx) {
   const rows=arr(prepData.packedFoods), e=ctx.esc;
   if(!rows.length)return '';
-  return sectionTitle('실제 한국 반입 예정 식품 '+rows.length+'종', '2026-12-12 사진 확인 · 신고용 목록. 사진에 보이는 포장 용량과 확인된 수량 기준이며, 미확인 총수량은 출발 전 확인하세요.')+
-    '<div class="prep-scope-note"><b>모두 NZTD 식품 신고 대상 · 반입 승인 아님</b><p>고춧가루 소분품, 수산물 함유 국·육수·소스, 통조림 등은 원재료와 실제 포장 상태를 검역관에게 보여주세요. 같은 제조시설 표시와 실제 원료는 구별합니다.</p></div>'+
-    '<div class="prep-table-scroll" role="region" aria-label="실제 반입 예정 식품 목록" tabindex="0"><table class="prep-price-table"><thead><tr><th>한국어 / 영어 제품명</th><th>용량·수량</th><th>확인된 원료·검역 참고</th></tr></thead><tbody>'+
-    rows.map(r=>'<tr><th scope="row"><b>'+e(r.ko)+'</b><span>'+e(r.en)+'</span></th><td>'+e(r.qty)+'</td><td>'+e(r.ingredients)+'<p class="meta">'+e(r.note)+'</p></td></tr>').join('')+'</tbody></table></div>';
+  const group=(title,items,note)=>sectionTitle(title+' '+items.length+'종',note)+
+    '<div class="prep-table-scroll" role="region" aria-label="'+e(title)+'" tabindex="0"><table class="prep-price-table"><thead><tr><th>한국어 / 영어 제품명</th><th>용량·수량</th><th>용도 / Purpose</th><th>확인된 원료·검역 참고</th></tr></thead><tbody>'+
+    items.map(r=>'<tr><th scope="row"><b>'+e(r.ko)+'</b><span>'+e(r.en)+'</span></th><td>'+e(r.qty)+'</td><td><b>'+e(r.purpose)+'</b><p class="meta">'+e(r.enPurpose)+'</p></td><td>'+e(r.ingredients)+'<p class="meta">'+e(r.note)+'</p></td></tr>').join('')+'</tbody></table></div>';
+  return '<div class="prep-scope-note"><b>12/12 최종 신고 준비 · 모든 실제 휴대 식품 신고</b><p>고춧가루 100g, 볶음김치 4캔(640g), 참치액 240g만 휴대 예정. 500g·황태채 제외. 얼큰너구리 5봉, 오징어짬뽕 5봉, 진라면 4봉, 햇반 7개. 식품 목록은 반입 승인이 아니며 실제 수량과 원포장·성분을 검역관에게 확인하세요.</p><a class="btn soft" href="./medications.html#customs">의약품·상비약 영문 신고 목록 (10종)</a></div>'+
+    group('실제 반입 예정 식품',rows.filter(r=>r.status==='packed'),'사진 및 사용자 확인 기준. 정확한 총 포장 개수가 불명인 항목은 단위 용량을 표시했습니다.')+
+    group('구매한 식품 · 실제 휴대 확인',rows.filter(r=>r.status==='purchased'),'구매만 확인된 품목입니다. 가져가지 않을 물품은 신고 목록에서 제외하세요.');
 }
 
 function entry(ctx) {
@@ -222,8 +224,8 @@ function reviews(ctx) {
 
 function englishList(ctx) {
   if (!prepData.englishFoodList) return '';
-  return '<details class="prep-disclosure" data-detail-key="prep-english-food"><summary><b>공항에서 보여줄 영문 식품 목록</b><span>실제 휴대 예정 12종 · 수량 확인</span></summary>' +
-    '<div class="prep-disclosure-body"><p>사진 확인 제품 12종의 영문 신고 목록입니다. 실제 개수·순중량을 확인하고 추가 휴대 식품도 빠짐없이 적으세요. 이 목록은 입국 신고나 반입 허가를 대신하지 않습니다.</p>' +
+  return '<details class="prep-disclosure" data-detail-key="prep-english-food"><summary><b>공항에서 보여줄 영문 식품 목록</b><span>반입 예정·구매 항목 구분</span></summary>' +
+    '<div class="prep-disclosure-body"><p>사진 확인 제품과 기존 계획·구매품의 영문 신고용 목록입니다. 실제 개수·순중량을 확인하고 추가 휴대 식품도 빠짐없이 적으세요. 이 목록은 입국 신고나 반입 허가를 대신하지 않습니다.</p>' +
     '<label class="sr-only" for="prep-food-list-example">편집용 영문 식품 목록 예시</label><textarea id="prep-food-list-example" class="prep-food-list" readonly spellcheck="false">' +
     ctx.esc(prepData.englishFoodList) + '</textarea><div class="actions"><button type="button" class="btn soft" data-prep-copy>영문 신고 목록 복사</button>' +
     '<span class="prep-copy-status" data-prep-copy-status role="status" aria-live="polite"></span></div></div></details>';
