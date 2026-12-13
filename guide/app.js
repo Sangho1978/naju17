@@ -335,73 +335,108 @@ function expenseRecords(){
  return [...seeds.filter(e=>!savedIds.has(e.id)&&!legacyOverrides.has(e.receiptId)).map(e=>budgetFields(e)),...activeSaved.map(e=>budgetFields(e,seedById.get(e.id)||groups.get(e.id)||{}))];
 }
 function expenseTotals(records){const result={};for(const e of records)result[e.currency]=(result[e.currency]||0)+e.amount;return Object.entries(result).map(([c,v])=>esc(c)+' '+fmt(v)).join(' · ')||'0원';}
-function expenseSummary(records, currency, converted=false){
+function budgetConverted(records){
+ const rate=Number(data.fx.value);
+ return records.filter(e=>e.currency==='KRW'||(e.currency==='NZD'&&rate>0)).map(e=>({...e,amount:e.currency==='NZD'?Math.round(e.amount*rate):e.amount,currency:'KRW'}));
+}
+function budgetWonTotal(records){return budgetConverted(records).reduce((sum,e)=>sum+Math.round(e.amount),0);}
+function budgetSettlementData(records,currency,converted=false){
  const scale=converted?1:currency==='KRW'?1:100;
  const units=amount=>Math.round(amount*scale);
  const paid=Object.fromEntries(expenseNames.map(n=>[n,0]));
  let total=0,unknown=0;
  for(const e of records){const amount=units(e.amount);total+=amount;if(expenseNames.includes(e.payer))paid[e.payer]+=amount;else unknown+=amount;}
  const base=Math.floor(total/3),remainder=total-base*3;
- const amountText=v=>(v/scale).toLocaleString('ko-KR',{maximumFractionDigits:scale===1?0:2});
- const rows=expenseNames.map((n,i)=>{const share=base+(i<remainder?1:0),net=paid[n]-share;return `<article class="budget-person"><h4>${esc(n)}</h4><dl class="budget-person-values"><div><dt>실제 결제</dt><dd class="amount">${amountText(paid[n])}</dd></div><div><dt>1/N 부담</dt><dd class="amount">${amountText(share)}</dd></div><div class="budget-net"><dt>${net>0?'받을 금액':net<0?'낼 금액':'정산 완료'}</dt><dd class="amount ${net>0?'is-credit':net<0?'is-debit':''}">${net>0?'+':''}${amountText(net)}</dd></div></dl></article>`;}).join('');
- return `<div class="budget-settlement"><strong class="budget-settlement-total">${esc(currency)} 공동경비 ${amountText(total)}</strong><div class="budget-person-grid">${rows}</div></div>`+(unknown?'<p class="notice-box">결제자 미지정 '+amountText(unknown)+' · 결제자를 지정하기 전에는 정산액이 확정되지 않습니다.</p>':'');
+ return {scale,total,unknown,base,remainder,people:expenseNames.map((name,i)=>{const share=base+(i<remainder?1:0);return {name,paid:paid[name],share,net:paid[name]-share};})};
+}
+function expenseSummary(records,currency,converted=false){
+ const {scale,total,unknown,people}=budgetSettlementData(records,currency,converted);
+ const amountText=v=>(v/scale).toLocaleString('ko-KR',{maximumFractionDigits:scale===1?0:2})+(currency==='KRW'?'원':'');
+ return `<div class="budget-settlement"><div class="budget-settlement-total"><span>${converted?'원화 기준':esc(currency)+' 원금'}</span><strong>${amountText(total)}</strong></div><div class="budget-people">
+ ${people.map(({name,paid,share,net})=>`<article class="budget-person-row"><h3>${esc(name)}</h3><div class="budget-person-paid"><span>실제 결제</span><b class="amount">${amountText(paid)}</b></div><div class="budget-person-share"><span>1/N 부담</span><b class="amount">${amountText(share)}</b></div><div class="budget-person-net ${net>0?'is-credit':net<0?'is-debit':'is-neutral'}"><span>${net>0?'받을 금액':net<0?'낼 금액':'정산 완료'}</span><strong class="amount">${amountText(Math.abs(net))}</strong></div></article>`).join('')}
+ </div></div>`+(unknown?`<p class="budget-warning">결제자 미지정 ${amountText(unknown)} · 결제자를 지정해야 정산액이 확정됩니다.</p>`:'');
 }
 function settlement(records){
  const common=records.filter(e=>e.split==='all');
  const currencies=[...new Set(common.map(e=>e.currency))];
- const rate=Number(data.fx.value);
- const converted=common.filter(e=>e.currency==='KRW'||(e.currency==='NZD'&&rate>0)).map(e=>({...e,amount:e.currency==='NZD'?Math.round(e.amount*rate):e.amount,currency:'KRW'}));
- const extra=currencies.filter(c=>c!=='KRW'&&c!=='NZD');
- const original=currencies.map(c=>expenseSummary(common.filter(e=>e.currency===c),c)).join('');
- return panel('3인 공동 지출 · 1/N 정산', (converted.length?'<h3>원화 환산 정산</h3>'+expenseSummary(converted,'KRW',true)+'<p class="meta">환산: NZ$1 = '+fmt(rate)+'원 (기존 계획 환율). '+(extra.length?'환율 미입력 '+extra.join('·')+'는 원화 합계 제외, 아래 통화별 정산 확인. ':'')+'원 단위 잔여금은 표시 순서대로 배분해 합계를 일치시킵니다.</p>':'')+
- (currencies.some(c=>c!=='KRW')?'<h3>통화별 원금 정산</h3>'+original:'')+(!common.length?'<p class="empty">공동 지출이 없습니다.</p>':'')+'<p class="meta">+ 받을 금액 / − 낼 금액. 개인 지출은 공동 정산에서 제외합니다.</p>');
+ const rate=Number(data.fx.value),converted=budgetConverted(common);
+ return `<section class="panel budget-section budget-settlement-section"><div class="budget-section-head"><h2>3인 공동경비 정산</h2><span class="budget-tag shared">공동</span></div>
+ ${converted.length?expenseSummary(converted,'KRW',true):'<p class="empty">원화로 환산할 공동 지출이 없습니다.</p>'}
+ ${currencies.some(c=>c!=='KRW')?`<details class="budget-reference" data-detail-key="budget-original-currencies"><summary>통화별 원금 정산</summary><div class="budget-reference-body">${currencies.map(c=>expenseSummary(common.filter(e=>e.currency===c),c)).join('')}</div></details>`:''}
+ <p class="budget-footnote">NZ$1 = ${fmt(rate)}원 · 기존 계획 환율. 원 단위 잔여금은 구성원 표시 순서대로 배분합니다. 개인경비는 공동 정산에서 제외합니다.</p></section>`;
+}
+function budgetOverview(records){
+ const common=records.filter(e=>e.split==='all'),personal=records.filter(e=>e.split==='personal'),unassigned=records.filter(e=>!['all','personal'].includes(e.split));
+ const commonConverted=budgetConverted(common);
+ const extras=records.filter(e=>!(e.currency==='KRW'||(e.currency==='NZD'&&Number(data.fx.value)>0)));
+ const totals=budgetSettlementData(commonConverted,'KRW',true);
+ const krwAmount=rows=>rows.length&&!budgetConverted(rows).length?'환산 미포함':won(budgetWonTotal(rows));
+ return `<section class="budget-overview">
+ <div class="budget-hero"><div class="budget-hero-top"><span>총 반영 경비 · 원화 기준</span><span>${records.length}건</span></div><strong class="budget-grand-total">${krwAmount(records)}</strong><p>항공·계획비 제외${extras.length?' · 미환산 통화 별도':''}</p>${records.some(e=>e.currency!=='KRW')?`<div class="budget-hero-original">통화별 원금 ${expenseTotals(records)}</div>`:''}</div>
+ <div class="budget-kpis"><div class="budget-kpi shared"><span>공동경비</span><strong>${krwAmount(common)}</strong><small>${common.length}건 · 3인 분담</small></div><div class="budget-kpi personal"><span>개인경비</span><strong>${krwAmount(personal)}</strong><small>${personal.length}건 · 별도 정산</small></div><div class="budget-kpi split"><span>1인 공동 부담액</span><strong>${commonConverted.length?(totals.remainder?'약 ':'')+won(Math.round(totals.total/3)):(common.length?'환산 미포함':'0원')}</strong><small>3인 N분의 1</small></div></div>
+ ${unassigned.length?`<p class="budget-warning">분담 미지정 ${unassigned.length}건 · ${expenseTotals(unassigned)} (공동/개인 소계에 미포함)</p>`:''}
+ ${extras.length?`<p class="budget-warning">환율 미입력으로 원화 합계에서 제외: ${expenseTotals(extras)}. 전체내역에서 원금 확인.</p>`:''}
+ </section>
+ ${settlement(records)}
+ <details class="panel budget-section budget-personal-section budget-fold" data-detail-key="budget-personal-totals"><summary><span><strong>개인별 지출 합계</strong><small>${personal.length}건 · ${expenseTotals(personal)}</small></span></summary><dl class="budget-summary-list">${[...expenseNames,'미지정'].map(n=>`<div><dt>${esc(n)}</dt><dd class="amount">${expenseTotals(personal.filter(e=>n==='미지정'?!expenseNames.includes(e.payer):e.payer===n))}</dd></div>`).join('')}</dl></details>
+ <details class="panel budget-section budget-fold" data-detail-key="budget-evidence"><summary><span><strong>증빙·예산 참고자료</strong><small>계획비는 실제 지출과 구분</small></span></summary><div class="budget-reference-body"><a class="btn soft" href="../legacy.html#nz-budget-section" target="_blank" rel="noopener noreferrer">전체 예상 경비 계산기</a>${ledgerTable(data.ledger)}<p class="budget-footnote">증빙 확인 항목은 이미 반영된 항목입니다. 밀포드·NZeTA는 확인된 각 1인분을 개인경비로 분리했습니다. 개별구매 반영액에는 지정 수량의 비례 배분 및 햇반 표시가격이 포함됩니다.</p><p class="budget-footnote"><b>추가 주차 예산:</b> DOC는 2026년 12월부터 일부 주차장 유료화를 안내합니다. 대부분 30분 NZ$2.50, 하루 NZ$20 기준이며 현장 안내를 확인하세요. 실결제에 미합산.${sources([{label:'DOC 2026.11.16 발표',url:'https://www.doc.govt.nz/news/media-releases/2026-media-releases/start-of-car-park-fees-at-various-doc-sites'}])}</p></div></details>`;
 }
 function expenseList(records,scope='main'){
  const seedIds=new Set([...seededExpenses().map(e=>e.id),...preparationReceiptGroups.map(g=>g.key)]);
- return records.length?`<div class="budget-cards">${[...records].reverse().map(e=>`<article class="budget-card">
- <div class="budget-card-head"><b class="budget-card-title">${esc(e.label)}</b><strong class="budget-card-amount amount">${esc(e.currency)} ${fmt(e.amount)}</strong></div>
- <div class="budget-card-meta"><span>구매처 <b>${esc(e.vendor||'미기재')}</b></span><span>분류 <b>${esc(e.category||'기타')}</b></span><span>결제자 <b>${esc(e.payer||'미지정')}</b></span><span>${esc(e.date)}</span>${scope!=='main'?`<span>${e.split==='all'?'공동경비':e.split==='personal'?'개인경비':'분담 미지정'}</span>`:''}</div>
- ${e.note?`<details class="budget-note-disclosure" data-detail-key="${esc(JSON.stringify(['expense-note',scope,e.id]))}"><summary>상세 메모</summary><p>${esc(e.note)}</p></details>`:''}
- <div class="budget-card-actions"><button type="button" class="btn small" data-edit-expense="${esc(e.id)}">수정</button>${seedIds.has(e.id)?'<span class="meta">기본 등록</span>':`<button type="button" class="btn small danger" data-delete-expense="${esc(e.id)}">삭제</button>`}</div>
- </article>`).join('')}</div>`:'<p class="empty">기록된 지출이 없습니다.</p>';
+ const byDate=e=>String(e.date||'').replace(/^12\//,'2026-12-');
+ const ordered=[...records].reverse().sort((a,b)=>byDate(b).localeCompare(byDate(a)));
+ return ordered.length?`<div class="budget-record-list">${ordered.map(e=>{
+ const type=e.split==='all'?'shared':e.split==='personal'?'personal':'unknown';
+ const qty=e.receiptId&&e.note?String(e.note).split(' · ')[0]:'';
+ return `<article class="budget-record">
+ <div class="budget-record-main"><b class="budget-record-title">${esc(e.label)}${qty?` <small class="budget-qty">${esc(qty)}</small>`:''}</b><strong class="budget-record-amount amount">${e.currency==='KRW'?fmt(e.amount)+'원':esc(e.currency)+' '+fmt(e.amount)}</strong></div>
+ <div class="budget-record-meta"><span>${esc(e.vendor||'미기재')}</span><span>${esc(e.category||'기타')}</span><span>${esc(e.date)}</span><span>결제 ${esc(e.payer||'미지정')}</span>${scope!=='main'?`<span class="budget-tag ${type}">${type==='shared'?'공동':type==='personal'?'개인':'미지정'}</span>`:''}</div>
+ <div class="budget-record-bottom">${e.note?`<details class="budget-record-note" data-detail-key="${esc(JSON.stringify(['expense-note',scope,e.id]))}"><summary>상세 메모</summary><p>${esc(e.note)}</p></details>`:'<span></span>'}<div class="budget-record-actions"><button type="button" class="btn small" data-edit-expense="${esc(e.id)}" aria-label="${esc(e.label)} 수정">수정</button>${seedIds.has(e.id)?'':`<button type="button" class="btn small danger" data-delete-expense="${esc(e.id)}" aria-label="${esc(e.label)} 삭제">삭제</button>`}</div></div>
+ </article>`;
+ }).join('')}</div>`:'<p class="empty">기록된 지출이 없습니다.</p>';
 }
 function expenseGroupSummary(records,key,title){
  const grouped=new Map();
  for(const e of records){const group=e[key]||(key==='category'?'기타':'미기재');if(!grouped.has(group))grouped.set(group,[]);grouped.get(group).push(e);}
- return `<div class="budget-group"><h3>${esc(title)}</h3>${grouped.size?`<div class="budget-group-list">${[...grouped].map(([group,items])=>`<details class="budget-group-detail" data-detail-key="${esc(JSON.stringify(['expense-group',key,group]))}">
- <summary><span class="budget-group-name"><b>${esc(group)}</b><small>${items.length}건</small></span><strong class="amount budget-group-total">${expenseTotals(items)}</strong></summary>
- <div class="budget-group-body">${expenseList(items,JSON.stringify([key,group]))}</div>
- </details>`).join('')}</div>`:'<p class="empty">해당 지출이 없습니다.</p>'}</div>`;
+ const groups=[...grouped].sort(([a],[b])=>a==='미기재'?1:b==='미기재'?-1:a.localeCompare(b,'ko'));
+ return `<section class="panel budget-section budget-group-section"><div class="budget-section-head"><h2>${esc(title)}</h2><span class="budget-tag">${groups.length}${key==='category'?'개 분류':'곳'}</span></div>
+ ${groups.length?`<div class="budget-group-list">${groups.map(([group,items])=>`<details class="budget-group-detail" data-detail-key="${esc(JSON.stringify(['expense-group',key,group]))}"><summary><span class="budget-group-name"><b>${esc(group)}</b><small>${items.length}건</small></span><strong class="amount budget-group-total">${expenseTotals(items)}</strong></summary><div class="budget-group-body">${expenseList(items,JSON.stringify([key,group]))}</div></details>`).join('')}</div>`:'<p class="empty">해당 지출이 없습니다.</p>'}</section>`;
 }
 function budgetFilterPanel(records,filtered){
  const options=(items,value)=>'<option value="">전체</option>'+items.map(n=>'<option value="'+esc(n)+'"'+(value===n?' selected':'')+'>'+esc(n)+'</option>').join('');
  const splitOptions=[['','전체'],['all','공동경비'],['personal','개인경비'],['unassigned','미지정']].map(([v,n])=>'<option value="'+v+'"'+(budgetFilters.split===v?' selected':'')+'>'+n+'</option>').join('');
- return panel('구매처·카테고리별 지출 관리','<div class="form-grid"><label>구매처<select id="budget-filter-vendor">'+options([...new Set(records.map(e=>e.vendor||'미기재'))],budgetFilters.vendor)+'</select></label><label>품목 카테고리<select id="budget-filter-category">'+options([...new Set(records.map(e=>e.category||'기타'))],budgetFilters.category)+'</select></label><label>분담<select id="budget-filter-split">'+splitOptions+'</select></label><div class="actions"><button class="btn soft" id="budget-filter-reset" type="button">전체 보기</button></div></div><p class="meta">조회 '+filtered.length+'건 · '+expenseTotals(filtered)+' · 필터는 아래 내역에만 적용되고 전체 정산에는 영향을 주지 않습니다.</p><p class="meta budget-group-hint">구매처 또는 카테고리를 누르면 품목별 상세 지출을 볼 수 있습니다.</p><div class="grid budget-group-grid">'+expenseGroupSummary(filtered,'vendor','구매처별')+expenseGroupSummary(filtered,'category','카테고리별')+'</div>');
+ const filterCount=Object.values(budgetFilters).filter(Boolean).length;
+ return `<details class="panel budget-section budget-fold budget-filter" data-detail-key="budget-filters"><summary><span><strong>조회 필터${filterCount?' · '+filterCount+'개 적용':''}</strong><small>${filtered.length}건 · ${expenseTotals(filtered)}</small></span></summary><div class="budget-filter-body form-grid"><label>구매처<select id="budget-filter-vendor">${options([...new Set(records.map(e=>e.vendor||'미기재'))],budgetFilters.vendor)}</select></label><label>카테고리<select id="budget-filter-category">${options([...new Set(records.map(e=>e.category||'기타'))],budgetFilters.category)}</select></label><label>분담<select id="budget-filter-split">${splitOptions}</select></label><div class="actions"><button class="btn soft" id="budget-filter-reset" type="button">전체 보기</button></div></div></details>`;
 }
 function expenseForm(records){return `<form id="expense-form" class="form-grid"><input type="hidden" name="id" value=""><label>지출일 / 이용일<input type="date" name="date" min="2026-12-01" max="2026-12-31" value="${esc(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}))}" required></label><label>통화<select name="currency"><option>NZD</option><option>KRW</option><option>CNY</option><option>USD</option></select></label><label class="wide">항목<input name="label" maxlength="200" required placeholder="예: 테카포 장보기"></label><label>금액<input type="number" name="amount" min="0.01" max="1000000000" step="0.01" required inputmode="decimal"></label><label>결제자<select name="payer" required><option value="">선택하세요</option>${expenseNames.map(n=>'<option>'+n+'</option>').join('')}<option>미지정</option></select></label><label>분담<select name="split" required><option value="all">3인 공동 (1/N)</option><option value="personal">개인 지출</option></select></label><label>카테고리<select name="category">${[...new Set([...expenseCategories,...records.map(e=>e.category).filter(Boolean)])].map(n=>'<option>'+esc(n)+'</option>').join('')}</select></label><label class="wide">구매처<input name="vendor" maxlength="80" placeholder="예: PAK’nSAVE, 개별구매"></label><label class="wide">메모<input name="note" maxlength="1900" placeholder="수량·단가·증빙 등"></label><button class="btn primary" type="submit">지출 저장</button><button class="btn" type="button" id="cancel-expense-edit">취소·접기</button></form>`;}
 function openExpenseEntry(focusName='label'){
  const entry=app.querySelector('#expense-entry'),form=app.querySelector('#expense-form');
  if(!entry||!form)return;
  entry.open=true;
- entry.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
+ entry.scrollIntoView({behavior:'auto',block:'start'});
  // Prevent the focusing action from undoing the scroll to the editor.
  form.elements.namedItem(focusName)?.focus({preventScroll:true});
 }
-function budgetPage(){
- const records=expenseRecords(),common=records.filter(e=>e.split==='all'),personal=records.filter(e=>e.split==='personal'),unassigned=records.filter(e=>!['all','personal'].includes(e.split));
- const filtered=records.filter(e=>(!budgetFilters.vendor||e.vendor===budgetFilters.vendor)&&(!budgetFilters.category||(e.category||'기타')===budgetFilters.category)&&(!budgetFilters.split||(budgetFilters.split==='unassigned'?!['all','personal'].includes(e.split):e.split===budgetFilters.split)));
- const filteredCommon=filtered.filter(e=>e.split==='all'),filteredPersonal=filtered.filter(e=>e.split==='personal'),filteredUnassigned=filtered.filter(e=>!['all','personal'].includes(e.split));
- return heading('TRAVEL BUDGET','경비와 기록','결제자별 지출, 3인 공동 분담, 개인 지출을 구분합니다.','<button type="button" class="btn primary budget-add" id="open-expense-entry">+ 지출 추가</button>')+settlement(records)+
- `<div class="stat-grid"><div class="stat-card"><span class="small-label">공동 지출 · ${common.length}건</span><strong class="amount">${expenseTotals(common)}</strong><p>3인 균등 분담</p></div><div class="stat-card"><span class="small-label">개인 지출 · ${personal.length}건</span><strong class="amount">${expenseTotals(personal)}</strong><p>공동 정산 제외</p></div><div class="stat-card"><span class="small-label">총 반영 경비 · ${records.length}건</span><strong class="amount">${expenseTotals(records)}</strong><p>영수증 실결제 및 사용자 지정 배분액</p></div></div>
- <section class="panel"><h2>개인별 지출 합계 (별도)</h2><dl class="budget-summary-list">${[...expenseNames,'미지정'].map(n=>`<div><dt>${esc(n)}</dt><dd class="amount">${expenseTotals(personal.filter(e=>n==='미지정'?!expenseNames.includes(e.payer):e.payer===n))}</dd></div>`).join('')}</dl></section>
- <div class="notice-box">현재까지 확인된 공통경비는 한상호 결제로 기본 등록했습니다. 밀포드·NZeTA 확인된 1인분은 개인 경비로 분리했고 결제자는 미지정입니다. 항공과 일반 추정비용은 제외합니다. 개별구매의 반영액은 지정 수량의 비례 배분 및 햇반 표시가격을 포함합니다. 기존 영수증은 품목별로 분리했으므로 다시 등록하지 마세요.</div>
- ${budgetFilterPanel(records,filtered)}
 
- ${panel('공동 지출 내역 · '+filteredCommon.length+'건',expenseList(filteredCommon))}
- ${panel('개인 지출 내역 · '+filteredPersonal.length+'건',expenseList(filteredPersonal))}
- ${filteredUnassigned.length?panel('분담 미지정 · 확인 필요',expenseList(filteredUnassigned)):''}
- <div class="section-heading"><h2>기존 증빙·계획 원장 (참고)</h2><a class="legacy-button" href="../legacy.html#nz-budget-section" target="_blank" rel="noopener noreferrer">전체 예상 경비 계산기</a></div><section class="panel">${ledgerTable(data.ledger)}<p class="budget-note">증빙 확인 항목은 위 지출에 이미 포함됨 · 계획 및 항공 추정은 실지출에서 제외.</p></section><div class="notice-box"><b>추가 주차 예산</b><br>DOC는 2026년 12월부터 Blue Pools·Castle Hill·Devils Punchbowl·Tasman Glacier 등 일부 주차장 유료화를 안내합니다. 대부분 30분 NZ$2.50, 하루 NZ$20 기준이며 현장 표지를 확인하세요. 실결제액으로 미리 합산하지 않았습니다.${sources([{label:'DOC 2026.11.16 발표',url:'https://www.doc.govt.nz/news/media-releases/2026-media-releases/start-of-car-park-fees-at-various-doc-sites'}])}</div>
- <details id="expense-entry" class="panel budget-entry" data-detail-key="expense-entry"><summary><h2>지출 추가 / 수정</h2></summary><div class="budget-entry-body">${expenseForm(records)}</div></details>`;
+function budgetRecordSection(records,title,type){
+ return `<section class="panel budget-section budget-record-section ${type}"><div class="budget-section-head"><div><h2>${esc(title)} <small>${records.length}건</small></h2><p>${expenseTotals(records)}</p></div><span class="budget-tag ${type}">${type==='shared'?'공동':type==='personal'?'개인':'미지정'}</span></div>${expenseList(records)}</section>`;
+}
+function budgetPage(arg=''){
+ const records=expenseRecords();
+ const tab=['vendor','category','records'].includes(arg)?arg:'overview';
+ const filtered=records.filter(e=>(!budgetFilters.vendor||e.vendor===budgetFilters.vendor)&&(!budgetFilters.category||(e.category||'기타')===budgetFilters.category)&&(!budgetFilters.split||(budgetFilters.split==='unassigned'?!['all','personal'].includes(e.split):e.split===budgetFilters.split)));
+ const tabs=[['overview','개요'],['vendor','구매처'],['category','카테고리'],['records','전체내역']];
+ const nav=`<nav class="budget-tabs" aria-label="경비 메뉴">${tabs.map(([key,label])=>`<a href="#budget${key==='overview'?'':'/'+key}" ${key===tab?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`;
+ let content;
+ if(tab==='overview')content=budgetOverview(records);
+ else if(tab==='vendor')content=budgetFilterPanel(records,filtered)+expenseGroupSummary(filtered,'vendor','구매처별 지출');
+ else if(tab==='category')content=budgetFilterPanel(records,filtered)+expenseGroupSummary(filtered,'category','카테고리별 지출');
+ else{
+  const common=filtered.filter(e=>e.split==='all'),personal=filtered.filter(e=>e.split==='personal'),unassigned=filtered.filter(e=>!['all','personal'].includes(e.split));
+  content=budgetFilterPanel(records,filtered)+(budgetFilters.split!=='personal'&&budgetFilters.split!=='unassigned'?budgetRecordSection(common,'공동 지출','shared'):'')+(budgetFilters.split!=='all'&&budgetFilters.split!=='unassigned'?budgetRecordSection(personal,'개인 지출','personal'):'')+(unassigned.length||budgetFilters.split==='unassigned'?budgetRecordSection(unassigned,'분담 미지정','unknown'):'');
+ }
+ return heading('','경비와 정산','','<button type="button" class="btn primary budget-add" id="open-expense-entry">+ 지출 추가</button>')+nav+content+
+ `<details id="expense-entry" class="panel budget-section budget-fold budget-entry" data-detail-key="expense-entry"><summary><span><strong>지출 추가 / 수정</strong></span></summary><div class="budget-entry-body">${expenseForm(records)}</div></details>`;
 }
 function docsPage(n=0){
   const d=n?day(n):null,rows=d?docsFor(d):data.docs,files=store.getAttachments().filter(f=>!d||f.date===d.date||f.date===d.id),canStoreFiles=state.attachmentsAvailable!==false;
@@ -463,7 +498,7 @@ function render(){
  const {page,arg}=route();currentPage=page;document.body.dataset.view=page;const active=page==='markets'?'map':page==='golf'?'tours':page==='day'?'days':page==='stay'?'stays':['docs','checks','food','settings','sources','notifications'].includes(page)?'more':page;
  document.getElementById('desktop-nav').innerHTML=navItems.map(([k,t])=>`<a href="#${k}" ${k==='days'?'class="nav-priority"':''} ${active===k?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('')+`<a class="journal-nav" href="${JOURNAL_URL}" target="_blank" rel="noopener noreferrer">${icon('journal')}공개 여행일지</a>`;
  document.getElementById('mobile-nav').innerHTML=[['days','하루 일정'],['home','오늘 홈'],['recommendations','추천'],['stays','숙박'],['map','지도'],['more','더보기']].map(([k,t])=>`<a href="#${k}" ${k==='days'?'class="nav-priority"':''} ${(k===active||(k==='more'&&['tours','budget'].includes(active)))?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
- const views={home:()=>home(arg),recommendations:()=>renderRecommendations(arg,uiContext()),days:daysPage,day:()=>dayDetail(arg),stays:()=>staysPage(arg),stay:()=>renderStayDetail(uiContext(),arg),notifications:()=>renderNotifications(uiContext(),arg),tours:()=>toursPage(Number(arg)||0),map:()=>mapPage(Number(arg)||0),markets:()=>renderMarkets(uiContext(),arg),golf:()=>renderGolf(uiContext(),arg),budget:budgetPage,docs:()=>docsPage(Number(arg)||0),checks:()=>renderPreparation(uiContext(),arg||'packing'),food:()=>foodPage(Number(arg)||0),more:morePage,settings:settingsPage,sources:sourcesPage};
+ const views={home:()=>home(arg),recommendations:()=>renderRecommendations(arg,uiContext()),days:daysPage,day:()=>dayDetail(arg),stays:()=>staysPage(arg),stay:()=>renderStayDetail(uiContext(),arg),notifications:()=>renderNotifications(uiContext(),arg),tours:()=>toursPage(Number(arg)||0),map:()=>mapPage(Number(arg)||0),markets:()=>renderMarkets(uiContext(),arg),golf:()=>renderGolf(uiContext(),arg),budget:()=>budgetPage(arg),docs:()=>docsPage(Number(arg)||0),checks:()=>renderPreparation(uiContext(),arg||'packing'),food:()=>foodPage(Number(arg)||0),more:morePage,settings:settingsPage,sources:sourcesPage};
  app.innerHTML=views[page]();lastRenderedRoute=page+'/'+arg;
  document.querySelector('.topbar .route-switch')?.remove();
  for(const element of app.querySelectorAll('details[data-detail-key]')){const open=disclosureState.get(lastRenderedRoute+'|'+element.dataset.detailKey);if(open!==undefined)element.open=open;}
