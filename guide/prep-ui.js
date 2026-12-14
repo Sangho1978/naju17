@@ -1,7 +1,7 @@
-import { prepData } from './prep-data.js?v=47.2';
-import {renderMealPlanner,bindMealPlanner} from './meal-planner.js?v=47.0';
+import { prepData } from './prep-data.js?v=47.9';
+import {renderMealPlanner,bindMealPlanner} from './meal-planner.js?v=47.9';
 
-import {renderMarkets} from './roadbook-ui.js?v=46.0';
+import {renderMarkets} from './roadbook-ui.js?v=47.9';
 
 // Align the meal and shopping cards with the confirmed northern coastal route.
 for(const item of prepData.stages){if(item.id==='coast')Object.assign(item,{place:'웨스트포트·리치먼드',items:'26~27일 필요분',note:'박싱데이 실제 영업 확인. 두 매장 중 하나에서 보충.'});if(item.id==='finish')Object.assign(item,{place:'카이코우라 · 냉장고 정리',note:'고래 투어 전후 최소 구입, 다음 날 캠퍼밴 반납 준비.'});}
@@ -85,7 +85,7 @@ function navigation(ctx, selected) {
 }
 
 function packing(ctx) {
-  return '<section class="panel" style="padding:12px"><h2>공동 준비물 체크리스트 v3.9</h2><p>여행 앱 안에서 준비물 관리 · 담당자 지정 · 품목 추가 및 삭제</p><a class="btn soft" href="./shared-checklist.html" target="_blank" rel="noopener">전체 화면으로 열기</a><iframe data-shared-checklist title="공동 여행 준비물 체크리스트" src="./shared-checklist.html?embed=1&v=39.0" style="display:block;width:100%;height:75vh;min-height:550px;border:0;margin-top:12px;border-radius:12px"></iframe></section>';
+  return '<section class="panel" style="padding:12px"><h2>공동 준비물 체크리스트 v4.0</h2><p>여행 앱 안에서 준비물 관리 · 담당자 지정 · 품목 추가 및 삭제</p><a class="btn soft" href="./shared-checklist.html" target="_blank" rel="noopener">전체 화면으로 열기</a><iframe data-shared-checklist title="공동 여행 준비물 체크리스트" src="./shared-checklist.html?embed=1&v=47.9" style="display:block;width:100%;height:75vh;min-height:550px;border:0;margin-top:12px;border-radius:12px"></iframe></section>';
 }
 
 function riceScenarios(ctx) {
@@ -121,9 +121,9 @@ function budgetCards(ctx) {
 function shopping(ctx) {
   const e = ctx.esc, rows = arr(prepData.shopping);
   const categories = [...new Set(rows.map(item => item.category || '기본 장보기'))];
-  return sectionTitle('3명분, 한 번에 다 사지 않기', '전체 사용량과 첫 장보기 분량을 나눴습니다. 첫 두 밤 무전원 조건에 맞춰 냉장 식품을 줄였습니다.', '<a class="btn soft" href="#markets">구간별 마트·지도</a>') +
-    budgetCards(ctx) + riceScenarios(ctx) +
-    '<div class="prep-section-head"><div><h2>첫 장보기 목록</h2><p>체크는 품목의 준비 상태입니다. 여행 전체량과 첫 구매량을 구분해 보세요.</p></div><a class="btn small" href="#checks/meals">식단 기준 보기</a></div>' +
+  return sectionTitle('3명분, 한 번에 다 사지 않기', '한인마트 → 대형마트 순서로 정리했습니다. 전체 사용량과 첫 구매량을 구분하고 준비된 물품은 중복 구매하지 마세요.', '<a class="btn soft" href="#markets">구간별 마트·지도</a>') +
+    '<div class="prep-scope-note"><b>12/15 도착일 저녁: 소고기 스테이크 · 김치 · 버섯 · 쌈채소</b><p>소고기 800~900g, 햇반 3개, 김칫국. 김치 500g은 냉장 유지 확인 후 구매하며 없으면 17일 보충합니다. 주방세제와 빨래 세제는 장보기 목록의 대형마트 생활용품 항목에서 각각 체크하세요.</p></div>' + budgetCards(ctx) + riceScenarios(ctx) +
+    '<div class="prep-section-head"><div><h2>첫 장보기 목록</h2><p>한인마트·대형마트·생활용품점별로 나눴습니다. 여행 전체량과 첫 구매량을 확인해서 필요한 것만 체크하세요.</p></div><a class="btn small" href="#checks/meals">식단 기준 보기</a></div>' +
     '<div class="prep-shopping-groups">' + categories.map((category, index) => '<details class="prep-group prep-shop-group" data-detail-key="prep-shop-' + index + '" open>' +
       '<summary><span class="prep-group-title"><b>' + e(category) + '</b></span><span class="prep-group-count">' +
       rows.filter(item => (item.category || '기본 장보기') === category).length + '개</span><span class="prep-chevron" aria-hidden="true"></span></summary>' +
@@ -132,7 +132,7 @@ function shopping(ctx) {
         const id = idFor(item.id, 'shop');
         if (shoppingTotal(item)) {
           return '<article class="prep-shop-item prep-shop-total"><div class="prep-shop-row"><div class="prep-shop-total-name"><span class="prep-total-label">합계</span><b>' +
-            e(item.id === 'vegetables' ? '채소 전체 목표 (아래 3묶음 합계)' : item.name) + '</b></div><div data-label="전체 사용 계획">' +
+            e(item.id === 'vegetables' ? '채소 전체 목표 (별도 구매하지 않음)' : item.name) + '</b></div><div data-label="전체 사용 계획">' +
             e(listText(item.total)) + '</div><div class="prep-first-quantity" data-label="첫 구매">' + e(listText(item.first)) +
             '</div><div class="prep-shop-when" data-label="보충 시점">' + e(listText(item.when)) + '</div></div>' +
             '<p class="prep-shop-total-note">' + e(item.note || '아래 세부 품목을 합한 양입니다. 별도로 중복 구매하지 않습니다.') + '</p></article>';

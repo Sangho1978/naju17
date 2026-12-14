@@ -22,10 +22,11 @@ export const prepData = {
       "carryKrwMin": 30000,
       "carryKrwMax": 50000
     },
-    "budgetNote": "3인 14박, 추천 취사 37끼(외식·투어 식사 별도). 이전 식재료 예산 범위는 참고치이며 새 식단에 대한 확정 견적은 아님. 밀포드 점심은 동행2명의 포함 여부 확인 필요. 외식·주류·카페·LPG·세탁·수수료 제외. 한국 준비품은 현지 중복 구매 차감.",
-    "mealAssumption": "성인 3인 추천 배치. 12/15 첫날 점심, 12/18 퍼그버거, 12/20 밀포드 점심(바우처 성인 1명 확인, 동행2명 별도 확인), 이동일 현지식은 유지. 잔치국수는 최종 요청인 점심 2회 적용. 된장국+계란후라이 3끼는 각각 건조블럭 5개를 사용하는 안으로 배치. 황태채는 제품 보관 조건을 유지할 수 있을 때만 사용하고 아니면 현지 구매/대체하세요.",
+    "budgetNote": "3인 14박, 추천 취사 37끼(외식·투어 식사 별도). 이전 식재료 예산 범위는 참고치이며 새 식단에 대한 확정 견적은 아님. 밀포드 점심은 동행2명의 포함 여부 확인 필요. 외식·주류·카페·LPG·세탁·수수료 제외. 한국 준비품은 검역 후 실제 보유량만 차감. 주방세제·세탁세제 등 소모품 별도; 추가 품목 반영 후 실구매 합계는 달라질 수 있습니다.",
+    "mealAssumption": "성인 3인 추천 배치. 12/15 첫날 점심, 12/18 퍼그버거, 12/20 밀포드 점심(바우처 성인 1명 확인, 동행2명 별도 확인), 이동일 현지식은 유지. 잔치국수는 최종 요청인 점심 2회 적용. 된장국+계란후라이 3끼는 각각 건조블럭 5개를 사용하는 안으로 배치. 12/15 저녁은 소고기 구이로 변경. 김치는 보유분을 전제로 하지 않고 현지 구매. 황태채는 현지 구매하되 제품 보관 조건을 지키고 불가하면 다른 국으로 대체하세요.",
     "priceNote": "2026/12/5 조회한 온라인 표본 20개입니다. 원문 수집 시점은 당일~3개월 전으로 서로 달라 행마다 표시했습니다. 방문일 확정가·도시 평균가가 아닙니다. 된장·김치·고춧가루는 양국 동일 조건 비교가 부족하여 20개 비교행에 넣지 않았습니다.",
-    "mealPlanUpdated": "2026-12-12"
+    "mealPlanUpdated": "2026-12-14",
+    "shoppingUpdated": "2026-12-14"
   },
   "packingGroups": [
     {
@@ -830,9 +831,9 @@ export const prepData = {
       "items": [
         {
           "id": "dish-liquid",
-          "name": "주방세제·수세미",
-          "quantity": "작은 것 각 1개",
-          "note": "Maui 시작용 세제·수세미 제공 상태를 보고 보충.",
+          "name": "주방세제",
+          "quantity": "250–500mL 1병",
+          "note": "인수 시 기본 제공량 확인 후 여분 구입.",
           "where": "인수 후 현지",
           "priority": "권장",
           "sourceIds": [
@@ -841,8 +842,8 @@ export const prepData = {
         },
         {
           "id": "paper-bags",
-          "name": "키친타월·쓰레기봉투",
-          "quantity": "키친타월 1–2롤 + 봉투 10장",
+          "name": "키친타월",
+          "quantity": "1–2롤",
           "note": "차량 쓰레기통 크기 확인 후 소량.",
           "where": "현지 구매",
           "priority": "권장",
@@ -850,8 +851,8 @@ export const prepData = {
         },
         {
           "id": "foil",
-          "name": "호일·랩",
-          "quantity": "소형 각 1개",
+          "name": "알루미늄 포일",
+          "quantity": "1롤",
           "note": "두 가지 다 필요하지 않으면 지퍼백·통으로 대체.",
           "where": "현지 구매",
           "priority": "선택",
@@ -869,7 +870,7 @@ export const prepData = {
         {
           "id": "nz-paste",
           "name": "고추장",
-          "quantity": "500g",
+          "quantity": "200–300g",
           "note": "$9; 첫 2박 냉장품 최소화",
           "where": "현지 구매",
           "priority": "권장",
@@ -896,7 +897,7 @@ export const prepData = {
         {
           "id": "nz-oil",
           "name": "식용유",
-          "quantity": "1L",
+          "quantity": "500mL 1병",
           "note": "$5; 첫 2박 냉장품 최소화",
           "where": "현지 구매",
           "priority": "권장",
@@ -904,9 +905,9 @@ export const prepData = {
         },
         {
           "id": "nz-kimchi",
-          "name": "김치",
-          "quantity": "1kg",
-          "note": "$18; 첫 2박 냉장품 최소화",
+          "name": "배추김치",
+          "quantity": "총 1.5kg 내외 · 첫 500g",
+          "note": "보유 김치 없음으로 계획. 냉장 확인 시 15일 구매, 아니면 17일.",
           "where": "현지 구매",
           "priority": "권장",
           "sourceIds": []
@@ -914,7 +915,7 @@ export const prepData = {
         {
           "id": "nz-tuna",
           "name": "참치캔",
-          "quantity": "6개",
+          "quantity": "2–4캔",
           "note": "$18; 첫 2박 냉장품 최소화",
           "where": "현지 구매",
           "priority": "권장",
@@ -922,8 +923,8 @@ export const prepData = {
         },
         {
           "id": "nz-season",
-          "name": "소금·설탕·후추",
-          "quantity": "소포장",
+          "name": "소금",
+          "quantity": "보유 확인 후 부족분",
           "note": "$7; 첫 2박 냉장품 최소화",
           "where": "현지 구매",
           "priority": "권장",
@@ -932,7 +933,7 @@ export const prepData = {
         {
           "id": "nz-water",
           "name": "생수",
-          "quantity": "6L",
+          "quantity": "6–9L",
           "note": "$5; 첫 2박 냉장품 최소화",
           "where": "현지 구매",
           "priority": "권장",
@@ -941,7 +942,7 @@ export const prepData = {
         {
           "id": "nz-eggs",
           "name": "계란",
-          "quantity": "12개",
+          "quantity": "첫 12개 (냉장 확인 후)",
           "note": "$9; 첫 2박 냉장품 최소화",
           "where": "현지 구매",
           "priority": "권장",
@@ -958,17 +959,17 @@ export const prepData = {
         },
         {
           "id": "nz-meat",
-          "name": "육류",
-          "quantity": "최대 1kg",
-          "note": "$25; 첫 2박 냉장품 최소화",
+          "name": "소고기 스테이크 (첫날)",
+          "quantity": "800–900g",
+          "note": "12/15 저녁 당일분. 냉장 확인 후 구매.",
           "where": "현지 구매",
           "priority": "권장",
           "sourceIds": []
         },
         {
           "id": "nz-veg",
-          "name": "양파·감자·당근",
-          "quantity": "소량",
+          "name": "양파",
+          "quantity": "첫 500g",
           "note": "$10; 첫 2박 냉장품 최소화",
           "where": "현지 구매",
           "priority": "권장",
@@ -977,7 +978,7 @@ export const prepData = {
         {
           "id": "nz-milk",
           "name": "우유",
-          "quantity": "최대 2L",
+          "quantity": "UHT 소포장 1L 또는 냉장 확인 후 소량",
           "note": "$4.50; 첫 2박 냉장품 최소화",
           "where": "현지 구매",
           "priority": "권장",
@@ -985,8 +986,8 @@ export const prepData = {
         },
         {
           "id": "nz-snack",
-          "name": "커피·간식",
-          "quantity": "소량",
+          "name": "간식",
+          "quantity": "첫 3일분",
           "note": "$15; 첫 2박 냉장품 최소화",
           "where": "현지 구매",
           "priority": "권장",
@@ -997,6 +998,195 @@ export const prepData = {
           "name": "여행 중 신선식품·체리·살구",
           "quantity": "필요시",
           "note": "와나카·크롬웰·테아나우 등에서 보충; 첫 2박 냉장품 최소화",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-laundry",
+          "name": "빨래 세제",
+          "quantity": "2~4회분",
+          "note": "세탁 시설 안내에 맞게.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-dish-sponge",
+          "name": "수세미",
+          "quantity": "1–2개",
+          "note": "제공품 확인.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-trash-bags",
+          "name": "쓰레기봉투",
+          "quantity": "1롤",
+          "note": "제공량 확인.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-cling-wrap",
+          "name": "랩",
+          "quantity": "1롤",
+          "note": "선택",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-pollack",
+          "name": "황태채",
+          "quantity": "150–200g",
+          "note": "보관 조건 확인.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-garlic",
+          "name": "마늘",
+          "quantity": "1통",
+          "note": "첫날 소고기 구이.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-potato",
+          "name": "감자",
+          "quantity": "500g부터",
+          "note": "감자전.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-carrot",
+          "name": "당근",
+          "quantity": "2–3개",
+          "note": "볶음밥·국.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-spring-onion",
+          "name": "대파",
+          "quantity": "1단",
+          "note": "국·볶음밥.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-radish",
+          "name": "무",
+          "quantity": "1개",
+          "note": "무국.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-mushrooms",
+          "name": "버섯",
+          "quantity": "첫 200–300g",
+          "note": "소고기 구이.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-lettuce",
+          "name": "쌈채소",
+          "quantity": "1팩",
+          "note": "고기 구이.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-sugar-extra",
+          "name": "설탕",
+          "quantity": "부족분만",
+          "note": "한국 준비량 확인.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-pepper-extra",
+          "name": "후추",
+          "quantity": "부족분만",
+          "note": "한국 준비량 확인.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-cereal",
+          "name": "시리얼",
+          "quantity": "600g",
+          "note": "아침 3회.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-butter",
+          "name": "버터",
+          "quantity": "250g",
+          "note": "프렌치토스트.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-jam",
+          "name": "잼",
+          "quantity": "선택 1병",
+          "note": "프렌치토스트.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-thermometer",
+          "name": "냉장고 온도계",
+          "quantity": "1개",
+          "note": "차량 제공품 확인.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-toilet-paper",
+          "name": "캠핑카용 화장지",
+          "quantity": "4–6롤",
+          "note": "차량 지정품 확인.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-hand-soap",
+          "name": "손 씻는 비누",
+          "quantity": "1개",
+          "note": "위생용.",
+          "where": "현지 구매",
+          "priority": "권장",
+          "sourceIds": []
+        },
+        {
+          "id": "nz-toilet-treatment",
+          "name": "카세트 화장실 약품",
+          "quantity": "필요 시",
+          "note": "지정 제품 확인.",
           "where": "현지 구매",
           "priority": "권장",
           "sourceIds": []
@@ -1272,479 +1462,872 @@ export const prepData = {
     {
       "id": "rice",
       "name": "중립종/단립종 쌀",
-      "category": "쌀·빵·면",
+      "category": "한인마트 · 쌀·면·건조식품",
       "total": "5kg",
       "first": "5kg 1봉",
       "when": "잔량 확인",
-      "note": "16번의 밥 식사 × 3명 × 생쌀 90g=4.32kg. 즉석밥을 쓰면 그만큼 차감. 긴립종과 식감을 구분."
-    },
-    {
-      "id": "bread",
-      "name": "식빵",
-      "category": "쌀·빵·면",
-      "total": "2~3봉",
-      "first": "1봉",
-      "when": "18·22·26일 프렌치토스트 / 27일 도시락",
-      "note": "첫 2박부터 필요한 만큼 소량 구매, 프렌치토스트 3회와 도시락에 사용."
-    },
-    {
-      "id": "oats",
-      "name": "시리얼",
-      "category": "쌀·빵·면",
-      "total": "약 540–600g",
-      "first": "1봉",
-      "when": "17·20·27일",
-      "note": "아침 3회 × 3명 × 약 60g. 오트는 선택 대체."
-    },
-    {
-      "id": "pasta",
-      "name": "파스타",
-      "category": "쌀·빵·면",
-      "total": "선택 대체용",
-      "first": "필요 시만",
-      "when": "식단 변경 시",
-      "note": "추천 식단에 정해진 파스타는 없음."
-    },
-    {
-      "id": "wrap",
-      "name": "또띠아",
-      "category": "쌀·빵·면",
-      "total": "선택 · 1팩",
-      "first": "필요 시만",
-      "when": "도시락 대체",
-      "note": "기본안 외 간편한 대안."
+      "note": "밥·볶음밥·국과 곁들임용. 첫 두 밤 햇반 사용분 별도. 5kg 확보 후 잔량에 따라 조정.",
+      "market": "korean"
     },
     {
       "id": "ramen",
       "name": "라면",
-      "category": "쌀·빵·면",
+      "category": "한인마트 · 쌀·면·건조식품",
       "total": "14봉 · 4끼",
-      "first": "보유/반입 확인 · 부족분만",
+      "first": "가져온 14봉 검역 통과분 확인",
       "when": "16·21·23·24일",
-      "note": "3인 4끼에 4+3+4+3봉. 제품 반입 조건이 확인되지 않으면 NZ 현지에서 부족한 만큼 구매."
+      "note": "3인 4끼 4+3+4+3봉. 통과하지 못했거나 없는 양만 현지 구매.",
+      "market": "korean"
     },
     {
       "id": "instant-rice",
       "name": "햇반",
-      "category": "쌀·빵·면",
+      "category": "한인마트 · 쌀·면·건조식품",
       "total": "8개",
-      "first": "보유/반입 확인",
+      "first": "보유 7개 기준 1개 추가",
       "when": "15·16일",
-      "note": "15일 저녁 3개, 16일 아침 2개(식빵 곁들임), 저녁 3개."
+      "note": "15일 저녁 3개, 16일 아침 2개, 저녁 3개. 실제 검역 통과 수량 확인 후 총 8개만 확보.",
+      "market": "korean"
     },
     {
       "id": "noodles",
       "name": "중면/잔치국수 면",
-      "category": "쌀·빵·면",
+      "category": "한인마트 · 쌀·면·건조식품",
       "total": "700g",
       "first": "보유분 확인",
       "when": "17·22일",
-      "note": "점심 2끼."
+      "note": "잔치국수 점심 2회. 한국에서 준비한 중면의 실제 수량 확인 후 부족분만.",
+      "market": "korean"
     },
     {
       "id": "kimchi-block",
       "name": "건조블럭 김칫국",
-      "category": "쌀·빵·면",
+      "category": "한인마트 · 쌀·면·건조식품",
       "total": "3끼 · 9개 사용",
       "first": "구입 10개 확인",
       "when": "15·16·24일",
-      "note": "각 3개. 실제 포장당 인분과 반입 조건 확인."
+      "note": "각 3개. 실제 포장당 인분과 반입 조건 확인.",
+      "market": "korean"
     },
     {
       "id": "doenjang-block",
       "name": "건조블럭 된장국",
-      "category": "쌀·빵·면",
+      "category": "한인마트 · 쌀·면·건조식품",
       "total": "3끼 · 15개 사용",
       "first": "구입 20개 확인",
       "when": "16·21·25일",
-      "note": "각 5개 사용으로 계획. 계란후라이와 함께."
+      "note": "각 5개 사용으로 계획. 계란후라이와 함께.",
+      "market": "korean"
     },
     {
       "id": "dried-seaweed",
       "name": "자른 미역",
-      "category": "쌀·빵·면",
+      "category": "한인마트 · 쌀·면·건조식품",
       "total": "3끼",
       "first": "구입 50g 확인",
       "when": "17·19·23일",
-      "note": "현지에서 국을 끓일 재료."
+      "note": "현지에서 국을 끓일 재료.",
+      "market": "korean"
     },
     {
       "id": "dried-pollack",
       "name": "황태채",
-      "category": "쌀·빵·면",
-      "total": "북엇국 3끼",
-      "first": "제품 보관 조건 확인",
-      "when": "19·23·28일",
-      "note": "0~10℃ 표시 제품은 이동 포함 보관 조건을 유지할 수 있을 때만. 불가하면 현지 조달 또는 다른 국으로 대체."
+      "category": "한인마트 · 쌀·면·건조식품",
+      "total": "150–200g · 북엇국 3끼",
+      "first": "150–200g · 보관 표시 확인",
+      "when": "15일 한인마트, 필요 시 17일",
+      "note": "한국에서 가져오지 않은 황태채 대체 구입. 0~10℃ 표시 제품은 그 조건 유지 필요. 냉장 불가 시 17일 구매 또는 대체 국.",
+      "market": "korean"
     },
     {
       "id": "pancake-mix",
       "name": "부침가루",
-      "category": "쌀·빵·면",
+      "category": "한인마트 · 쌀·면·건조식품",
       "total": "500g",
       "first": "구입분 확인",
       "when": "21·22·25일",
-      "note": "김치전·감자전·호박전 각 1회."
-    },
-    {
-      "id": "eggs",
-      "name": "계란",
-      "category": "냉장·단백질",
-      "total": "약 36–48개",
-      "first": "12개 · 보관 조건 확인",
-      "when": "17·22·24·26일 보충",
-      "note": "프렌치토스트·계란후라이·볶음밥·계란국에 사용. 신선식품은 NZ 구매."
-    },
-    {
-      "id": "milk",
-      "name": "우유",
-      "category": "냉장·단백질",
-      "total": "약 3–4L + 추가 음용분",
-      "first": "미개봉 상온 UHT 소포장 또는 17일 이후 일반 우유",
-      "when": "17·20·22·26·27일 필요량",
-      "note": "시리얼 3회와 프렌치토스트 3회 분량. 포장 표시대로 보관하고 개봉 후 바로 사용 또는 냉장."
-    },
-    {
-      "id": "yoghurt",
-      "name": "플레인 요거트",
-      "category": "냉장·단백질",
-      "total": "1–2kg",
-      "first": "17일 이후 500g부터",
-      "when": "오트 식사 전 잔량 확인",
-      "note": "첫 2박 구매 보류. 냉장 안정 후 오트 아침용으로 필요한 만큼 구매하고 우유와 함께 먹는 양을 보고 조절."
-    },
-    {
-      "id": "cheese",
-      "name": "슬라이스/블록 치즈",
-      "category": "냉장·단백질",
-      "total": "500g",
-      "first": "17일 이후 250g부터",
-      "when": "18일 샌드위치 전 구매",
-      "note": "첫 2박 구매 보류. 샌드위치·토스트용으로 포장 크기를 고르고 개봉 후 표시대로 냉장."
-    },
-    {
-      "id": "pork",
-      "name": "돼지고기",
-      "category": "냉장·단백질",
-      "total": "약 2.4–3kg",
-      "first": "15일 당일분 · 냉장 확인",
-      "when": "19·21·26일",
-      "note": "첫날 구이·제육·구이용. 먹을 날에 맞춰 소량 구매."
-    },
-    {
-      "id": "chicken",
-      "name": "닭고기",
-      "category": "냉장·단백질",
-      "total": "선택 대체용",
-      "first": "필요 시만",
-      "when": "고기 메뉴 대체",
-      "note": "닭고기 고정 식사는 없음."
-    },
-    {
-      "id": "beef",
-      "name": "소고기",
-      "category": "냉장·단백질",
-      "total": "구이 3회 + 무국 2회",
-      "first": "17~18일 1회분",
-      "when": "18·22·24일",
-      "note": "구이와 무국에 함께 사용. 냉장 공간·실제 식사량에 맞춰 NZ 구매."
-    },
-    {
-      "id": "salmon",
-      "name": "연어",
-      "category": "냉장·단백질",
-      "total": "3인 1끼 또는 햄 대체",
-      "first": "16일 당일 구매 시",
-      "when": "16일 저녁",
-      "note": "냉장 유지 확인 때만 구매. 불가하면 상온 대체."
+      "note": "김치전·감자전·호박전 각 1회.",
+      "market": "korean"
     },
     {
       "id": "tofu",
       "name": "두부",
-      "category": "냉장·단백질",
+      "category": "한인마트 · 냉장·두부",
       "total": "선택",
       "first": "필요 시만",
       "when": "메뉴 대체용",
-      "note": "기본 추천 식단에는 필수 아님."
-    },
-    {
-      "id": "tuna",
-      "name": "참치캔",
-      "category": "냉장·단백질",
-      "total": "2–4캔",
-      "first": "2캔",
-      "when": "비상 상온식",
-      "note": "미개봉 상온 보관 제품만. 냉장 불확실 시 고기 대체."
-    },
-    {
-      "id": "ham",
-      "name": "구이용 햄",
-      "category": "냉장·단백질",
-      "total": "3~4끼분",
-      "first": "17일 이후 소포장",
-      "when": "20·24·25·28일 필요분",
-      "note": "현지 구입. 냉장 보관 조건·소비기한 확인, 식사 직전 구매."
-    },
-    {
-      "id": "lamb",
-      "name": "양고기",
-      "category": "냉장·단백질",
-      "total": "3인 3끼",
-      "first": "17일 첫 1회분",
-      "when": "17·23·27일",
-      "note": "고기는 먹을 날 가까이 NZ에서 구매."
-    },
-    {
-      "id": "vegetables",
-      "name": "채소 합계",
-      "category": "채소·과일",
-      "total": "소량씩 반복 구매",
-      "first": "1.5–2kg 안팎",
-      "when": "2–3일마다",
-      "note": "아래 개별 채소와 중복 구매하지 않는 참고 합계."
-    },
-    {
-      "id": "roots",
-      "name": "감자",
-      "category": "채소·과일",
-      "total": "약 1–2kg",
-      "first": "500g",
-      "when": "22일 감자전 전 보충",
-      "note": "구이·감자전용."
-    },
-    {
-      "id": "greens",
-      "name": "양배추",
-      "category": "채소·과일",
-      "total": "1통 내외",
-      "first": "작은 것 1개 또는 17일 이후",
-      "when": "소진 시",
-      "note": "구이 곁들임·볶음밥."
-    },
-    {
-      "id": "other-veg",
-      "name": "버섯",
-      "category": "채소·과일",
-      "total": "구이용 소포장 3~5회",
-      "first": "1팩 (냉장 확인)",
-      "when": "17·20·24·25·26일 보충",
-      "note": "구이 및 볶음밥."
-    },
-    {
-      "id": "capsicum",
-      "name": "파프리카",
-      "category": "채소·과일",
-      "total": "필요량",
-      "first": "1개",
-      "when": "잔량 확인",
-      "note": "구이"
-    },
-    {
-      "id": "cucumber",
-      "name": "오이",
-      "category": "채소·과일",
-      "total": "필요량",
-      "first": "1개",
-      "when": "잔량 확인",
-      "note": "곁들임"
-    },
-    {
-      "id": "tomato",
-      "name": "토마토",
-      "category": "채소·과일",
-      "total": "필요량",
-      "first": "2~3개",
-      "when": "잔량 확인",
-      "note": "곁들임"
-    },
-    {
-      "id": "leafy",
-      "name": "쌈/잎채소",
-      "category": "채소·과일",
-      "total": "필요량",
-      "first": "소포장",
-      "when": "잔량 확인",
-      "note": "고기 구이"
-    },
-    {
-      "id": "zucchini",
-      "name": "애호박",
-      "category": "채소·과일",
-      "total": "1~2개",
-      "first": "1개",
-      "when": "잔량 확인",
-      "note": "호박전"
+      "note": "기본 추천 식단에는 필수 아님.",
+      "market": "korean"
     },
     {
       "id": "radish",
       "name": "무",
-      "category": "채소·과일",
+      "category": "한인마트 · 채소",
       "total": "1~2개",
-      "first": "1개",
+      "first": "1개 (한인마트)",
       "when": "잔량 확인",
-      "note": "소고기 무국 2회"
+      "note": "소고기 무국 18·22일. Korean radish/Daikon. 크기·냉장 상태 확인 후 소량.",
+      "market": "korean"
     },
     {
       "id": "spring-onion",
       "name": "대파 (파)",
-      "category": "채소·과일",
+      "category": "한인마트 · 채소",
       "total": "1~2단",
       "first": "1단·소포장",
       "when": "잔량 확인",
-      "note": "생파는 NZ 현지 구매"
-    },
-    {
-      "id": "carrot",
-      "name": "당근",
-      "category": "채소·과일",
-      "total": "약 500g–1kg",
-      "first": "2~3개",
-      "when": "잔량 확인",
-      "note": "국·볶음밥"
-    },
-    {
-      "id": "garlic",
-      "name": "마늘",
-      "category": "채소·과일",
-      "total": "1통 또는 소포장",
-      "first": "1통",
-      "when": "잔량 확인",
-      "note": "생마늘은 NZ 현지 구매"
-    },
-    {
-      "id": "onion",
-      "name": "양파",
-      "category": "채소·과일",
-      "total": "약 1kg",
-      "first": "500g",
-      "when": "잔량 확인",
-      "note": "국·볶음밥·구이"
-    },
-    {
-      "id": "fruit",
-      "name": "과일",
-      "category": "채소·과일",
-      "total": "7–8kg",
-      "first": "1.5kg",
-      "when": "2–3일마다",
-      "note": "3명 × 14일 × 170–190g 정도의 계획. 사과·바나나와 제철 과일을 섞고 먹은 만큼 보충."
+      "note": "생파는 NZ 현지 구매",
+      "market": "korean"
     },
     {
       "id": "kimchi",
-      "name": "김치",
-      "category": "소스·조미료",
-      "total": "1–1.5kg",
-      "first": "17일 이후 500g부터",
-      "when": "17·22일 잔량 확인",
-      "note": "첫 2박 구매 보류. 전원·냉장 상태 확인 후 필요한 양만 NZ 현지 구매해 한국 운반의 냉장·누수 부담을 줄인다."
-    },
-    {
-      "id": "pasta-sauce",
-      "name": "토마토 파스타 소스",
-      "category": "소스·조미료",
-      "total": "선택",
-      "first": "필요 시만",
-      "when": "파스타 대체 시",
-      "note": "추천 식단 고정 사용 없음."
+      "name": "배추김치",
+      "category": "한인마트 · 양념·반찬",
+      "total": "1.5kg 내외 · 필요 시 2kg",
+      "first": "500g · 냉장 확인 시",
+      "when": "15일 시작, 17·21·24일 잔량 확인",
+      "note": "현재 보유 김치가 없다는 전제. 김치볶음밥 2회·김치전 1회·반찬용. 첫날부터 구매 목록에 포함하되 냉장 불가 시 17일 구매.",
+      "market": "korean"
     },
     {
       "id": "curry",
       "name": "카레 소스/루",
-      "category": "소스·조미료",
+      "category": "한인마트 · 양념·반찬",
       "total": "선택",
       "first": "필요 시만",
       "when": "고기 메뉴 대체 시",
-      "note": "추천 식단 고정 사용 없음."
+      "note": "추천 식단 고정 사용 없음.",
+      "market": "korean"
     },
     {
       "id": "paste",
       "name": "된장",
-      "category": "소스·조미료",
-      "total": "소형 1통 (선택)",
-      "first": "필요 시만",
+      "category": "한인마트 · 양념·반찬",
+      "total": "선택 · 소형 1통",
+      "first": "보유분 없고 필요한 경우만",
       "when": "한인마트",
-      "note": "건조블럭 된장국과는 별도 조미료; 이미 구매한 양 확인."
+      "note": "건조블럭 된장국 사용 예정. 국 용도로 중복 구매 불필요.",
+      "market": "korean"
     },
     {
       "id": "ssamjang-shop",
       "name": "쌈장",
-      "category": "소스·조미료",
+      "category": "한인마트 · 양념·반찬",
       "total": "소형 1~2통",
-      "first": "보유분 먼저",
-      "when": "부족 시",
-      "note": "구입한 쌈장 확인."
+      "first": "보유분 확인 후 1통",
+      "when": "15일 소고기 구이",
+      "note": "고기·상추용. 한국 구매품 170g×2 실제 소지 여부 확인.",
+      "market": "korean"
+    },
+    {
+      "id": "gochujang-shop",
+      "name": "고추장",
+      "category": "한인마트 · 양념·반찬",
+      "total": "200–300g",
+      "first": "소형 1통",
+      "when": "19일 제육",
+      "note": "가져온 것이 없다는 전제의 선택 기본.",
+      "market": "korean"
+    },
+    {
+      "id": "soy-sauce-shop",
+      "name": "간장",
+      "category": "한인마트 · 양념·반찬",
+      "total": "250–500mL",
+      "first": "보유 확인 후 소형",
+      "when": "15일 이후",
+      "note": "국·제육·국수 양념. 한국 간장 250mL 준비 목록 확인.",
+      "market": "korean"
+    },
+    {
+      "id": "sesame-oil-shop",
+      "name": "참기름",
+      "category": "한인마트 · 양념·반찬",
+      "total": "100–160mL",
+      "first": "보유량 부족 시",
+      "when": "19일 이후",
+      "note": "볶음밥·미역국·양념. 한국 소포장 먼저 사용.",
+      "market": "korean"
+    },
+    {
+      "id": "chili-powder-shop",
+      "name": "고춧가루",
+      "category": "한인마트 · 양념·반찬",
+      "total": "100g 내외",
+      "first": "검역 후 부족분",
+      "when": "제육·국수",
+      "note": "한국 준비 100g 기준 중복 구매 금지.",
+      "market": "korean"
+    },
+    {
+      "id": "sesame-seed-shop",
+      "name": "볶은 참깨",
+      "category": "한인마트 · 양념·반찬",
+      "total": "50g",
+      "first": "선택 소포장",
+      "when": "구이·볶음밥",
+      "note": "선택.",
+      "market": "korean"
+    },
+    {
+      "id": "gim-shop",
+      "name": "조미김",
+      "category": "한인마트 · 양념·반찬",
+      "total": "6–10봉",
+      "first": "1팩",
+      "when": "국·밥·국수",
+      "note": "김밥김 준비분과 별개. 보유 조미김 확인.",
+      "market": "korean"
+    },
+    {
+      "id": "stock-shop",
+      "name": "코인육수/참치액",
+      "category": "한인마트 · 양념·반찬",
+      "total": "보유분 기준",
+      "first": "검역 통과 부족량만",
+      "when": "국·국수",
+      "note": "한국에서 준비한 육수링 40개·참치액 240g 먼저 확인.",
+      "market": "korean"
+    },
+    {
+      "id": "green-chili",
+      "name": "청양고추 또는 매운 고추",
+      "category": "한인마트 · 채소",
+      "total": "소량",
+      "first": "3–5개",
+      "when": "라면·제육·양념",
+      "note": "선택. 실제 매운 정도 확인.",
+      "market": "korean"
+    },
+    {
+      "id": "bread",
+      "name": "식빵",
+      "category": "대형마트 · 빵·시리얼·주식",
+      "total": "2~3봉",
+      "first": "1봉",
+      "when": "18·22·26일 프렌치토스트 / 27일 도시락",
+      "note": "프렌치토스트 3회·16일 아침·27일 도시락. 식빵은 가스 팬 이용, 신선도에 따라 보충.",
+      "market": "large"
+    },
+    {
+      "id": "oats",
+      "name": "시리얼",
+      "category": "대형마트 · 빵·시리얼·주식",
+      "total": "약 540–600g",
+      "first": "1봉",
+      "when": "17·20·27일",
+      "note": "아침 3회 × 3명 × 약 60g. 오트는 선택 대체.",
+      "market": "large"
+    },
+    {
+      "id": "pasta",
+      "name": "파스타",
+      "category": "대형마트 · 빵·시리얼·주식",
+      "total": "선택 대체용",
+      "first": "필요 시만",
+      "when": "식단 변경 시",
+      "note": "추천 식단에 정해진 파스타는 없음.",
+      "market": "large"
+    },
+    {
+      "id": "wrap",
+      "name": "또띠아",
+      "category": "대형마트 · 빵·시리얼·주식",
+      "total": "선택 · 1팩",
+      "first": "필요 시만",
+      "when": "도시락 대체",
+      "note": "기본안 외 간편한 대안.",
+      "market": "large"
+    },
+    {
+      "id": "eggs",
+      "name": "계란",
+      "category": "대형마트 · 유제품·아침",
+      "total": "약 36–48개",
+      "first": "12개 · 보관 조건 확인",
+      "when": "17·22·24·26일 보충",
+      "note": "프렌치토스트·계란후라이·볶음밥·계란국에 사용. 신선식품은 NZ 구매.",
+      "market": "large"
+    },
+    {
+      "id": "milk",
+      "name": "우유",
+      "category": "대형마트 · 유제품·아침",
+      "total": "약 3–4L + 추가 음용분",
+      "first": "미개봉 상온 UHT 소포장 또는 17일 이후 일반 우유",
+      "when": "17·20·22·26·27일 필요량",
+      "note": "시리얼 3회와 프렌치토스트 3회 분량. 포장 표시대로 보관하고 개봉 후 바로 사용 또는 냉장.",
+      "market": "large"
+    },
+    {
+      "id": "yoghurt",
+      "name": "플레인 요거트",
+      "category": "대형마트 · 유제품·아침",
+      "total": "선택 · 500g씩",
+      "first": "17일 이후 필요 시",
+      "when": "보유량 확인",
+      "note": "시리얼은 우유 기본. 요거트는 선택이며 불필요한 대용량 구매 금지.",
+      "market": "large"
+    },
+    {
+      "id": "cheese",
+      "name": "슬라이스/블록 치즈",
+      "category": "대형마트 · 유제품·아침",
+      "total": "선택 · 250g",
+      "first": "17일 이후 필요 시",
+      "when": "도시락·간식",
+      "note": "필수 식단 아님.",
+      "market": "large"
+    },
+    {
+      "id": "pork",
+      "name": "돼지고기",
+      "category": "대형마트 · 육류·생선",
+      "total": "약 2.1–2.7kg · 3끼",
+      "first": "15일 구매 불필요",
+      "when": "19일 제육·21일/26일 구이",
+      "note": "첫날 소고기 변경 반영. 3인 1회 700~900g씩 그날 가까이 구입.",
+      "market": "large"
+    },
+    {
+      "id": "chicken",
+      "name": "닭고기",
+      "category": "대형마트 · 육류·생선",
+      "total": "선택 대체용",
+      "first": "필요 시만",
+      "when": "고기 메뉴 대체",
+      "note": "닭고기 고정 식사는 없음.",
+      "market": "large"
+    },
+    {
+      "id": "beef",
+      "name": "소고기 스테이크·구이용",
+      "category": "대형마트 · 육류·생선",
+      "total": "약 3.2–3.6kg · 4끼",
+      "first": "800–900g · 15일 저녁",
+      "when": "15·18·22·24일",
+      "note": "첫날 필수. Sirloin(등심), Scotch fillet(꽃등심) 등 구이용. 당일 먹을 분량, 냉장 유지 확인 후 구매.",
+      "market": "large"
+    },
+    {
+      "id": "salmon",
+      "name": "연어",
+      "category": "대형마트 · 육류·생선",
+      "total": "600–750g 또는 햄 대체",
+      "first": "15일 구매 보류",
+      "when": "16일 당일",
+      "note": "냉장 유지 확인 시 16일 저녁용. 판매 여부 확인; 햄 또는 상온식 대체 가능.",
+      "market": "large"
+    },
+    {
+      "id": "tuna",
+      "name": "참치캔",
+      "category": "대형마트 · 육류·생선",
+      "total": "2–4캔",
+      "first": "2캔",
+      "when": "비상 상온식",
+      "note": "미개봉 상온 보관 제품만. 냉장 불확실 시 고기 대체.",
+      "market": "large"
+    },
+    {
+      "id": "ham",
+      "name": "구이용 햄",
+      "category": "대형마트 · 육류·생선",
+      "total": "약 1.5–2kg · 3~4끼",
+      "first": "15일 구매 보류",
+      "when": "16·20·24·25·28일",
+      "note": "16일 연어 대체 및 이후 햄구이·볶음밥. 필요한 날에 소량.",
+      "market": "large"
+    },
+    {
+      "id": "lamb",
+      "name": "양고기",
+      "category": "대형마트 · 육류·생선",
+      "total": "약 2.1–2.7kg · 3끼",
+      "first": "15일 구매 불필요",
+      "when": "17·23·27일",
+      "note": "Lamb chops/leg steaks. 17일 이후 한 끼씩 구매.",
+      "market": "large"
+    },
+    {
+      "id": "vegetables",
+      "name": "채소 합계",
+      "category": "대형마트 · 채소·과일",
+      "total": "소량씩 반복 구매",
+      "first": "1.5–2kg 안팎",
+      "when": "2–3일마다",
+      "note": "아래 개별 채소와 중복 구매하지 않는 참고 합계.",
+      "market": "large"
+    },
+    {
+      "id": "roots",
+      "name": "감자",
+      "category": "대형마트 · 채소·과일",
+      "total": "약 1–2kg",
+      "first": "500g",
+      "when": "22일 감자전 전 보충",
+      "note": "구이·감자전용.",
+      "market": "large"
+    },
+    {
+      "id": "greens",
+      "name": "양배추",
+      "category": "대형마트 · 채소·과일",
+      "total": "1통 내외",
+      "first": "작은 것 1개 또는 17일 이후",
+      "when": "소진 시",
+      "note": "구이 곁들임·볶음밥.",
+      "market": "large"
+    },
+    {
+      "id": "other-veg",
+      "name": "버섯",
+      "category": "대형마트 · 채소·과일",
+      "total": "약 1–1.5kg",
+      "first": "200–300g · 냉장 확인",
+      "when": "15·17·20·24·25·26일",
+      "note": "소고기·양고기·햄구이와 볶음밥.",
+      "market": "large"
+    },
+    {
+      "id": "capsicum",
+      "name": "파프리카",
+      "category": "대형마트 · 채소·과일",
+      "total": "필요량",
+      "first": "1개",
+      "when": "잔량 확인",
+      "note": "구이",
+      "market": "large"
+    },
+    {
+      "id": "cucumber",
+      "name": "오이",
+      "category": "대형마트 · 채소·과일",
+      "total": "필요량",
+      "first": "1개",
+      "when": "잔량 확인",
+      "note": "곁들임",
+      "market": "large"
+    },
+    {
+      "id": "tomato",
+      "name": "토마토",
+      "category": "대형마트 · 채소·과일",
+      "total": "필요량",
+      "first": "2~3개",
+      "when": "잔량 확인",
+      "note": "곁들임",
+      "market": "large"
+    },
+    {
+      "id": "leafy",
+      "name": "쌈/잎채소",
+      "category": "대형마트 · 채소·과일",
+      "total": "상추 2~3회분",
+      "first": "소포장 1개",
+      "when": "15·18·19일",
+      "note": "소고기 구이·제육 쌈용. 냉장 조건 확인.",
+      "market": "large"
+    },
+    {
+      "id": "zucchini",
+      "name": "애호박/주키니 (Zucchini)",
+      "category": "대형마트 · 채소·과일",
+      "total": "1~2개",
+      "first": "25일 필요량만",
+      "when": "24일까지",
+      "note": "호박전 1회. 첫날 필수 아님.",
+      "market": "large"
+    },
+    {
+      "id": "carrot",
+      "name": "당근",
+      "category": "대형마트 · 채소·과일",
+      "total": "약 500g–1kg",
+      "first": "2~3개",
+      "when": "잔량 확인",
+      "note": "국·볶음밥",
+      "market": "large"
+    },
+    {
+      "id": "garlic",
+      "name": "마늘",
+      "category": "대형마트 · 채소·과일",
+      "total": "150–200g",
+      "first": "1통 또는 작은 깐마늘",
+      "when": "잔량 확인",
+      "note": "첫날 소고기 구이 및 국·볶음밥. 생마늘 NZ 현지 구입.",
+      "market": "large"
+    },
+    {
+      "id": "onion",
+      "name": "양파",
+      "category": "대형마트 · 채소·과일",
+      "total": "약 1kg",
+      "first": "500g",
+      "when": "잔량 확인",
+      "note": "15일 소고기 구이 및 국·볶음밥.",
+      "market": "large"
+    },
+    {
+      "id": "fruit",
+      "name": "과일",
+      "category": "대형마트 · 채소·과일",
+      "total": "약 7–8kg (수시 보충)",
+      "first": "1~1.5kg",
+      "when": "2–3일마다",
+      "note": "사과·바나나·체리·복숭아 등 선호에 맞춰 나누어 사기.",
+      "market": "large"
+    },
+    {
+      "id": "pasta-sauce",
+      "name": "토마토 파스타 소스",
+      "category": "대형마트 · 기본 조미료",
+      "total": "선택",
+      "first": "필요 시만",
+      "when": "파스타 대체 시",
+      "note": "추천 식단 고정 사용 없음.",
+      "market": "large"
     },
     {
       "id": "oil",
       "name": "식용유",
-      "category": "소스·조미료",
+      "category": "대형마트 · 기본 조미료",
       "total": "500mL",
-      "first": "가장 작은 1병",
+      "first": "500mL 1병",
       "when": "대개 추가 없음",
-      "note": "참기름과 별도. 차량에 식용유가 남아 있어도 상태·성분 확인."
+      "note": "볶음밥·계란후라이·전·구이. 참기름과 별도.",
+      "market": "large"
     },
     {
       "id": "salt-sugar",
       "name": "소금",
-      "category": "소스·조미료",
+      "category": "대형마트 · 기본 조미료",
       "total": "소량",
       "first": "가져온 양 확인",
       "when": "부족 시",
-      "note": "중복 구매 방지."
+      "note": "한국 구입분 확인 후 부족분만.",
+      "market": "large"
     },
     {
       "id": "sugar-shop",
       "name": "설탕",
-      "category": "소스·조미료",
+      "category": "대형마트 · 기본 조미료",
       "total": "소량",
       "first": "보유분 먼저",
       "when": "부족 시",
-      "note": "프렌치토스트 등."
+      "note": "프렌치토스트 등.",
+      "market": "large"
     },
     {
       "id": "pepper-shop",
       "name": "후추",
-      "category": "소스·조미료",
+      "category": "대형마트 · 기본 조미료",
       "total": "소량",
       "first": "보유분 먼저",
       "when": "부족 시",
-      "note": "구이·국."
+      "note": "구이·국.",
+      "market": "large"
     },
     {
       "id": "water",
       "name": "생수·음용수",
-      "category": "음료·간식",
+      "category": "대형마트 · 음료·간식",
       "total": "음용수 필요량에 따라",
-      "first": "생수6–9L",
+      "first": "6–9L (초기)",
       "when": "음용 가능 시설에서 보충",
-      "note": "초기 구매량이며 2주 전체 필요량이 아님. 차량 탱크 물을 음용 가능한지 인수 때 확인."
+      "note": "음용수 확보·병 보충. 탱크 물은 음용 가능 여부 인수 시 확인.",
+      "market": "large"
     },
     {
       "id": "coffee",
       "name": "커피",
-      "category": "음료·간식",
+      "category": "대형마트 · 음료·간식",
       "total": "필요량",
       "first": "보유분 확인",
       "when": "소진 시",
-      "note": "카페 외식비는 식재료 예산 제외."
+      "note": "카페 외식비는 식재료 예산 제외.",
+      "market": "large"
     },
     {
       "id": "tea-shop",
       "name": "차",
-      "category": "음료·간식",
+      "category": "대형마트 · 음료·간식",
       "total": "필요량",
       "first": "보유분 확인",
       "when": "소진 시",
-      "note": "선택."
+      "note": "선택.",
+      "market": "large"
     },
     {
       "id": "snacks",
       "name": "간식·비상 간식",
-      "category": "음료·간식",
+      "category": "대형마트 · 음료·간식",
       "total": "약10–14회×3명",
       "first": "3일분",
       "when": "보충 장보기 때",
-      "note": "원하는 과자·견과류·에너지바 등. 일률적으로 큰 박스를 구매하지 않기."
+      "note": "원하는 과자·견과류·에너지바 등. 일률적으로 큰 박스를 구매하지 않기.",
+      "market": "large"
+    },
+    {
+      "id": "beef-soup",
+      "name": "소고기 국거리 (Diced beef)",
+      "category": "대형마트 · 육류·생선",
+      "total": "600–800g · 2끼",
+      "first": "15일 구매 불필요",
+      "when": "18·22일",
+      "note": "무국 2회, 1회 300~400g.",
+      "market": "large"
+    },
+    {
+      "id": "butter",
+      "name": "버터 (Butter)",
+      "category": "대형마트 · 유제품·아침",
+      "total": "250g",
+      "first": "냉장 확인 후 1개 또는 17일",
+      "when": "18·22·26일",
+      "note": "프렌치토스트 및 구이용.",
+      "market": "large"
+    },
+    {
+      "id": "jam",
+      "name": "잼 또는 메이플시럽",
+      "category": "대형마트 · 유제품·아침",
+      "total": "1병",
+      "first": "작은 1병",
+      "when": "프렌치토스트 3회",
+      "note": "설탕 사용 시 선택.",
+      "market": "large"
+    },
+    {
+      "id": "vinegar",
+      "name": "식초",
+      "category": "대형마트 · 기본 조미료",
+      "total": "소용량 1병",
+      "first": "선택",
+      "when": "국수·무침",
+      "note": "소량 구입 또는 생략.",
+      "market": "large"
+    },
+    {
+      "id": "steak-seasoning",
+      "name": "스테이크 시즈닝 / 허브솔트",
+      "category": "대형마트 · 기본 조미료",
+      "total": "소형 1개",
+      "first": "보유분 확인",
+      "when": "15일 소고기",
+      "note": "허브맛솔트·후추 준비분 있으면 구매 불필요.",
+      "market": "large"
+    },
+    {
+      "id": "lemon",
+      "name": "레몬",
+      "category": "대형마트 · 채소·과일",
+      "total": "1–2개",
+      "first": "필요 시 1개",
+      "when": "연어·구이",
+      "note": "선택.",
+      "market": "large"
+    },
+    {
+      "id": "dishwashing-liquid",
+      "name": "주방세제 (Dishwashing liquid)",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "250–500mL 1병",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "차량 제공 소포장 확인 후 여행용 여분. 일반 식기 세척용.",
+      "market": "large"
+    },
+    {
+      "id": "laundry-detergent",
+      "name": "빨래 세제 (Laundry detergent)",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "2~4회분 또는 작은 1팩",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "캠핑장 세탁기용; 세제 자동 투입 여부 확인.",
+      "market": "large"
+    },
+    {
+      "id": "dish-sponge",
+      "name": "수세미",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "1–2개",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "제공품 또는 지참품 확인 후 부족분.",
+      "market": "large"
+    },
+    {
+      "id": "paper-towel",
+      "name": "키친타월",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "1–2롤",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "조리·식기 정리용.",
+      "market": "large"
+    },
+    {
+      "id": "trash-bags",
+      "name": "쓰레기봉투",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "1롤",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "기본 제공량 확인 후 여분.",
+      "market": "large"
+    },
+    {
+      "id": "food-bags",
+      "name": "지퍼백 / 식품 보관봉투",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "1팩",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "고기 분리·재료 보관, 지참 여부 확인.",
+      "market": "large"
+    },
+    {
+      "id": "foil-shop",
+      "name": "알루미늄 포일",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "1롤",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "구이·식품 포장용.",
+      "market": "large"
+    },
+    {
+      "id": "cling-wrap-shop",
+      "name": "랩 (Cling wrap)",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "1롤",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "식품 덮개, 밀폐용기가 충분하면 선택.",
+      "market": "large"
+    },
+    {
+      "id": "tissues-shop",
+      "name": "각티슈 / 휴대용 휴지",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "1팩씩",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "야외·실내용.",
+      "market": "large"
+    },
+    {
+      "id": "wet-wipes-shop",
+      "name": "물티슈",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "1팩",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "변기에 버리지 않기.",
+      "market": "large"
+    },
+    {
+      "id": "hand-soap",
+      "name": "손 세정용 비누",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "1개",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "식사·조리 전 손씻기용.",
+      "market": "large"
+    },
+    {
+      "id": "toilet-paper",
+      "name": "캠핑카용 화장지",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "4–6롤",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "차량 안내에 맞는 빠르게 풀리는 제품, 제공분 확인.",
+      "market": "large"
+    },
+    {
+      "id": "icepacks",
+      "name": "아이스팩 / 보냉용 얼음",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "필요량",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "보냉백 보유 확인; 냉장 식재료 이동 중 보냉.",
+      "market": "large"
+    },
+    {
+      "id": "cleaning-wipes",
+      "name": "청소용 물티슈",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "1팩",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "선택; 차량 안내를 준수하고 변기에 버리지 않기.",
+      "market": "large"
+    },
+    {
+      "id": "laundry-bag-shop",
+      "name": "빨래망/빨랫감 봉투",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "1–2개",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "가져온 것이 부족할 경우만.",
+      "market": "large"
+    },
+    {
+      "id": "repellent-shop",
+      "name": "샌드플라이 기피제",
+      "category": "대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "1개",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "현지 필요시. 지참분 중복 구매 금지.",
+      "market": "large"
+    },
+    {
+      "id": "beer-shop",
+      "name": "맥주",
+      "category": "대형마트 · 음료·간식",
+      "total": "선호량",
+      "first": "선택 소량",
+      "when": "필요 시",
+      "note": "주류는 선택. 운전 전 음주 금지.",
+      "market": "large"
+    },
+    {
+      "id": "wine-shop",
+      "name": "와인",
+      "category": "대형마트 · 음료·간식",
+      "total": "선택 1~2병",
+      "first": "선택",
+      "when": "필요 시",
+      "note": "선호에 따라.",
+      "market": "large"
+    },
+    {
+      "id": "toilet-treatment",
+      "name": "카세트 화장실 전용 약품",
+      "category": "생활용품점 / 대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "필요 시 1팩",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "차량 인수 때 제공량·지정 제품 확인 후 부족한 경우만. 일반 세제로 대체하지 않기.",
+      "market": "camp"
+    },
+    {
+      "id": "refrigerator-thermometer",
+      "name": "냉장고 온도계",
+      "category": "생활용품점 / 대형마트 · 생활·세탁·캠핑 소모품",
+      "total": "1개",
+      "first": "15일 · 비품 확인 후",
+      "when": "부족 시 보충",
+      "note": "차량에 없으면 구매, 냉장 온도 확인.",
+      "market": "camp"
     }
   ],
   "packedFoodUpdated": "2026-12-12",
@@ -2585,13 +3168,13 @@ export const prepData = {
       "dayIndex": 3,
       "breakfast": "기내식 / 공항 간단식",
       "lunch": "크라이스트처치 첫날 점심 · 외식",
-      "dinner": "돼지고기 구이·채소 + 건조블럭 김칫국(3개) + 햇반 3개",
+      "dinner": "소고기 스테이크·구이 버섯·쌈채소 + 배추김치 + 건조블럭 김칫국(3개) + 햇반 3개",
       "types": [
         "outside",
         "outside",
         "cook"
       ],
-      "note": "첫날 장보기 후 Lake McGregor 무전원. 고기는 냉장 유지가 확인될 때만 당일 조리, 불가하면 통조림 등 상온식으로 대체. 햇반은 제품 안내에 맞춰 가스 냄비로 데우기."
+      "note": "첫날 장보기 후 Lake McGregor 무전원. 스테이크용 소고기 800~900g은 냉장 유지 확인 후 당일 구입·조리. 김치는 500g부터 냉장 가능할 때 구매. 냉장 불가 시 상온식으로 대체. 햇반은 제품 안내에 맞춰 가스 냄비로 데우기."
     },
     {
       "date": "2026-12-16",
@@ -3127,8 +3710,8 @@ export const prepData = {
       "id": "first",
       "date": "2026-12-15",
       "place": "크라이스트처치 · 첫 장보기",
-      "items": "상온 기본재료 + 냉장 확인 시 첫 저녁·아침 최소분",
-      "note": "첫 두 밤 무전원: 햇반 8개를 15·16일에 사용하고 고기·계란 등은 냉장 유지 확인 시 당일분만 구매."
+      "items": "한인마트: 쌀·김치·황태채·고추장·대파·무·부족한 한국 식품 / 대형마트: 소고기·채소·계란·빵·물·세제류",
+      "note": "첫 2박 무전원. 소고기 800–900g은 15일 저녁 당일분. 배추김치 500g과 계란은 냉장 유지 확인 시 구매. 채소·과일과 UHT 우유, 주방세제·빨래 세제·소모품은 차량 비품 확인 후 구매."
     },
     {
       "id": "qt",

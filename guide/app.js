@@ -17,10 +17,10 @@ import * as deviceAuth from './device-auth.js?v=28.0';
 import {renderLoginPage,bindLoginPage} from './login-ui.js?v=31.0';
 import {initPWA} from './pwa.js?v=28.0';
 import {renderDayWeather,hydrateDayWeather} from './weather-ui.js?v=32.0';
-import {renderPreparation,bindPreparation} from './prep-ui.js?v=47.2';
-import {mealRowFor,MEALS} from './meal-planner.js?v=47.0';
-import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=46.0';
-import {applyRoadbookTripUpdates} from './roadbook-trip-updates.js?v=47.0';
+import {renderPreparation,bindPreparation} from './prep-ui.js?v=47.9';
+import {mealRowFor,MEALS} from './meal-planner.js?v=47.9';
+import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=47.9';
+import {applyRoadbookTripUpdates} from './roadbook-trip-updates.js?v=47.9';
 
 const app=document.getElementById('app');
 const postLoginDestination=legacyReturnDestination(location.href,location.search);
