@@ -308,6 +308,14 @@ function ledgerTable(rows){return `<div class="budget-cards">${rows.map((r,i)=>`
 // Confirmed receipts from the December 11 shared preparation purchases.
 const preparationReceiptGroups=[{"key":"receipt-20261211-coupang","date":"2026-12-11","vendor":"쿠팡","known":[49810,35550],"items":[["kimchi-soup","동결건조 김칫국","국·육수",12650,"10개","예찬원 50g × 2상자"],["crab-soup","홍게된장국","국·육수",14460,"20개","신송 50g × 4상자"],["stock","멸치디포리 육수링","국·육수",6690,"40개","백설 80g × 2봉"],["sugar","하얀설탕","양념·조미료",1750,"400g","백설"]]},{"key":"receipt-20261211-mart","date":"2026-12-11","vendor":"365 식자재마트","known":[31740],"items":[["neoguri","얼큰한 너구리","라면·즉석밥",4800,"5봉","멀티팩 1개"],["ojingeo","오징어짬뽕","라면·즉석밥",5500,"5봉","멀티팩 1개"],["pancake","부침가루","식재료·반찬",2400,"500g","오뚜기"],["seaweed","자른 미역","식재료·반찬",3200,"50g","오뚜기"],["ssamjang","순창 쌈장","양념·조미료",2000,"170g × 2",""],["noodles","국수 중면","식재료·반찬",2900,"700g","오뚜기"],["herbsalt","허브맛솔트","양념·조미료",4000,"50g","백설"],["pepper","순후추","양념·조미료",2300,"20g","오뚜기"],["salt","히말라야 꽃소금","양념·조미료",3900,"160g",""],["bag","종량제 봉투","캠핑·생활",740,"20L × 1",""]]},{"key":"receipt-20261212-daiso","date":"2026-12-12","vendor":"다이소","known":[24200,18200],"items":[["soy","샘표 진간장 금F3","양념·조미료",2000,"250mL",""],["tuna","동원 참치액 진","양념·조미료",2000,"240g",""],["gim","두 번 구운 김밥김","식재료·반찬",2000,"23g / 10매",""],["paperbag","종이봉투","캠핑·생활",200,"1개",""],["heartglasses","하트 틴트 파티안경","파티·촬영",1000,"1개",""],["xmasglasses","크리스마스 파티안경","파티·촬영",1000,"1개",""],["balloon0","숫자 은박풍선 0","파티·촬영",500,"1팩",""],["balloon2","숫자 은박풍선 2","파티·촬영",1000,"2팩",""],["curtain","파티커튼","파티·촬영",1000,"1개",""],["heartballoon","하트 풍선","파티·촬영",1000,"6개입 1팩",""],["tablecloth","파티용 테이블보","파티·촬영",1000,"1개",""],["xmasfelt","크리스마스 펠트용품","파티·촬영",2000,"1개","영수증 상품명 일부 잘림"],["balloon7","숫자 은박풍선 7","파티·촬영",500,"1팩",""],["insulation","단열시트","캠핑·생활",3000,"1개",""]]},{"key":"receipt-20261213-individual","date":"2026-12-13","vendor":"개별구매","known":[],"items":[["jin","진라면 매운맛","라면·즉석밥",2440,"120g × 4봉","10/25 주문 5봉 3,050원 중 4봉 비례 배분 (610원/봉)"],["rice","햇반 백미밥","라면·즉석밥",7470,"210g × 6개 가격 기준","표시가격 7,470원 그대로 반영; 실제 결제 증빙 미확인, 기존 검역 반입 수량과 별개"]]}];
 const preparationReceipts=preparationReceiptGroups.flatMap(g=>g.items.map(([key,label,category,amount,qty,detail])=>({id:g.key+'-'+key,receiptId:g.key,date:g.date,label,amount,currency:'KRW',category,vendor:g.vendor,note:qty+(detail?' · '+detail:''),payer:'한상호',split:'all'})));
+const verifiedGuangzhouExpenses=[{"id":"receipt-gz-20261213-didi","date":"2026-12-13","label":"광저우 공항 디디택시","amount":16540,"currency":"KRW","localAmount":83.3,"localCurrency":"CNY","category":"주유·교통","vendor":"DiDi Taxi","payer":"한상호","split":"all","note":"카드 영수증 원화환산액 16,540원 · 현지 결제 83.30위안 · 12/13"},{"id":"receipt-gz-20261213-dinner","date":"2026-12-13","label":"광저우 첫날 저녁식사","amount":87946,"currency":"KRW","localAmount":442.9,"localCurrency":"CNY","category":"식비","vendor":"광저우 서팡제 상업관리","payer":"한상호","split":"all","note":"카드 영수증 원화환산액 87,946원 · 현지 결제 442.90위안 · 12/13"},{"id":"receipt-gz-20261214-dimsum","date":"2026-12-14","label":"녹운다거 딤섬 점심","amount":242,"currency":"CNY","category":"식비","vendor":"禄运茶居（领展店）","payer":"정형모","split":"all","note":"종이 영수증과 알리페이 일치 · 3인 식사 · 13:08 결제 · 원화 증빙 미확인"},{"id":"receipt-gz-20261214-citytour","date":"2026-12-14","label":"광저우 클룩 시티투어","amount":21900,"currency":"KRW","category":"관광·입장","vendor":"Klook","payer":"정형모","split":"all","note":"결제완료 21,900원 · 12/14 이용일 기준 (결제일·인원수 증빙 미확인) · 밀포드사운드와 별도"}];
+const guangzhouReferenceRecords=[{"date":"2026-12-13","label":"광저우 숙소 보증금","amount":61358,"currency":"KRW","localAmount":309,"localCurrency":"CNY","payer":"한상호","note":"카드 영수증 원화환산액 · 반환 여부 미확인 · 공동/개인 경비 합계 제외","kind":"deposit"},{"date":"2026-12-13","label":"알리페이 QR 입금","amount":470,"currency":"CNY","payer":"정형모","note":"입금 · 공동경비 제외","kind":"in"},{"date":"2026-12-13","label":"동북식 바비큐 식당","amount":209,"currency":"CNY","payer":"정형모","note":"알리페이 입금 잔액에서 사용 · 공동경비 제외","kind":"out"},{"date":"2026-12-14","label":"스타벅스","amount":143.5,"currency":"CNY","payer":"정형모","note":"알리페이 입금 잔액에서 사용 · 공동경비 제외","kind":"out"},{"date":"2026-12-14","label":"활판인쇄 문화 체험","amount":90,"currency":"CNY","payer":"정형모","note":"알리페이 입금 잔액에서 사용 · 공동경비 제외","kind":"out"}];
+// Match only the exact date, currency, amount and identifying merchant/label of known receipts.
+function isPriorGuangzhouReceipt(e){
+ const text=[e.label,e.vendor,e.note].join(' '),date=String(e.date||'').replace(/^12\//,'2026-12-'),value=Number(e.amount);
+ const is=(day,krw,cny,pattern)=>date==='2026-12-'+day&&pattern.test(text)&&((e.currency==='KRW'&&value===krw)||(e.currency==='CNY'&&value===cny));
+ return is('13',16540,83.3,/디디|didi|공항.?택시/i)||is('13',87946,442.9,/저녁|서팡제/i)||is('13',61358,309,/보증금|deposit/i)||is('14',null,242,/딤섬|녹운|록운|禄运|祿運/i)||is('14',21900,null,/시티.?투어|city.?tour|클룩|klook/i)||is('13',null,470,/알리페이|alipay|입금/i)||is('13',null,209,/바비큐|바베큐|동북|东北|烧烤/i)||is('14',null,143.5,/스타벅스|starbucks|星巴克/i)||is('14',null,90,/활판|인쇄|印匠|活版/i);
+}
 const expenseNames=['한상호','류준호','정형모'];
 const expenseCategories=['식비','라면·즉석밥','국·육수','양념·조미료','식재료·반찬','파티·촬영','캠핑·생활','숙박','주유·교통','관광·입장','쇼핑','기타'];
 const budgetFilters={vendor:'',category:'',split:''};
@@ -316,17 +324,19 @@ function budgetFields(record,fallback={}){
  const original=String(record.note??''),cut=original.indexOf('\n');
  const prefixed=original.startsWith(expenseSourcePrefix)&&cut>=0;
  const vendor=prefixed?original.slice(expenseSourcePrefix.length,cut).trim():String(record.vendor||fallback.vendor||'').trim();
- return {...record,vendor:vendor||'미기재',note:prefixed?original.slice(cut+1):original};
+ return {...record,localAmount:record.localAmount??fallback.localAmount,localCurrency:record.localCurrency??fallback.localCurrency,vendor:vendor||'미기재',note:prefixed?original.slice(cut+1):original};
 }
 function seededExpenses(){
  const base=data.ledger.filter(r=>r.kind==='confirmed').map(r=>{
   const personal=['milford1','nzeta1'].includes(r.id);
   return {id:'ledger-'+r.id,date:r.date||'2026-12-13',label:r.label,amount:r.amount,currency:r.currency||'KRW',category:r.id==='rental'?'주유·교통':r.id==='milford1'?'관광·입장':r.id==='nzeta1'?'기타':'숙박',vendor:'미기재',note:r.note+(r.date?'':' · 결제일 미확인(12/13 이용일 표시)'),payer:personal?'미지정':'한상호',split:personal?'personal':'all'};
  });
- return [...base,...preparationReceipts];
+ return [...base,...preparationReceipts,...verifiedGuangzhouExpenses];
 }
 function expenseRecords(){
- const saved=(state.expenses||[]).filter(e=>e.id!=='receipt-20261213-individual-canned-kimchi'), seeds=seededExpenses(),seedById=new Map(seeds.map(e=>[e.id,e])),groups=new Map(preparationReceiptGroups.map(g=>[g.key,g]));
+ const seeds=seededExpenses(),seedById=new Map(seeds.map(e=>[e.id,e])),groups=new Map(preparationReceiptGroups.map(g=>[g.key,g]));
+ // Keep device data intact; recognised previous duplicate rows are replaced only in the view.
+ const saved=(state.expenses||[]).filter(e=>e.id!=='receipt-20261213-individual-canned-kimchi'&&(seedById.has(e.id)||!isPriorGuangzhouReceipt(e)));
  const itemEdited=new Set(saved.map(e=>seedById.get(e.id)?.receiptId).filter(Boolean));
  // Recognised previous whole-receipt rows are replaced in the view, not deleted from device data.
  const legacyOverrides=new Map(saved.filter(e=>groups.has(e.id)&&!itemEdited.has(e.id)&&!(e.currency==='KRW'&&groups.get(e.id).known.includes(e.amount))).map(e=>[e.id,e]));
@@ -365,6 +375,13 @@ function settlement(records){
  ${currencies.some(c=>c!=='KRW')?`<details class="budget-reference" data-detail-key="budget-original-currencies"><summary>통화별 원금 정산</summary><div class="budget-reference-body">${currencies.map(c=>expenseSummary(common.filter(e=>e.currency===c),c)).join('')}</div></details>`:''}
  <p class="budget-footnote">NZ$1 = ${fmt(rate)}원 · 기존 계획 환율. 원 단위 잔여금은 구성원 표시 순서대로 배분합니다. 개인경비는 공동 정산에서 제외합니다.</p></section>`;
 }
+function guangzhouReferenceSection(){
+ const deposit=guangzhouReferenceRecords.find(e=>e.kind==='deposit');
+ const balanceRecords=guangzhouReferenceRecords.filter(e=>e.kind!=='deposit');
+ const balance=balanceRecords.reduce((total,e)=>total+(e.kind==='in'?e.amount:-e.amount),0);
+ const row=e=>`<article class="budget-record"><div class="budget-record-main"><b class="budget-record-title">${esc(e.label)}</b><strong class="budget-record-amount amount">${e.kind==='in'?'+':e.kind==='out'?'−':''}${e.currency==='KRW'?won(e.amount):'CNY '+fmt(e.amount)}</strong></div><div class="budget-record-meta">${e.localCurrency?'<span>현지 결제 '+esc(e.localCurrency)+' '+fmt(e.localAmount)+'</span>':''}<span>${esc(e.date)}</span><span>${e.kind==='in'?'입금 계정':'결제'} ${esc(e.payer)}</span><span class="budget-tag">정산 제외</span></div><p class="budget-footnote">${esc(e.note)}</p></article>`;
+ return `<section class="panel budget-section"><div class="budget-section-head"><div><h2>보증금·알리페이 입출금</h2><p>기록만 유지 · 총 경비와 3인 분담에서 제외</p></div><span class="budget-tag">정산 제외</span></div><div class="budget-record-list">${row(deposit)}</div><details class="budget-reference" data-detail-key="gz-alipay-reference" open><summary>정형모 알리페이 잔액 · CNY ${fmt(balance)}</summary><div class="budget-reference-body"><div class="budget-record-list">${balanceRecords.map(row).join('')}</div><p class="budget-footnote">470위안 입금 후 442.50위안 사용 · 잔액 27.50위안 (확인된 거래 기준)</p></div></details></section>`;
+}
 function budgetOverview(records){
  const common=records.filter(e=>e.split==='all'),personal=records.filter(e=>e.split==='personal'),unassigned=records.filter(e=>!['all','personal'].includes(e.split));
  const commonConverted=budgetConverted(common);
@@ -378,6 +395,7 @@ function budgetOverview(records){
  ${extras.length?`<p class="budget-warning">환율 미입력으로 원화 합계에서 제외: ${expenseTotals(extras)}. 전체내역에서 원금 확인.</p>`:''}
  </section>
  ${settlement(records)}
+ ${guangzhouReferenceSection()}
  <details class="panel budget-section budget-personal-section budget-fold" data-detail-key="budget-personal-totals"><summary><span><strong>개인별 지출 합계</strong><small>${personal.length}건 · ${expenseTotals(personal)}</small></span></summary><dl class="budget-summary-list">${[...expenseNames,'미지정'].map(n=>`<div><dt>${esc(n)}</dt><dd class="amount">${expenseTotals(personal.filter(e=>n==='미지정'?!expenseNames.includes(e.payer):e.payer===n))}</dd></div>`).join('')}</dl></details>
  <details class="panel budget-section budget-fold" data-detail-key="budget-evidence"><summary><span><strong>증빙·예산 참고자료</strong><small>계획비는 실제 지출과 구분</small></span></summary><div class="budget-reference-body"><a class="btn soft" href="../legacy.html#nz-budget-section" target="_blank" rel="noopener noreferrer">전체 예상 경비 계산기</a>${ledgerTable(data.ledger)}<p class="budget-footnote">증빙 확인 항목은 이미 반영된 항목입니다. 밀포드·NZeTA는 확인된 각 1인분을 개인경비로 분리했습니다. 개별구매 반영액에는 지정 수량의 비례 배분 및 햇반 표시가격이 포함됩니다.</p><p class="budget-footnote"><b>추가 주차 예산:</b> DOC는 2026년 12월부터 일부 주차장 유료화를 안내합니다. 대부분 30분 NZ$2.50, 하루 NZ$20 기준이며 현장 안내를 확인하세요. 실결제에 미합산.${sources([{label:'DOC 2026.11.16 발표',url:'https://www.doc.govt.nz/news/media-releases/2026-media-releases/start-of-car-park-fees-at-various-doc-sites'}])}</p></div></details>`;
 }
@@ -390,7 +408,7 @@ function expenseList(records,scope='main'){
  const qty=e.receiptId&&e.note?String(e.note).split(' · ')[0]:'';
  return `<article class="budget-record">
  <div class="budget-record-main"><b class="budget-record-title">${esc(e.label)}${qty?` <small class="budget-qty">${esc(qty)}</small>`:''}</b><strong class="budget-record-amount amount">${e.currency==='KRW'?fmt(e.amount)+'원':esc(e.currency)+' '+fmt(e.amount)}</strong></div>
- <div class="budget-record-meta"><span>${esc(e.vendor||'미기재')}</span><span>${esc(e.category||'기타')}</span><span>${esc(e.date)}</span><span>결제 ${esc(e.payer||'미지정')}</span>${scope!=='main'?`<span class="budget-tag ${type}">${type==='shared'?'공동':type==='personal'?'개인':'미지정'}</span>`:''}</div>
+ <div class="budget-record-meta">${e.localCurrency&&e.localAmount!=null?`<span>현지 결제 ${esc(e.localCurrency)} ${fmt(e.localAmount)}</span>`:''}<span>${esc(e.vendor||'미기재')}</span><span>${esc(e.category||'기타')}</span><span>${esc(e.date)}</span><span>결제 ${esc(e.payer||'미지정')}</span>${scope!=='main'?`<span class="budget-tag ${type}">${type==='shared'?'공동':type==='personal'?'개인':'미지정'}</span>`:''}</div>
  <div class="budget-record-bottom">${e.note?`<details class="budget-record-note" data-detail-key="${esc(JSON.stringify(['expense-note',scope,e.id]))}"><summary>상세 메모</summary><p>${esc(e.note)}</p></details>`:'<span></span>'}<div class="budget-record-actions"><button type="button" class="btn small" data-edit-expense="${esc(e.id)}" aria-label="${esc(e.label)} 수정">수정</button>${seedIds.has(e.id)?'':`<button type="button" class="btn small danger" data-delete-expense="${esc(e.id)}" aria-label="${esc(e.label)} 삭제">삭제</button>`}</div></div>
  </article>`;
  }).join('')}</div>`:'<p class="empty">기록된 지출이 없습니다.</p>';
@@ -433,7 +451,7 @@ function budgetPage(arg=''){
  else if(tab==='category')content=budgetFilterPanel(records,filtered)+expenseGroupSummary(filtered,'category','카테고리별 지출');
  else{
   const common=filtered.filter(e=>e.split==='all'),personal=filtered.filter(e=>e.split==='personal'),unassigned=filtered.filter(e=>!['all','personal'].includes(e.split));
-  content=budgetFilterPanel(records,filtered)+(budgetFilters.split!=='personal'&&budgetFilters.split!=='unassigned'?budgetRecordSection(common,'공동 지출','shared'):'')+(budgetFilters.split!=='all'&&budgetFilters.split!=='unassigned'?budgetRecordSection(personal,'개인 지출','personal'):'')+(unassigned.length||budgetFilters.split==='unassigned'?budgetRecordSection(unassigned,'분담 미지정','unknown'):'');
+  content=budgetFilterPanel(records,filtered)+(budgetFilters.split!=='personal'&&budgetFilters.split!=='unassigned'?budgetRecordSection(common,'공동 지출','shared'):'')+(budgetFilters.split!=='all'&&budgetFilters.split!=='unassigned'?budgetRecordSection(personal,'개인 지출','personal'):'')+(unassigned.length||budgetFilters.split==='unassigned'?budgetRecordSection(unassigned,'분담 미지정','unknown'):'')+(!Object.values(budgetFilters).some(Boolean)?guangzhouReferenceSection():'');
  }
  return heading('','경비와 정산','','<button type="button" class="btn primary budget-add" id="open-expense-entry">+ 지출 추가</button>')+nav+content+
  `<details id="expense-entry" class="panel budget-section budget-fold budget-entry" data-detail-key="expense-entry"><summary><span><strong>지출 추가 / 수정</strong></span></summary><div class="budget-entry-body">${expenseForm(records)}</div></details>`;
