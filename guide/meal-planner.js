@@ -1,5 +1,5 @@
 // Restores the hansTrip menu-board interaction inside the current snuTrip notebook.
-import {prepData} from './prep-data.js?v=47.0';
+import {prepData} from './prep-data.js?v=47.9';
 export const MEALS=['breakfast','lunch','dinner'];
 const labels=['아침','점심','저녁'],types={cook:'직접 준비',outside:'외식·이동식',included:'투어 포함'};
 const uiState=new Map();
