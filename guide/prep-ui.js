@@ -1,4 +1,5 @@
 import { prepData } from './prep-data.js?v=47.9';
+import {renderShoppingChecklist,bindShoppingChecklist} from './shopping-checklist.js?v=48.0';
 import {renderMealPlanner,bindMealPlanner} from './meal-planner.js?v=47.9';
 
 import {renderMarkets} from './roadbook-ui.js?v=47.9';
@@ -119,31 +120,10 @@ function budgetCards(ctx) {
 }
 
 function shopping(ctx) {
-  const e = ctx.esc, rows = arr(prepData.shopping);
-  const categories = [...new Set(rows.map(item => item.category || '기본 장보기'))];
-  return sectionTitle('3명분, 한 번에 다 사지 않기', '한인마트 → 대형마트 순서로 정리했습니다. 전체 사용량과 첫 구매량을 구분하고 준비된 물품은 중복 구매하지 마세요.', '<a class="btn soft" href="#markets">구간별 마트·지도</a>') +
-    '<div class="prep-scope-note"><b>12/15 도착일 저녁: 소고기 스테이크 · 김치 · 버섯 · 쌈채소</b><p>소고기 800~900g, 햇반 3개, 김칫국. 김치 500g은 냉장 유지 확인 후 구매하며 없으면 17일 보충합니다. 주방세제와 빨래 세제는 장보기 목록의 대형마트 생활용품 항목에서 각각 체크하세요.</p></div>' + budgetCards(ctx) + riceScenarios(ctx) +
-    '<div class="prep-section-head"><div><h2>첫 장보기 목록</h2><p>한인마트·대형마트·생활용품점별로 나눴습니다. 여행 전체량과 첫 구매량을 확인해서 필요한 것만 체크하세요.</p></div><a class="btn small" href="#checks/meals">식단 기준 보기</a></div>' +
-    '<div class="prep-shopping-groups">' + categories.map((category, index) => '<details class="prep-group prep-shop-group" data-detail-key="prep-shop-' + index + '" open>' +
-      '<summary><span class="prep-group-title"><b>' + e(category) + '</b></span><span class="prep-group-count">' +
-      rows.filter(item => (item.category || '기본 장보기') === category).length + '개</span><span class="prep-chevron" aria-hidden="true"></span></summary>' +
-      '<div class="prep-group-body"><div class="prep-shop-head" aria-hidden="true"><span>품목</span><span>전체 사용 계획</span><span>첫 구매</span><span>보충 시점</span></div>' +
-      rows.filter(item => (item.category || '기본 장보기') === category).map(item => {
-        const id = idFor(item.id, 'shop');
-        if (shoppingTotal(item)) {
-          return '<article class="prep-shop-item prep-shop-total"><div class="prep-shop-row"><div class="prep-shop-total-name"><span class="prep-total-label">합계</span><b>' +
-            e(item.id === 'vegetables' ? '채소 전체 목표 (별도 구매하지 않음)' : item.name) + '</b></div><div data-label="전체 사용 계획">' +
-            e(listText(item.total)) + '</div><div class="prep-first-quantity" data-label="첫 구매">' + e(listText(item.first)) +
-            '</div><div class="prep-shop-when" data-label="보충 시점">' + e(listText(item.when)) + '</div></div>' +
-            '<p class="prep-shop-total-note">' + e(item.note || '아래 세부 품목을 합한 양입니다. 별도로 중복 구매하지 않습니다.') + '</p></article>';
-        }
-        return '<article class="prep-shop-item' + (checked(ctx, id) ? ' is-checked' : '') + '" data-prep-item>' +
-          '<div class="prep-shop-row"><label class="prep-shop-name"><input type="checkbox" data-check="' + e(id) + '"' + (checked(ctx, id) ? ' checked' : '') +
-          '><b>' + e(item.name) + '<span class="sr-only"> 구매 확인</span></b></label><div data-label="전체 사용 계획">' + e(listText(item.total)) +
-          '</div><div class="prep-first-quantity" data-label="첫 구매">' + e(listText(item.first)) + '</div><div class="prep-shop-when" data-label="보충 시점">' +
-          e(listText(item.when)) + '</div></div>' + (item.note ? '<details class="prep-item-detail" data-detail-key="prep-shop-note-' + e(item.id) +
-          '"><summary>구매 메모</summary><div><p>' + e(item.note) + '</p></div></details>' : '') + '</article>';
-      }).join('') + '</div></details>').join('') + '</div>' + shoppingStages(ctx) + shops(ctx);
+  return '<div class="prep-scope-note"><b>12/15 저녁: 소고기 스테이크 · 김치 · 버섯 · 쌈채소</b><p>소고기 800~900g, 햇반 3개, 김칫국. 냉장 유지 확인 후 김치·고기를 구매하세요.</p></div>'+
+    renderShoppingChecklist(ctx,arr(prepData.shopping))+
+    '<details class="prep-disclosure" data-detail-key="shopping-budget"><summary><b>예산 및 쌀 구매량 참고</b><span>펼치기</span></summary><div class="prep-disclosure-body">'+budgetCards(ctx)+riceScenarios(ctx)+'</div></details>'+
+    '<div class="actions"><a class="btn soft" href="#markets">구간별 마트·지도</a><a class="btn soft" href="#checks/meals">식단 편집</a></div>'+shoppingStages(ctx)+shops(ctx);
 }
 
 function shoppingStages(ctx) {
@@ -300,7 +280,7 @@ export function renderPreparation(ctx, tab = 'packing', dayIndex = 0) {
   const pages = { packing, shopping, route:ctx=>renderMarkets(ctx,'',true), entry, prices, meals, audit };
   return '<div class="prep-ui" data-prep-ui data-prep-page="' + selected + '" data-prep-meal-argument="' + (Number(dayIndex)||0) + '">' +
     ctx.heading('READY FOR OUR SOUTH ISLAND TRIP', '여행 준비·장보기', '기존 일정에서 이어온 성인 3명의 준비안 · ' +
-      (selected==='meals'?'식단 추천 '+prepData.meta.mealPlanUpdated+' · 자료 확인 ':'')+String(prepData.meta?.checkedAt || '출처별 확인일 참조') + ' 확인') + (selected === 'packing' ? '' : summary(ctx)) + navigation(ctx, selected) +
+      (selected==='meals'?'식단 추천 '+prepData.meta.mealPlanUpdated+' · 자료 확인 ':'')+String(prepData.meta?.checkedAt || '출처별 확인일 참조') + ' 확인') + (['packing','shopping'].includes(selected) ? '' : summary(ctx)) + navigation(ctx, selected) +
     '<section class="prep-tab-content" aria-label="' + TABS.find(item => item[0] === selected)[1] + '">' +
     pages[selected](ctx, dayIndex) + '</section>' + (selected === 'packing' ? '' : sourceFootnotes(ctx, selected) + existingChecks(ctx)) + '</div>';
 }
@@ -310,6 +290,7 @@ export function bindPreparation(root, ctx) {
   if (!view) return () => {};
   const profile = ctx.state?.profile || 'default';
   const mealCleanup=bindMealPlanner(view,ctx,Number(view.dataset.prepMealArgument)||0);
+  const shopCleanup=bindShoppingChecklist(view,ctx,arr(prepData.shopping));
   const search = view.querySelector('[data-prep-search-input]');
   const remaining = view.querySelector('[data-prep-remaining]');
   const status = view.querySelector('[data-prep-filter-status]');
@@ -406,7 +387,7 @@ export function bindPreparation(root, ctx) {
   view.addEventListener('keydown', onKeydown);
   updateCounts(); applyFilter();
   return () => {
-    disposed = true;mealCleanup();
+    disposed = true;mealCleanup();shopCleanup();
     view.removeEventListener('input', onInput);
     view.removeEventListener('change', onChange);
     view.removeEventListener('click', onClick);

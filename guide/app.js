@@ -17,7 +17,7 @@ import * as deviceAuth from './device-auth.js?v=28.0';
 import {renderLoginPage,bindLoginPage} from './login-ui.js?v=31.0';
 import {initPWA} from './pwa.js?v=28.0';
 import {renderDayWeather,hydrateDayWeather} from './weather-ui.js?v=32.0';
-import {renderPreparation,bindPreparation} from './prep-ui.js?v=47.9';
+import {renderPreparation,bindPreparation} from './prep-ui.js?v=48.0';
 import {mealRowFor,MEALS} from './meal-planner.js?v=47.9';
 import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=47.9';
 import {applyRoadbookTripUpdates} from './roadbook-trip-updates.js?v=47.9';
@@ -46,7 +46,7 @@ const disclosureState=new Map();
 let lastRenderedRoute='';
 let authSession=null,authTransition=false,authWork=Promise.resolve(),authEpoch=0;
 let cleanupLogin,cleanupInstall,cleanupDayWeather,cleanupPreparation,cleanupRoadbook,lastLoginError='',legacySnapshot=null,legacyAttachments=[],legacyCount=0;
-const uiContext=()=>{const profile=state?.profile;return {data,state,saveMeal:(id,value)=>store.setNote(id,value,{expectedProfile:profile}),esc,external,icon,badge,chosenCamp,campGroup,sleepOf,docsFor,docRows,heading,panel,checkRows,short,fmt,mapURL,campCard,sources,stayEntryFor:d=>buildStayEntries(uiContext()).find(entry=>entry.days.some(x=>x.id===d.id))};};
+const uiContext=()=>{const profile=state?.profile;return {data,state,saveMeal:(id,value)=>store.setNote(id,value,{expectedProfile:profile}),readNote:id=>noteValue(id),saveShopping:async(id,value)=>{await flushPendingNotes();return store.setNote(id,value,{expectedProfile:profile});},refreshShopping:()=>{const r=route();if(!authTransition&&store.getState().profile===profile&&r.page==='checks'&&r.arg==='shopping')render();},notify,esc,external,icon,badge,chosenCamp,campGroup,sleepOf,docsFor,docRows,heading,panel,checkRows,short,fmt,mapURL,campCard,sources,stayEntryFor:d=>buildStayEntries(uiContext()).find(entry=>entry.days.some(x=>x.id===d.id))};};
 const legacyCampNames={
   'tekapo-1':'Lake McGregor Campervan Site','tekapo-2':'Lakes Edge Holiday Park','tekapo-3':'Fairlie Holiday Park',
   'wanaka-1':'Tasman Holiday Parks – Wānaka (구 Wanaka TOP 10)','wanaka-2':'Hampshire Holiday Parks – Wānaka','wanaka-3':'Sundale Holiday Park & Retreat — Wānaka',

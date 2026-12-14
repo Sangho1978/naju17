@@ -384,3 +384,57 @@
 @media(max-width:1040px){.meal-board-layout{grid-template-columns:1fr}.meal-board-layout .meal-palette,.meal-board-layout .prep-meal-plan{grid-column:1;grid-row:auto;position:static}.meal-menu-list{max-height:240px}.meal-menu-choice{cursor:pointer}}
 @media(max-width:760px){.meal-board .prep-meal-day header{padding:12px}.meal-board .prep-meal-slots{grid-template-columns:1fr;padding:0 10px}.meal-board .prep-meal-slot{padding:12px 0}.meal-menu-list{max-height:185px}.meal-board .prep-meal-controls select{min-width:0;width:100%}.meal-slot-button{font-size:1rem}}
 @media print{.meal-board-layout{display:block}.meal-palette,.meal-edit-button{display:none!important}.meal-board .meal-slot-button{display:block!important;border:0;padding:0;text-align:left;background:transparent}}
+
+
+/* v48.0: editable, mobile-first shopping checklist */
+.shop-checklist{--shop-ink:#243e39;--shop-muted:#63766e;--shop-border:#e0e8e4;--shop-green:#247253;display:grid;gap:12px;margin-bottom:24px;color:var(--shop-ink)}
+.shop-checklist [hidden]{display:none!important}
+.shop-top,.shop-tools,.shop-add-panel,.shop-trash{background:#fff;border:1px solid var(--shop-border);border-radius:14px;padding:16px}
+.shop-progress-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.shop-progress-title h2{font-size:1.2rem;margin:0 0 4px;color:var(--shop-ink)}
+.shop-progress-title p{font-size:.78rem;color:var(--shop-muted);margin:0;line-height:1.45}
+.shop-progress-title>strong{color:var(--shop-green);font-size:1.2rem;font-variant-numeric:tabular-nums;flex-shrink:0}
+.shop-top progress{display:block;width:100%;height:10px;accent-color:var(--shop-green);margin:12px 0 6px}
+.shop-progress-bottom{display:flex;justify-content:space-between;font-size:.75rem;color:var(--shop-muted)}
+.shop-filters{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+.shop-filters label,.shop-fields label,.shop-add-panel label{display:grid;gap:4px;font-size:.77rem;font-weight:600;color:var(--shop-muted);min-width:0}
+.shop-checklist input:not([type=checkbox]),.shop-checklist select{width:100%;min-width:0;max-width:100%;border:1px solid #cbdad4;border-radius:8px;background:#fff;color:var(--shop-ink);font:inherit;font-size:.88rem;line-height:1.35;padding:9px 10px;min-height:42px;box-sizing:border-box}
+.shop-checklist input:not([type=checkbox]):focus,.shop-checklist select:focus{outline:2px solid #6aab91;outline-offset:1px}
+.shop-checklist input::placeholder{color:#81908a;font-weight:400}
+.shop-filter-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
+.shop-segments{display:flex;gap:5px;flex-wrap:wrap}
+.shop-segments button{font:inherit;font-size:.81rem;border:1px solid #d2dfd8;border-radius:99px;padding:7px 13px;min-height:36px;background:#f7faf8;color:#3b594e;cursor:pointer}
+.shop-segments button[aria-pressed=true]{background:#247253;border-color:#247253;color:white;font-weight:700}
+.shop-filter-row>span{font-size:.75rem;color:var(--shop-muted)}
+.shop-add-panel{padding:12px 16px}
+.shop-add-panel>summary,.shop-trash>summary{cursor:pointer;color:#326c53;font-size:.9rem;font-weight:700}
+.shop-add-panel form{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:10px;margin-top:12px}
+.shop-add-panel form button{min-height:42px}
+.shop-market-group{margin:0 0 12px;overflow:hidden}
+.shop-market-group>summary{padding:14px 16px;background:#f3f8f5}
+.shop-market-group[data-market="한인마트"]>summary{background:#fff5eb}
+.shop-market-group[data-market="생활용품점 / 대형마트"]>summary{background:#f5f0fc}
+.shop-card-list{padding:0 14px}
+.shop-check-row{border-bottom:1px solid var(--shop-border);padding:14px 0}
+.shop-check-row:last-child{border-bottom:0}
+.shop-check-line{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.shop-check-label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;min-width:0;flex:1}
+.shop-check-label input[type=checkbox]{width:23px;height:23px;min-width:23px;margin:1px 0 0;accent-color:var(--shop-green);cursor:pointer}
+.shop-check-label strong{display:block;font-size:1rem;color:var(--shop-ink);line-height:1.35;overflow-wrap:anywhere}
+.shop-check-label small{display:block;font-size:.76rem;line-height:1.4;color:var(--shop-muted);margin-top:4px;overflow-wrap:anywhere}
+.shop-check-row.is-checked .shop-check-label strong{text-decoration:line-through;color:#71877d}
+.shop-check-row.is-checked .shop-check-label small{color:#83968b}
+.shop-delete{background:transparent;color:#a84c47;border:1px solid #eedbd8;border-radius:7px;font:inherit;font-size:.77rem;padding:5px 9px;min-height:34px;cursor:pointer;flex-shrink:0}
+.shop-delete:hover,.shop-delete:focus-visible{background:#fff0ee;border-color:#d2a7a2}
+.shop-fields{margin:10px 0 0 33px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px}
+.shop-plan-detail{margin:7px 0 0 33px;font-size:.75rem;color:var(--shop-muted)}
+.shop-plan-detail summary{cursor:pointer;padding:4px 0}
+.shop-plan-detail p{margin:6px 0 0;line-height:1.6}
+.shop-empty{text-align:center;color:#65786e;background:#f5f8f6;border:1px dashed #ccdad1;border-radius:12px;padding:20px}
+.shop-trash>summary{display:flex;justify-content:space-between;gap:10px}
+.shop-trash>summary b{font-size:.78rem;color:var(--shop-muted)}
+.shop-trash-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--shop-border)}
+.shop-trash-row small{display:block;font-size:.74rem;color:var(--shop-muted)}
+.shop-trash p{font-size:.79rem;color:var(--shop-muted)}
+.shop-trash-tip{margin:12px 0 0}
+@media(max-width:480px){.shop-top,.shop-tools,.shop-trash{padding:12px}.shop-card-list{padding:0 10px}.shop-check-label input[type=checkbox]{width:24px;height:24px}.shop-fields{margin-left:0;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.shop-plan-detail{margin-left:0}.shop-filters{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.shop-add-panel form{grid-template-columns:1fr 1fr}.shop-add-panel form button{grid-column:1/-1}.shop-segments button{padding:7px 10px}.shop-market-group>summary{padding:12px}.shop-checklist input:not([type=checkbox]),.shop-checklist select{font-size:16px}}
