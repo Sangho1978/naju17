@@ -155,9 +155,9 @@ export function applyQueenstownWeatherPlan(data){
     km:250,drive:'약 250km · 일반차 3시간 10분 / 캠퍼밴 3.5–4.5시간 + 휴식',
     subtitle:'오후 Skyline 곤돌라·루지 6회 우선',pace:'이동 · 오후 야외체험',
     am:'08:00 글렌태너 출발 → SH80·SH8 린디스 패스 → 크롬웰 점심·체리 직판장.',
-    pm:'14:40~15:30 Creeksyde 체크인·전원 연결 후 15:50~18:40 곤돌라·루지 6회. 17일이 3일 중 날씨가 가장 좋음.',
-    eve:'18:40 저녁, 20:00 와카티푸 호숫가 산책 후 캠핑장 복귀.',
-    highlights:['린디스 패스 전망','크롬웰 체리','곤돌라·루지 6회(미예약)','와카티푸 호숫가'],
+    pm:'14:25~15:05 프랭크턴 PAK’nSAVE 장보기(Kim’s Mart 선택), Creeksyde 체크인 후 16:20~19:10 곤돌라·루지 6회. 17일이 3일 중 날씨가 가장 좋음.',
+    eve:'19:10 저녁, 20:20 와카티푸 호숫가 산책 후 캠핑장 복귀.',
+    highlights:['린디스 패스 전망','크롬웰 체리','프랭크턴 PAK’nSAVE 장보기','곤돌라·루지 6회(미예약)','와카티푸 호숫가'],
     tips:'12/17 예보 2~22°C, 약간 흐림. 12/18 오후 비, 12/19 소나기. Skyline은 오늘 우선; 크라운레인지 로드·미허용 비포장도로 회피.',
     rainPlan:'곤돌라·루지 현장 운영과 구름 확인. 오늘 이용 불가 시 18일 오전 날씨·좌석 확인 후 대체하며 글레노키는 축소하거나 취소.',
     tomorrow:'18일 오전 글레노키(도로·날씨 양호 시), 오후 시내 장보기·실내 대안.',
@@ -168,12 +168,15 @@ export function applyQueenstownWeatherPlan(data){
       row('10:50–12:00','크롬웰 이동','SH8 → SH8B를 이용해 구시가지로.','계획','Cromwell Heritage Precinct','new-cromwell-drive'),
       row('12:00–13:00','크롬웰 구시가지와 점심','구시가지 짧은 산책과 점심.','계획','Cromwell Heritage Precinct',2),
       row('13:00–13:25','크롬웰 체리 직판장','Jones Family Fruit Stall, 489 Kawarau Gorge Road SH6. 오늘 Skyline 우선이므로 지연 시 생략.','추천','489 Kawarau Gorge Road Cromwell',3),
-      row('13:25–14:40','퀸즈타운 이동','SH6 카와라우 협곡·Frankton 경유. 크라운레인지로 우회하지 않음.','계획','Queenstown Holiday Park Creeksyde','new-qt-drive'),
-      row('14:40–15:30','Creeksyde 체크인','12/17–19 전원 사이트 예약 유지. 전원 연결·냉장고 확인. 큰 캠퍼밴은 숙소에 주차. 리셉션 운영/입장 가능 시간 확인.','확정 숙박','Queenstown Holiday Park Creeksyde',4),
-      row('15:30–15:50','Skyline 도보 이동','약 750m, 오르막 여유 포함 15–20분. 티켓 확인 및 줄 대기.','계획','Skyline Queenstown','new-skyline-walk'),
-      row('15:50–18:40','Skyline 곤돌라 + 루지 6회','미예약. 16:30 전후 첫 루지 회차 추천, 잔여석 확인. 성인 NZ$106 × 3 = NZ$318. 전망대 및 안전교육 포함; 대기 시 연장. 오늘 곤돌라 09:30–21:00, 루지 10:00–21:00 예정. 실제 운영 확인.','추천','Skyline Queenstown','new-skyline-luge'),
-      row('18:40–20:00','현지 저녁 식사','Fergburger 또는 대기 짧은 시내 식당. 루지 지연 시 저녁을 늦춤.','계획','Queenstown town centre',6),
-      row('20:00–21:15','퀸즈타운 워터프런트와 가든','와카티푸 호수·산맥 감상 후 Creeksyde 복귀.','계획','Queenstown Bay Beach',5)
+      row('13:25–14:25','프랭크턴 이동','SH6 카와라우 협곡 경유. 크라운레인지로 우회하지 않음.','계획','PAK’nSAVE Queenstown 302 Hawthorne Drive','new-qt-drive'),
+      row('14:25–14:55','PAK’nSAVE 퀸즈타운 장보기','302 Hawthorne Drive, Frankton. 매일 07:00–22:00. 식재료·물·생활용품 보충, 큰 캠퍼밴은 현장 주차 안내 확인. 시간 부족 시 한인마트 생략.','계획','PAK’nSAVE Queenstown 302 Hawthorne Drive','new-frankton-paknsave'),
+      row('14:55–15:05','Kim’s Mart · 한인 식재료(선택)','B03, 19 Grant Road, Frankton, 매일 09:00–20:00. 필요한 고추장·김치·라면 등만 구매. 마트 간 약 1km 이동; 주차·탑승 포함 시간 여유 없으면 생략.','선택','Kim’s Mart 19 Grant Road Queenstown','new-frankton-kims'),
+      row('15:05–15:25','Creeksyde 이동','SH6A 퀸즈타운 시내 방향. 냉장식품은 바로 냉장고에 보관.','계획','Queenstown Holiday Park Creeksyde','new-camp-drive'),
+      row('15:25–16:00','Creeksyde 체크인','12/17–19 전원 사이트 예약 유지. 전원 연결·냉장고 확인. 큰 캠퍼밴은 숙소에 주차. 리셉션 운영/입장 가능 시간 확인.','확정 숙박','Queenstown Holiday Park Creeksyde',4),
+      row('16:00–16:20','Skyline 도보 이동','약 750m, 오르막 여유 포함 15–20분. 티켓 확인 및 줄 대기.','계획','Skyline Queenstown','new-skyline-walk'),
+      row('16:20–19:10','Skyline 곤돌라 + 루지 6회','미예약. 17:00 전후 첫 루지 회차 추천, 잔여석 확인. 성인 NZ$106 × 3 = NZ$318. 전망대 및 안전교육 포함; 대기 시 연장. 오늘 곤돌라 09:30–21:00, 루지 10:00–21:00 예정. 실제 운영 확인.','추천','Skyline Queenstown','new-skyline-luge'),
+      row('19:10–20:20','현지 저녁 식사','Fergburger 또는 대기 짧은 시내 식당. 루지 지연 시 저녁을 늦춤.','계획','Queenstown town centre',6),
+      row('20:20–21:15','퀸즈타운 워터프런트와 가든','와카티푸 호수·산맥 감상 후 Creeksyde 복귀.','계획','Queenstown Bay Beach',5)
     ]
   });
   today.summary=today.am+' '+today.pm+' '+today.eve;
@@ -183,11 +186,13 @@ export function applyQueenstownWeatherPlan(data){
     {name:'린디스 패스 전망대',lat:-44.5879911,lon:169.64544196,type:'sight',time:'10:30–10:50',query:'Lindis Pass Viewpoint',required:true},
     {name:'크롬웰 구시가지',lat:-45.04916342,lon:169.20694962,type:'sight',time:'12:00–13:00',query:'Cromwell Heritage Precinct',required:true},
     {name:'Jones 체리 직판장',lat:-45.049391777702,lon:169.148905181885,type:'break',time:'13:00–13:25',query:'489 Kawarau Gorge Road Cromwell',required:false},
-    {...stay,time:'14:40–15:30'},
-    {name:'Skyline Queenstown',lat:-45.0295,lon:168.6562,type:'sight',time:'15:50–18:40',description:'곤돌라+루지 6회 · NZ$318/3명 · 미예약 · 숙소에서 도보',query:'Skyline Queenstown',required:true,travelMode:'walking',official:'https://queenstown.skyline.co.nz/book-now/'},
-    {...lake,time:'20:00–21:15',travelMode:'walking'}
+    {name:'PAK’nSAVE Queenstown',lat:-45.01091,lon:168.74916,type:'break',time:'14:25–14:55',description:'장보기 · 매일 07:00–22:00 · 302 Hawthorne Drive',query:'PAK’nSAVE Queenstown 302 Hawthorne Drive',required:true,official:'https://www.paknsave.co.nz/south-island/otago-and-southland/queenstown'},
+    {name:'Kim’s Mart',lat:-45.012389,lon:168.743024,type:'break',time:'14:55–15:05',description:'한인·아시아 식재료 · 선택 · 09:00–20:00',query:'Kim’s Mart 19 Grant Road Queenstown',required:false,official:'https://kims.co.nz/'},
+    {...stay,time:'15:25–16:00'},
+    {name:'Skyline Queenstown',lat:-45.0295,lon:168.6562,type:'sight',time:'16:20–19:10',description:'곤돌라+루지 6회 · NZ$318/3명 · 미예약 · 숙소에서 도보',query:'Skyline Queenstown',required:true,travelMode:'walking',official:'https://queenstown.skyline.co.nz/book-now/'},
+    {...lake,time:'20:20–21:15',travelMode:'walking'}
   ];
-  today.sources=[...(today.sources||[]),...weatherSources,{label:'Jones Family Fruit Stall 공식 주소',url:'https://suncrestorchard.co.nz/contact-us/'}];
+  today.sources=[...(today.sources||[]),...weatherSources,{label:'Jones Family Fruit Stall 공식 주소',url:'https://suncrestorchard.co.nz/contact-us/'},{label:'PAK’nSAVE Queenstown 공식 영업시간·주소',url:'https://www.paknsave.co.nz/south-island/otago-and-southland/queenstown'},{label:'Kim’s Mart 공식 영업시간·주소',url:'https://kims.co.nz/'}];
   Object.assign(tomorrow,{
     subtitle:'오전 글레노키 · 오후 비 예보 대응',am:'08:30~12:30 기상·도로 양호 시 글레노키 왕복, 비가 빠르면 시내로 전환.',
     pm:'시내 점심, 장보기와 실내 관광. 오늘 취소된 Skyline은 오전에만 날씨·운영·예약 가능 시 대체.',
@@ -210,7 +215,7 @@ export function applyQueenstownWeatherPlan(data){
     const tour=glen.optionalTours?.find(t=>t.name==='Gondola + 6 Luge Rides');
     if(tour){
       glen.optionalTours=glen.optionalTours.filter(t=>t!==tour);
-      data.attractions.push({id:'skyline-17-weather',dates:[today.id],region:'Queenstown',title:'Skyline 곤돌라·루지 6회',summary:today.pm,highlights:[],optionalTours:[{...tour,when:'12/17 15:50–18:40 · 첫 루지 16:30 전후 권장',duration:'약 2시간 50분',note:'성인 NZ$106 × 3 = NZ$318 · 미예약 · 실결제 후 경비 직접 추가'}],sources:weatherSources});
+      data.attractions.push({id:'skyline-17-weather',dates:[today.id],region:'Queenstown',title:'Skyline 곤돌라·루지 6회',summary:today.pm,highlights:[],optionalTours:[{...tour,when:'12/17 16:20–19:10 · 첫 루지 17:00 전후 권장',duration:'약 2시간 50분',note:'성인 NZ$106 × 3 = NZ$318 · 미예약 · 실결제 후 경비 직접 추가'}],sources:weatherSources});
     }
     glen.title='오전 글레노키 · 오후 날씨 대응';glen.summary=tomorrow.summary;
   }

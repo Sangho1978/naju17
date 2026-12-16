@@ -92,10 +92,21 @@ export const recommendationRows=[
   ],
   [
     17,
+    "shop",
+    "PAK’nSAVE Queenstown · Kim’s Mart",
+    "14:25–15:05 프랭크턴 장보기",
+    "PAK’nSAVE: 302 Hawthorne Drive(07:00–22:00), 식재료·물·생활용품. Kim’s Mart: 19 Grant Road(09:00–20:00), 한인·아시아 식재료 선택 구매. 현장 주차 안내 확인.",
+    "장보기 실제 결제액만 경비 기록",
+    "PAK’nSAVE Queenstown 302 Hawthorne Drive",
+    "https://www.paknsave.co.nz/south-island/otago-and-southland/queenstown",
+    "오늘 장보기"
+  ],
+  [
+    17,
     "experience",
     "Skyline 곤돌라·루지",
-    "15:50–18:40 오늘 최우선(미예약)",
-    "17일 날씨 최적. 체크인 후 숙소에 주차하고 도보 이동. 첫 루지 16:30 전후 회차 확인.",
+    "16:20–19:10 오늘 최우선(미예약)",
+    "17일 날씨 최적. 체크인 후 숙소에 주차하고 도보 이동. 첫 루지 17:00 전후 회차 확인.",
     "성인 NZ$106 · 3인 NZ$318",
     "Skyline Queenstown Gondola",
     "https://queenstown.skyline.co.nz/book-now/",
