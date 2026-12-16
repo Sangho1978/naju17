@@ -1,4 +1,4 @@
-import {editorial,category} from './day-editorial.js?v=40';
+import {editorial,category} from './day-editorial.js?v=48.2';
 import {renderDaySupplies} from './roadbook-ui.js?v=34.0';
 import {journalDayURL,journalWriteURL} from './journal-link.js?v=31.0';
 import {getExchangeRate,REFRESH_EVENT} from './live-data.js?v=32.0';
@@ -284,3 +284,4 @@ export function hydrateDashboard(ctx,arg=''){
   void loadFx(session);
   return cleanupDashboard;
 }
+

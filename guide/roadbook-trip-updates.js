@@ -136,3 +136,87 @@ export function applyRoadbookTripUpdates(data) {
   }
   return data;
 }
+
+
+// 17 Dec NZ local forecast: 22°C partly cloudy; 18 Dec 15°C afternoon rain;
+// 19 Dec 14°C showers. Applied AFTER other route enrichment so old recommendations
+// do not silently restore the previous 18 Dec Skyline plan.
+export function applyQueenstownWeatherPlan(data){
+  const today=data.days?.find(d=>d.id==='2026-12-17'), tomorrow=data.days?.find(d=>d.id==='2026-12-18');
+  if(!today||!tomorrow)return data;
+  const row=(time,title,detail,kind='계획',query='',recordKey)=>({time,title,detail,kind,query,recordKey});
+  const weatherSources=[
+    {label:'퀸즈타운 3일 날씨 · 12/17 오전 확인',url:'https://www.timeanddate.com/weather/new-zealand/queenstown/ext'},
+    {label:'Skyline 공식 운영시간',url:'https://queenstown.skyline.co.nz/opening-hours/'},
+    {label:'Skyline 공식 루지 가격',url:'https://queenstown.skyline.co.nz/pricing-and-packages/pricing-queenstown-luge/'},
+    {label:'Skyline 예약 · 첫 루지 시간 선택',url:'https://queenstown.skyline.co.nz/book-now/'}
+  ];
+  Object.assign(today,{
+    km:250,drive:'약 250km · 일반차 3시간 10분 / 캠퍼밴 3.5–4.5시간 + 휴식',
+    subtitle:'오후 Skyline 곤돌라·루지 6회 우선',pace:'이동 · 오후 야외체험',
+    am:'08:00 글렌태너 출발 → SH80·SH8 린디스 패스 → 크롬웰 점심·체리 직판장.',
+    pm:'14:40~15:30 Creeksyde 체크인·전원 연결 후 15:50~18:40 곤돌라·루지 6회. 17일이 3일 중 날씨가 가장 좋음.',
+    eve:'18:40 저녁, 20:00 와카티푸 호숫가 산책 후 캠핑장 복귀.',
+    highlights:['린디스 패스 전망','크롬웰 체리','곤돌라·루지 6회(미예약)','와카티푸 호숫가'],
+    tips:'12/17 예보 2~22°C, 약간 흐림. 12/18 오후 비, 12/19 소나기. Skyline은 오늘 우선; 크라운레인지 로드·미허용 비포장도로 회피.',
+    rainPlan:'곤돌라·루지 현장 운영과 구름 확인. 오늘 이용 불가 시 18일 오전 날씨·좌석 확인 후 대체하며 글레노키는 축소하거나 취소.',
+    tomorrow:'18일 오전 글레노키(도로·날씨 양호 시), 오후 시내 장보기·실내 대안.',
+    timeline:[
+      row('07:00–08:00','아침·출발 준비','캠퍼밴 정리, 청수·배터리·가스·수납 확인. 08:00 출발 목표.','계획','','new-breakfast'),
+      row('08:00–10:30','글렌태너 출발','SH80 → SH8, 트위즐·오마라마 경유. 피곤하면 정차. 크라운레인지 로드·비포장도로 금지.','계획','Glentanner Park Centre',0),
+      row('10:30–10:50','린디스 패스 경관 정차','공식 안전 주차장에서 사진 촬영. 지연 시 짧게.','계획','Lindis Pass Viewpoint',1),
+      row('10:50–12:00','크롬웰 이동','SH8 → SH8B를 이용해 구시가지로.','계획','Cromwell Heritage Precinct','new-cromwell-drive'),
+      row('12:00–13:00','크롬웰 구시가지와 점심','구시가지 짧은 산책과 점심.','계획','Cromwell Heritage Precinct',2),
+      row('13:00–13:25','크롬웰 체리 직판장','Jones Family Fruit Stall, 489 Kawarau Gorge Road SH6. 오늘 Skyline 우선이므로 지연 시 생략.','추천','489 Kawarau Gorge Road Cromwell',3),
+      row('13:25–14:40','퀸즈타운 이동','SH6 카와라우 협곡·Frankton 경유. 크라운레인지로 우회하지 않음.','계획','Queenstown Holiday Park Creeksyde','new-qt-drive'),
+      row('14:40–15:30','Creeksyde 체크인','12/17–19 전원 사이트 예약 유지. 전원 연결·냉장고 확인. 큰 캠퍼밴은 숙소에 주차. 리셉션 운영/입장 가능 시간 확인.','확정 숙박','Queenstown Holiday Park Creeksyde',4),
+      row('15:30–15:50','Skyline 도보 이동','약 750m, 오르막 여유 포함 15–20분. 티켓 확인 및 줄 대기.','계획','Skyline Queenstown','new-skyline-walk'),
+      row('15:50–18:40','Skyline 곤돌라 + 루지 6회','미예약. 16:30 전후 첫 루지 회차 추천, 잔여석 확인. 성인 NZ$106 × 3 = NZ$318. 전망대 및 안전교육 포함; 대기 시 연장. 오늘 곤돌라 09:30–21:00, 루지 10:00–21:00 예정. 실제 운영 확인.','추천','Skyline Queenstown','new-skyline-luge'),
+      row('18:40–20:00','현지 저녁 식사','Fergburger 또는 대기 짧은 시내 식당. 루지 지연 시 저녁을 늦춤.','계획','Queenstown town centre',6),
+      row('20:00–21:15','퀸즈타운 워터프런트와 가든','와카티푸 호수·산맥 감상 후 Creeksyde 복귀.','계획','Queenstown Bay Beach',5)
+    ]
+  });
+  today.summary=today.am+' '+today.pm+' '+today.eve;
+  const stay=today.mapPoints.find(p=>p.type==='stay');
+  const lake=today.mapPoints.find(p=>p.name==='퀸스타운 호숫가');
+  today.mapPoints=[
+    {name:'린디스 패스 전망대',lat:-44.5879911,lon:169.64544196,type:'sight',time:'10:30–10:50',query:'Lindis Pass Viewpoint',required:true},
+    {name:'크롬웰 구시가지',lat:-45.04916342,lon:169.20694962,type:'sight',time:'12:00–13:00',query:'Cromwell Heritage Precinct',required:true},
+    {name:'Jones 체리 직판장',lat:-45.049391777702,lon:169.148905181885,type:'break',time:'13:00–13:25',query:'489 Kawarau Gorge Road Cromwell',required:false},
+    {...stay,time:'14:40–15:30'},
+    {name:'Skyline Queenstown',lat:-45.0295,lon:168.6562,type:'sight',time:'15:50–18:40',description:'곤돌라+루지 6회 · NZ$318/3명 · 미예약 · 숙소에서 도보',query:'Skyline Queenstown',required:true,travelMode:'walking',official:'https://queenstown.skyline.co.nz/book-now/'},
+    {...lake,time:'20:00–21:15',travelMode:'walking'}
+  ];
+  today.sources=[...(today.sources||[]),...weatherSources,{label:'Jones Family Fruit Stall 공식 주소',url:'https://suncrestorchard.co.nz/contact-us/'}];
+  Object.assign(tomorrow,{
+    subtitle:'오전 글레노키 · 오후 비 예보 대응',am:'08:30~12:30 기상·도로 양호 시 글레노키 왕복, 비가 빠르면 시내로 전환.',
+    pm:'시내 점심, 장보기와 실내 관광. 오늘 취소된 Skyline은 오전에만 날씨·운영·예약 가능 시 대체.',
+    eve:'테아나우 이동 준비 및 캠핑장 휴식.',
+    highlights:['글레노키 호숫길(기상 조건부)','퀸즈타운 시내','장보기·휴식'],rainPlan:'18일 3~15°C 오후 비. 글레노키 도로 사정 확인; 소나기·강풍이 심하면 운행하지 않고 시내 실내 식사·쇼핑으로 전환.',
+    timeline:[
+      row('07:30–08:30','아침·도로 및 기상 확인','글레노키 도로·강수 확인. 17일 Skyline을 못 탔다면 오전 운영·좌석 확인 후 글레노키 대신 선택.','계획','','new-weather-check'),
+      row('08:30–12:30','글레노키 왕복 드라이브','비 오기 전 포장도로 왕복. 부두·보트셰드 및 짧은 석호 산책. 미허용 비포장도로 금지.','계획','Glenorchy Wharf',6),
+      row('12:30–13:30','퀸즈타운 시내 점심','시내 식사 후 캠핑장 또는 쇼핑.','계획','Queenstown town centre',5),
+      row('13:30–16:30','실내 관광·장보기','비가 오면 카페·쇼핑·보충 장보기. 금요일 마켓 미운영 또는 비가 강하면 생략.','계획','Queenstown town centre',0),
+      row('16:30 이후','호숫가 저녁과 장보기','다음 날 테아나우 이동 준비.','계획','Queenstown Holiday Park Creeksyde',7)
+    ]
+  });
+  tomorrow.summary=tomorrow.am+' '+tomorrow.pm;
+  tomorrow.mapPoints=tomorrow.mapPoints.filter(p=>p.name!=='Skyline Queenstown');
+  tomorrow.sources=[...(tomorrow.sources||[]),...weatherSources];
+  // Move the existing tour rather than duplicating it or counting it as a real payment.
+  const glen=data.attractions?.find(a=>a.id==='glenorchy-choice');
+  if(glen){
+    const tour=glen.optionalTours?.find(t=>t.name==='Gondola + 6 Luge Rides');
+    if(tour){
+      glen.optionalTours=glen.optionalTours.filter(t=>t!==tour);
+      data.attractions.push({id:'skyline-17-weather',dates:[today.id],region:'Queenstown',title:'Skyline 곤돌라·루지 6회',summary:today.pm,highlights:[],optionalTours:[{...tour,when:'12/17 15:50–18:40 · 첫 루지 16:30 전후 권장',duration:'약 2시간 50분',note:'성인 NZ$106 × 3 = NZ$318 · 미예약 · 실결제 후 경비 직접 추가'}],sources:weatherSources});
+    }
+    glen.title='오전 글레노키 · 오후 날씨 대응';glen.summary=tomorrow.summary;
+  }
+  for(const a of data.attractions||[]){
+    if(a.id==='recommendation-kawarau-bungy'){a.summary='오늘 Skyline 우선. 별도 시간 확보 및 안전·기상 조건 충족 시에만 번지 선택.';for(const t of a.optionalTours||[])t.when='Skyline과 겹치지 않는 별도 시간 · 기상·예약 확인';}
+    else if(a.dates?.includes(today.id)&&/곤돌라·루지는 12\/18 오전 추천/.test(a.summary||''))a.summary=today.pm;
+  }
+  return data;
+}

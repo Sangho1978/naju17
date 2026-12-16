@@ -91,12 +91,12 @@ export const recommendationRows=[
     "대안·택1"
   ],
   [
-    18,
+    17,
     "experience",
     "Skyline 곤돌라·루지",
-    "10:00–12:30 기존 일정 우선",
-    "루지와 전망대를 즐기고 체험 대기가 길면 횟수 줄이기. 글레노키 왕복 또는 번지 대안 중 하나를 선택.",
-    "현장·공식 상품가 확인",
+    "15:50–18:40 오늘 최우선(미예약)",
+    "17일 날씨 최적. 체크인 후 숙소에 주차하고 도보 이동. 첫 루지 16:30 전후 회차 확인.",
+    "성인 NZ$106 · 3인 NZ$318",
     "Skyline Queenstown Gondola",
     "https://queenstown.skyline.co.nz/book-now/",
     "우선"
@@ -430,3 +430,4 @@ export function renderRecommendations(filter,ctx){
  }).join('');
  return heading('SOUTH ISLAND MUST-TRY','먹거리·체험·쇼핑 추천','일정에 맞춰 현지에서 먹고 즐기고 구매할 것들을 한곳에 정리했습니다.')+'<section class="panel snu-rec-intro"><h2>이번 여행의 우선순위</h2><p>17일 카와라우 번지, 21일 Akarua 와인, 22일 Rippon, 28일 크레이피시, 29–30일 선물 쇼핑을 우선 추천합니다. 모두 예약 후보이며 기상·영업·체크인에 맞춰 선택하세요.</p><p class="meta">2026.12.12 확인 · NZD 710원 환산은 예산용 · 공식 공개 시작가 및 장보기 예상가는 구분 표기 · 실제 좌석·가격·점포 재고 미확인 · 운전자는 시음하지 않기.</p>'+legend(ctx)+links+'</section>'+sections;
 }
+

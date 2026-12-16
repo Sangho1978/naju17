@@ -262,7 +262,7 @@ function writable(kind) {
 async function mutate(kind,id,value,deleted=false,expectedProfile) {
   return runMutation(kind,async()=>{
   id=key(id);
-  if(expectedProfile!==undefined&&expectedProfile!==profile) throw Error('메모를 작성한 계정이 바뀌었습니다. 원래 계정으로 돌아가 저장하세요.');
+  if(expectedProfile!==undefined&&expectedProfile!==profile) throw Error('작성 중 계정이 바뀌었습니다. 원래 계정으로 돌아가 저장하세요.');
   const bucket={check:'checks',note:'notes',camp:'camps',expense:'expenses'}[kind];
   if(deleted) delete data[bucket][id]; else data[bucket][id]=value;
   // Device-only records are not silently uploaded into a newly signed-in account.
@@ -277,7 +277,7 @@ async function mutate(kind,id,value,deleted=false,expectedProfile) {
 export async function setCheck(id,value) {if(typeof value!=='boolean') throw Error('완료 표시는 true/false 값이 필요합니다.');return mutate('check',id,value);}
 export async function setNote(id,value,options={}) {return mutate('note',id,textValue(value,12000,'메모'),false,options.expectedProfile);}
 export async function selectCamp(id,value) {return mutate('camp',id,textValue(String(value),200,'야영장'));}
-export async function setExpense(record) {const item=expenseValue(record);await mutate('expense',item.id,item);return item;}
+export async function setExpense(record,options={}) {const item=expenseValue(record);await mutate('expense',item.id,item,false,options.expectedProfile);return item;}
 export async function deleteExpense(id) {return mutate('expense',id,null,true);}
 export async function addAttachment(record) {
   return runMutation('attachment',async()=>{
@@ -606,3 +606,4 @@ export function getCloudApp() {
   if(!cloud||connection.status!=='signed-in'||!cloud.auth.currentUser)throw Error('저장 설정에서 등록된 여행 계정으로 먼저 연결하세요.');
   return cloud.auth.app;
 }
+
