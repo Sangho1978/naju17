@@ -20,7 +20,8 @@ export const verifiedNzReceipts=[
  {"id":"receipt-nz-20261218-tinco","date":"2026-12-18","label":"커피","amount":26427,"currency":"KRW","localAmount":36.72,"localCurrency":"NZD","category":"식비","vendor":"Tinco Cafe","payer":"한상호","split":"all","note":"카드 표시 원화환산액 26,427원 · NZD 36.72 · 12/18 업로드 증빙"},
  {"id":"receipt-nz-20261218-patagonia","date":"2026-12-18","label":"아이스크림","amount":29150,"currency":"KRW","localAmount":40.5,"localCurrency":"NZD","category":"식비","vendor":"Patagonia","payer":"한상호","split":"all","note":"카드 표시 원화환산액 29,150원 · NZD 40.50 · 12/18 업로드 증빙"},
  {"id":"receipt-nz-20261218-aotea","date":"2026-12-18","label":"모자","amount":50465,"currency":"KRW","localAmount":70.07,"localCurrency":"NZD","category":"쇼핑","vendor":"Aotea Gifts","payer":"한상호","split":"all","note":"카드 표시 원화환산액 50,465원 · NZD 70.07 · 12/18 업로드 증빙"},
- {"id":"receipt-nz-20261218-laundry-cash","date":"2026-12-18","label":"현금 세탁비","amount":12,"currency":"NZD","category":"캠핑·생활","vendor":"미기재","payer":"정형모","split":"all","note":"현금 NZD 12 · 사용자 확인 · 원화 실결제액 없음"}
+ {"id":"receipt-nz-20261218-laundry-cash","date":"2026-12-18","label":"현금 세탁비","amount":12,"currency":"NZD","category":"캠핑·생활","vendor":"미기재","payer":"정형모","split":"all","note":"현금 NZD 12 · 사용자 확인 · 원화 실결제액 없음"},
+ {"id":"receipt-nz-20261219-queenstown-parking","date":"2026-12-19","label":"퀸즈타운 캠핑카 주차 5시간","amount":14764,"currency":"KRW","localAmount":20.5,"localCurrency":"NZD","category":"주유·교통","vendor":"Queenstown LDC Car Par","payer":"한상호","split":"all","note":"12/19 08:34 현지 결제 · 카드 표시 원화환산액 14,764원 · NZD 20.50"}
 ];
 // Recognize previously entered copies only when date, payer, exact receipt amount
 // and merchant/description agree. Do not delete local or cloud records.
