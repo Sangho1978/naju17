@@ -22,13 +22,19 @@ export const verifiedNzReceipts=[
  {"id":"receipt-nz-20261218-aotea","date":"2026-12-18","label":"모자","amount":50465,"currency":"KRW","localAmount":70.07,"localCurrency":"NZD","category":"쇼핑","vendor":"Aotea Gifts","payer":"한상호","split":"all","note":"카드 표시 원화환산액 50,465원 · NZD 70.07 · 12/18 업로드 증빙"},
  {"id":"receipt-nz-20261218-laundry-cash","date":"2026-12-18","label":"현금 세탁비","amount":12,"currency":"NZD","category":"캠핑·생활","vendor":"미기재","payer":"정형모","split":"all","note":"현금 NZD 12 · 사용자 확인 · 원화 실결제액 없음"},
  {"id":"receipt-nz-20261219-queenstown-parking","date":"2026-12-19","label":"퀸즈타운 캠핑카 주차 5시간","amount":14764,"currency":"KRW","localAmount":20.5,"localCurrency":"NZD","category":"주유·교통","vendor":"Queenstown LDC Car Par","payer":"한상호","split":"all","note":"12/19 08:34 현지 결제 · 카드 표시 원화환산액 14,764원 · NZD 20.50"},
- {"id":"receipt-nz-20261219-fergburger","date":"2026-12-19","label":"퍼그버거 점심","amount":48115,"currency":"KRW","localAmount":66.81,"localCurrency":"NZD","category":"식비","vendor":"Fergburger","payer":"한상호","split":"all","note":"12/19 11:54 현지 결제 · 체더치즈 버거 3개 NZD 54.60, 코카콜라 5.90, 아메리카노 5.00, EFTPOS 수수료 1.31 · 합계 NZD 66.81 · 카드 표시 원화환산액 48,115원"}
+ {"id":"receipt-nz-20261219-fergburger","date":"2026-12-19","label":"퍼그버거 점심","amount":48115,"currency":"KRW","localAmount":66.81,"localCurrency":"NZD","category":"식비","vendor":"Fergburger","payer":"한상호","split":"all","note":"12/19 11:54 현지 결제 · 체더치즈 버거 3개 NZD 54.60, 코카콜라 5.90, 아메리카노 5.00, EFTPOS 수수료 1.31 · 합계 NZD 66.81 · 카드 표시 원화환산액 48,115원"},
+ {"id":"receipt-nz-20261219-pak-queenstown","date":"2026-12-19","label":"퀸즈타운 PAK'nSAVE 장보기","amount":160283,"currency":"KRW","localAmount":222.56,"localCurrency":"NZD","category":"식재료·반찬","vendor":"Pak N Save Queenstown","payer":"한상호","split":"all","note":"12/19 14:06 현지 결제 · 고기, 와인 등 장보기 · 카드 표시 원화환산액 160,283원 · NZD 222.56 · 12/20 업로드 증빙"},
+ {"id":"receipt-nz-20261219-fresh-choice-te-anau","date":"2026-12-19","label":"테아나우 와인 구매","amount":25688,"currency":"KRW","localAmount":35.67,"localCurrency":"NZD","category":"식비","vendor":"Fresh Choice Te Anau","payer":"한상호","split":"all","note":"12/19 18:08 현지 결제 · 와인 구매 · 카드 표시 원화환산액 25,688원 · NZD 35.67 · 12/20 업로드 증빙"}
 ];
 // Recognize previously entered copies only when date, payer, exact receipt amount
 // and merchant/description agree. Do not delete local or cloud records.
 const merchantPatterns=[/lakes?\s*edge|레이크스?\s*엣지|레이크스?\s*에지/i,/high\s*country\s*salm|하이\s*컨트리\s*연어|하이\s*컨트리\s*살몬|연어/i,/doc\s*(parking|주차)|doc.*주차/i,/mobil\s*twizel|모빌\s*트위즐|트위즐.*주유|주유.*트위즐/i];
+const newMerchantPatterns={
+ 'receipt-nz-20261219-pak-queenstown':/pak\s*['’]?\s*n\s*['’]?\s*save|팩앤세이브|퀸즈타운.*장보기|장보기.*고기/i,
+ 'receipt-nz-20261219-fresh-choice-te-anau':/fresh\s*choice|프레시\s*초이스|테아나우.*와인|와인\s*구매/i
+};
 export function isPriorNzReceipt(e){
  const date=String(e.date||'').replace(/^12\//,'2026-12-');
  const text=[e.label,e.vendor,e.note].join(' ');
- return verifiedNzReceipts.some((r,i)=>e.id!==r.id&&e.payer===r.payer&&date===r.date&&(merchantPatterns[i]?.test(text)|| (i>=merchantPatterns.length && [r.vendor,r.label].some(v=>text.toLowerCase().includes(v.toLowerCase()))))&&((e.currency==='KRW'&&Number(e.amount)===r.amount)||(e.currency==='NZD'&&Number(e.amount)===r.localAmount)));
+ return verifiedNzReceipts.some((r,i)=>e.id!==r.id&&e.payer===r.payer&&date===r.date&&(merchantPatterns[i]?.test(text)||newMerchantPatterns[r.id]?.test(text)|| (i>=merchantPatterns.length && [r.vendor,r.label].some(v=>text.toLowerCase().includes(v.toLowerCase()))))&&((e.currency==='KRW'&&Number(e.amount)===r.amount)||(e.currency==='NZD'&&Number(e.amount)===r.localAmount)));
 }
