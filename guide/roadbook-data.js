@@ -235,14 +235,59 @@ export const roadbookData = {
       "opening": "매일 07:00–22:00 · 뉴질랜드 현지 시각 · 방문일 변경 가능",
       "holiday": "",
       "bestBuys": [
-        "12/17–19 고기·달걀·우유·채소·과일, 건식 부족분"
+        "12/17–19 고기·달걀·우유·채소·과일, 건식 부족분",
+        "12/21 구이용 소고기·양고기·돼지고기, 채소·달걀·와인 등 부족분"
       ],
-      "note": "Queenstown 시내 숙소에 들어가기 전 Frankton에서 장을 봅니다. 18일 골프를 선택하더라도 라운드 후 다시 같은 장을 보는 일정은 잡지 않습니다.",
+      "note": "Queenstown 시내 숙소에 들어가기 전 Frankton에서 장을 봅니다. 18일 골프를 선택하더라도 라운드 후 다시 같은 장을 보는 일정은 잡지 않습니다. 12/21 테아나우→와나카 이동 중 주력 장보기.",
       "website": "https://www.paknsave.co.nz/south-island/otago-and-southland/queenstown",
       "sources": [
         {
           "label": "PAK’nSAVE Queenstown 공식 지점",
           "url": "https://www.paknsave.co.nz/south-island/otago-and-southland/queenstown"
+        }
+      ]
+    },
+    {
+      "id": "frankton-kims",
+      "name": "Kim’s Mart",
+      "region": "Queenstown / Frankton",
+      "address": "B03, 19 Grant Road, Frankton, Queenstown 9300",
+      "query": "Kim’s Mart 19 Grant Road Frankton Queenstown",
+      "opening": "매일 09:00–20:00",
+      "holiday": "",
+      "bestBuys": [
+        "김치·라면·쌈장·고추장·한국 식재료 부족분"
+      ],
+      "note": "퀸즈타운 센트럴 쇼핑센터. 소주 재고·주류 판매 확인 안 됨; 별도 주류점 방문.",
+      "website": "https://www.kims.co.nz/",
+      "sources": [
+        {
+          "label": "Kim’s Mart 공식 주소·운영시간",
+          "url": "https://www.kims.co.nz/"
+        }
+      ]
+    },
+    {
+      "id": "frankton-liquorland",
+      "name": "Liquorland Frankton",
+      "region": "Queenstown / Frankton",
+      "address": "317 Hawthorne Drive, Frankton, Queenstown 9371",
+      "query": "Liquorland Frankton 317 Hawthorne Drive Queenstown",
+      "opening": "일반 안내 09:00–22:00 · 당일 확인",
+      "holiday": "",
+      "bestBuys": [
+        "소주 (현지 재고 미확인)"
+      ],
+      "note": "전화 +64 3 442 3300. Liquorland 체인은 진로 소주 상품을 취급하나 Frankton 매장 재고·가격은 미확인.",
+      "website": "https://www.liquorland.co.nz/store-locations/liquorland-kamo",
+      "sources": [
+        {
+          "label": "Liquorland 매장 목록",
+          "url": "https://www.liquorland.co.nz/store-locations/liquorland-kamo"
+        },
+        {
+          "label": "Liquorland 진로 소주 상품 · 지점 재고 문의",
+          "url": "https://www.liquorland.co.nz/jinro-24-plain-soju-700ml-795652200679"
         }
       ]
     },
@@ -663,16 +708,54 @@ export const roadbookData = {
       "alternativeNote": "Milford 점심 포함 바우처는 1명 확인, 동행 2명은 미확인. 점심 미포함 인원이 있으면 샌드위치 재료 추가. 점심 선택 마감인 19일 15:00 NZ 현지 시각은 별도 확인."
     },
     {
+      "id": "qt21",
+      "date": "2026-12-21",
+      "dayIndex": 9,
+      "title": "프랭크턴 장보기 · 와나카·서해안 이동 대비",
+      "when": "11:00 Kim’s Mart → 11:35 PAK’nSAVE → 12:35 Liquorland",
+      "storeId": "queenstown",
+      "alternativeIds": [
+        "frankton-kims",
+        "frankton-liquorland"
+      ],
+      "purpose": "한인마트·대형마트·주류점에 모두 방문하는 계획입니다. 잔량 먼저 확인, 구매량은 예시이며 이미 보유한 식품은 중복 구매하지 않습니다.",
+      "items": [
+        {
+          "name": "소고기·양고기·돼지고기",
+          "quantity": "구이용 2–3끼 부족분",
+          "note": "스테이크·양갈비·돼지 목살 등; 냉장 유지 확인."
+        },
+        {
+          "name": "김치·라면·쌈장·고추장·채소",
+          "quantity": "부족분",
+          "note": "Kim’s Mart에서 한식 재료, PAK’nSAVE에서 일반 채소."
+        },
+        {
+          "name": "소주·와인",
+          "quantity": "필요분",
+          "note": "소주는 Liquorland 재고 확인, 와인은 PAK’nSAVE."
+        },
+        {
+          "name": "계란·빵·우유·비상식",
+          "quantity": "잔량 기준",
+          "note": "서해안 이동과 휴무 대비 상온 비상식 확보."
+        }
+      ],
+      "next": "12/22 와나카는 부족분만 보충. 12/24 성탄절 식재료 재점검.",
+      "note": "마트 구간 이동 후 냉장품은 즉시 냉장고에 넣기. 12/21 애로우타운·카와라우 관람과 SH6 크롬웰 경유.",
+      "alternativeNote": "아래 두 매장은 대체점이 아니라 오늘 함께 들르는 매장입니다."
+    },
+    {
       "id": "wanaka22",
       "date": "2026-12-22",
       "dayIndex": 10,
-      "title": "서해안·성탄절 대비 중심 장보기",
-      "when": "22일 오후 · 골프 후 장보기 시간 확보",
+      "title": "서해안·성탄절 대비 부족분 보충",
+      "when": "22일 오후 · 자전거 등 관광 후 필요 시",
       "storeId": "three_parks",
       "alternativeIds": [
         "wanaka"
       ],
-      "purpose": "3인 식단의 분할 구매 예시입니다. 살 때마다 남은 재료와 외식 계획을 먼저 뺍니다.",
+      "purpose": "21일 프랭크턴 장보기 후 재고를 먼저 확인하고 부족분만 보충합니다.",
       "items": [
         {
           "name": "돼지고기·양고기·소고기",
@@ -696,7 +779,7 @@ export const roadbookData = {
         }
       ],
       "next": "23일 Haast에서는 부족분만 사고, 24일 Franz에서 25일용 신선식품을 보충합니다.",
-      "note": "12/22 골프를 선택하면 늦은 오후 장보기 시간을 남깁니다. 관광 전에 냉장품을 산다면 라운드 중에도 냉장을 유지해야 합니다.",
+      "note": "21일 구매량과 보관 상태 확인. 22일 별도 주력 장보기는 불필요하며 필요한 식품만 구매합니다.",
       "alternativeNote": "24일 Franz 보충 계획이 있어도 도로·재고 변경에 대비한 상온 비상식은 22일 확보. 장보기 후 골프·관광을 한다면 냉장 상태를 유지."
     },
     {
@@ -839,7 +922,7 @@ export const roadbookData = {
       "alternativeNote": "대체 매장은 우회 최소화; 중복 구매하지 않음."
     }
   ],
-  "stageIntro": "15·17·19·22·24·26·28일이 주력 구매일입니다. 16일 Tekapo와 23일 Haast는 빠진 물건이 있을 때만 들릅니다. 아래 수량은 기존 14박 전체 계획을 나누어 사는 예시이며, 새로운 추가 총량이 아닙니다.",
+  "stageIntro": "15·17·19·21·24·26·28일이 주력 구매일입니다. 16일 Tekapo, 22일 Wanaka와 23일 Haast는 빠진 물건이 있을 때만 들릅니다. 아래 수량은 기존 14박 전체 계획을 나누어 사는 예시이며, 새로운 추가 총량이 아닙니다.",
   "priceStoreA": "CHC · Barrington",
   "priceStoreB": "Te Anau",
   "priceNote": "같은 제품·같은 포장의 공식 지점 온라인 가격 표본입니다. 조회일은 12/5이지만 수집 시점은 행마다 다르며, 여행일 결제가격을 보장하지 않습니다. 이 표는 PAK’nSAVE Hornby·Queenstown 또는 New World의 가격이 아닙니다. 해당 지점의 가격은 확인하지 못해 추정값을 넣지 않았습니다.",
@@ -1025,12 +1108,13 @@ export const roadbookData = {
     "2026-12-17": "Creeksyde 전원 사이트에서 배터리를 충전합니다. 냉장고는 계속 켜 두고, 사용하지 않는 기기는 끄세요.",
     "2026-12-18": "점심 퍼그버거, 저녁 소고기 구이·무국. 17일에 필요한 재료를 소량 구매.",
     "2026-12-20": "장보기는 19일에 마칩니다. 투어 후 저녁은 보유 재료로 간단히 준비합니다. 동행 2명의 점심 포함 여부는 별도로 확인합니다.",
-    "2026-12-21": "22일 주력 장보기 전까지 남은 재료를 확인합니다. 와나카 도착 후 우유·빵이 부족하면 시내 New World에서 소량만 삽니다.",
+    "2026-12-21": "프랭크턴 Kim’s Mart → PAK’nSAVE → Liquorland에서 한식 재료·고기·소주 등 부족분 구매. 소주 재고 미확인. 냉장품 즉시 보관.",
     "2026-12-25": "Four Square Franz Josef의 공식 휴무일입니다. 24일까지 확보한 재료로 세 끼를 준비합니다.",
     "2026-12-27": "카약 오전 출발 전 물·간식 준비, 오후 블레넘 이동 후 장보기.",
     "2026-12-29": "캠퍼밴 반납 전에 냉장고를 정리합니다. 호텔에서 취사할 수 있다고 가정해 새 식재료를 사지 않습니다.",
     "2026-12-26": "박싱데이 Westport 또는 Richmond에서 필요한 것만 보충.",
-    "2026-12-28": "고래 투어 우선. 29일 반납 전 재료 소진."
+    "2026-12-28": "고래 투어 우선. 29일 반납 전 재료 소진.",
+    "2026-12-22": "전날 퀸즈타운에서 구매한 식재료 잔량 확인 후 와나카에서는 부족분만 보충."
   },
   "golf": {
     "title": "한 번이면 와나카, 풍경을 더하면 퀸즈타운",
@@ -1440,7 +1524,7 @@ export const roadbookData = {
     "dayNotes": {
       "2026-12-18": "오전 글레노키와 골프 9홀 조합 또는 골프 18홀 중 택1로 조정합니다. 곤돌라·루지·유람선을 모두 겹쳐 넣지 않습니다.",
       "2026-12-19": "밀포드 점심 선택 15시 마감·장보기·다음 날 07:50 집합 준비를 먼저 마친 뒤, 여유가 있을 때 9홀만 고려합니다.",
-      "2026-12-22": "오전 골프 후 늦은 오후에 Three Parks에서 장을 봅니다. Mount Iron·퍼즐링월드·크루즈 중 일부를 골프로 교체합니다."
+      "2026-12-22": "기존 와나카 일정(자전거 등)과 골프 중 선택. 프랭크턴에서 구매한 식재료가 부족할 때만 Three Parks에서 보충."
     },
     "bookingChecks": [
       "한국에서 온 일반 방문객 요금으로 계산했습니다. NZ/Australia 거주자·GolfNZ 제휴회원·리조트 숙박 할인 자격은 가정하지 않습니다.",

@@ -225,3 +225,262 @@ export function applyQueenstownWeatherPlan(data){
   }
   return data;
 }
+
+
+// 21 December: user-selected Frankton shopping / Arrowtown / Kawarau / Wanaka itinerary.
+// Keep reservation and ledger data unchanged: this is a planned route, not a booking.
+export function applyWanakaTransitPlan(data) {
+  const d=data.days?.find(x=>x.id==='2026-12-21');
+  if(!d)return data;
+  Object.assign(d,{
+  "title": "테아나우 → 프랭크턴 → 애로우타운 → 카와라우 다리 → 와나카",
+  "region": "테아나우 → 프랭크턴 → 애로우타운 → 와나카",
+  "drive": "약 282km · 일반차 3시간 36분 / 캠퍼밴 4–4.5시간 + 관광",
+  "km": 282,
+  "subtitle": "공항 인근 한인마트·고기 장보기 후 금광 마을과 번지 다리",
+  "summary": "테아나우 출발 → 프랭크턴 Kim’s Mart·PAK’nSAVE·Liquorland → 애로우타운 → 카와라우 다리 → 크롬웰(SH6) → Hampshire Holiday Parks Wānaka. 시간은 추천 계획이며 예약 완료를 뜻하지 않습니다.",
+  "am": "08:30 테아나우 출발, SH94·SH97·SH6 경유 프랭크턴 장보기.",
+  "pm": "애로우타운 점심·산책, 카와라우 다리 무료 번지 관람 후 SH6 크롬웰 경유.",
+  "eve": "17:30–18:00 Hampshire Holiday Parks Wānaka 도착 목표, 체크인·전원 연결·저녁.",
+  "pace": "이동·쇼핑·관광 · 약 282km",
+  "highlights": [
+    "Kim’s Mart 한인 식재료",
+    "PAK’nSAVE·Liquorland 장보기",
+    "애로우타운 역사 거리",
+    "카와라우 43m 번지 다리 관람",
+    "Hampshire Holiday Parks 숙박 예정"
+  ],
+  "tips": "크라운레인지 로드/Cardrona Valley Road는 Maui 제한도로이므로 SH6 크롬웰 경유. 출발 전 NZTA 도로상황 확인. 소주는 주류점 재고 확인. 큰 캠퍼밴 주차·냉장 유지.",
+  "rainPlan": "쇼핑과 점심 우선, 비·강풍이면 애로우타운 산책 및 번지 관람 축소. SH6 도로 상태 확인 후 늦지 않게 캠핑장으로 이동.",
+  "tomorrow": "와나카 자전거 코스 및 리폰 와이너리 관광은 기존 12/22 가이드 참고. 장보기는 남은 재료만 보충.",
+  "status": "planning",
+  "timelineLabel": "검증한 영업장·주소와 추천 시각. 소주 재고·숙박 예약·실제 교통은 미확인.",
+  "primary": {
+    "name": "애로우타운 구시가지",
+    "lat": -44.939453,
+    "lon": 168.83261
+  },
+  "mapPoints": [
+    {
+      "name": "테아나우 Lakeview Holiday Park",
+      "lat": -45.42601623,
+      "lon": 167.71879078,
+      "type": "transfer",
+      "time": "08:30",
+      "description": "체크아웃 후 출발 · SH94→SH97→SH6, Kingston·Frankton 방향",
+      "query": "Te Anau Lakeview Holiday Park 테아나우",
+      "required": true
+    },
+    {
+      "name": "Kim’s Mart",
+      "lat": -45.012389,
+      "lon": 168.743024,
+      "type": "break",
+      "time": "11:00–11:30",
+      "description": "한인 식재료 · B03, 19 Grant Road · 09:00–20:00",
+      "query": "Kim’s Mart 19 Grant Road Frankton Queenstown",
+      "required": true,
+      "official": "https://www.kims.co.nz/"
+    },
+    {
+      "name": "PAK’nSAVE Queenstown",
+      "lat": -45.01091,
+      "lon": 168.74916,
+      "type": "break",
+      "time": "11:35–12:30",
+      "description": "고기·야채·와인 등 · 302 Hawthorne Drive · 07:00–22:00",
+      "query": "PAK'nSAVE Queenstown 302 Hawthorne Drive Frankton",
+      "required": true,
+      "official": "https://www.paknsave.co.nz/south-island/otago-and-southland/queenstown"
+    },
+    {
+      "name": "Liquorland Frankton",
+      "lat": -45.009817,
+      "lon": 168.74583,
+      "type": "break",
+      "time": "12:35–12:55",
+      "description": "소주 구매 후보 · 317 Hawthorne Drive · 09:00–22:00 · 지점 재고 미확인",
+      "query": "Liquorland Frankton 317 Hawthorne Drive Queenstown",
+      "required": true,
+      "official": "https://www.liquorland.co.nz/store-locations/liquorland-kamo"
+    },
+    {
+      "name": "애로우타운 구시가지",
+      "lat": -44.939453,
+      "lon": 168.83261,
+      "type": "sight",
+      "time": "13:15–14:30",
+      "description": "Buckingham Street · 점심·역사 거리 산책. 대형차 주차장 표지 확인",
+      "query": "Buckingham Street Arrowtown",
+      "required": true,
+      "official": "https://arrowtown.com/plan-your-visit/arriving-getting-around"
+    },
+    {
+      "name": "카와라우 다리 · 번지센터",
+      "lat": -45.00945251,
+      "lon": 168.9001635,
+      "type": "sight",
+      "time": "14:50–15:40",
+      "description": "43m 번지 관람 무료, 캠퍼밴 무료주차. 실제 점프는 별도 예약",
+      "query": "Kawarau Bungy Centre Gibbston Valley",
+      "required": true,
+      "official": "https://www.bungy.co.nz/queenstown/kawarau-bungy-centre/"
+    },
+    {
+      "name": "크롬웰 경유",
+      "lat": -45.03704,
+      "lon": 169.19724,
+      "type": "transfer",
+      "time": "16:30 전후",
+      "description": "SH6 유지 · Crown Range/Cardrona Valley Road 진입 금지",
+      "query": "Cromwell Otago",
+      "required": true
+    },
+    {
+      "name": "Hampshire Holiday Parks – Wānaka",
+      "lat": -44.701386,
+      "lon": 169.128355,
+      "type": "stay",
+      "time": "17:30–18:00",
+      "description": "212 Brownston Street · 숙박 계획, 예약 여부·공실 별도 확인 · 리셉션 08:00–20:00",
+      "query": "Hampshire Holiday Parks Wanaka 212 Brownston Street",
+      "required": true,
+      "official": "https://hampshireholidayparks.co.nz/wanaka/contact",
+      "campKey": "s21"
+    }
+  ],
+  "timeline": [
+    {
+      "time": "07:30–08:30",
+      "title": "조식·캠퍼밴 정리",
+      "detail": "전원·수도 분리, 가스 잠금, 짐 고정, 청수·오수 확인. 필요한 식재료 잔량과 냉장고 온도 확인.",
+      "kind": "계획",
+      "recordKey": "dec21-prep"
+    },
+    {
+      "time": "08:30",
+      "title": "테아나우 출발",
+      "detail": "체크아웃 후 출발 · SH94→SH97→SH6, Kingston·Frankton 방향 · 일반차 지도 예상 166km/약 2시간, 캠퍼밴 휴식 포함 약 2.5시간 잡음.",
+      "kind": "계획",
+      "query": "Te Anau Lakeview Holiday Park 테아나우",
+      "recordKey": "dec21-stop-0"
+    },
+    {
+      "time": "11:00–11:30",
+      "title": "Kim’s Mart 한인 식재료",
+      "detail": "김치·라면·쌈장·고추장·마늘·파 등 부족분만 보충. 소주는 별도 주류점에서 확인.",
+      "kind": "계획",
+      "query": "Kim’s Mart 19 Grant Road Frankton Queenstown",
+      "recordKey": "dec21-stop-1"
+    },
+    {
+      "time": "11:35–12:30",
+      "title": "PAK’nSAVE 고기·식재료 장보기",
+      "detail": "소고기 스테이크·양갈비·돼지고기, 쌈채소·버섯·양파·계란·와인·물 등 남은 일정에 맞춰 구매. 냉장품은 즉시 차량 냉장고에 보관.",
+      "kind": "계획",
+      "query": "PAK'nSAVE Queenstown 302 Hawthorne Drive Frankton",
+      "recordKey": "dec21-stop-2"
+    },
+    {
+      "time": "12:35–12:55",
+      "title": "Liquorland 소주 구매",
+      "detail": "전화 +64 3 442 3300. 진로 소주 취급 체인이나 Frankton 지점의 현재 재고·가격은 미확인.",
+      "kind": "계획",
+      "query": "Liquorland Frankton 317 Hawthorne Drive Queenstown",
+      "recordKey": "dec21-stop-3"
+    },
+    {
+      "time": "13:15–14:30",
+      "title": "애로우타운 점심·구시가지",
+      "detail": "Lake Hayes 경유. Buckingham Street 역사 거리·구 금광 마을 분위기, 점심 포함. 큰 캠퍼밴은 지정 주차구역을 이용.",
+      "kind": "계획",
+      "query": "Buckingham Street Arrowtown",
+      "recordKey": "dec21-stop-4"
+    },
+    {
+      "time": "14:50–15:40",
+      "title": "카와라우 다리 번지점프 관람",
+      "detail": "세계 상업 번지의 상징적 장소. 관람 무료, 캠퍼밴 무료 주차. 체험 예약은 하지 않은 계획.",
+      "kind": "계획",
+      "query": "Kawarau Bungy Centre Gibbston Valley",
+      "recordKey": "dec21-stop-5"
+    },
+    {
+      "time": "16:30 전후",
+      "title": "크롬웰 경유 · 와나카 이동",
+      "detail": "SH6 카와라우 협곡→Cromwell→SH6 Wānaka. 크라운레인지 및 Cardrona Valley Road 진입 금지.",
+      "kind": "계획",
+      "query": "Cromwell Otago",
+      "recordKey": "dec21-stop-6"
+    },
+    {
+      "time": "17:30–18:00",
+      "title": "Hampshire 캠핑장 체크인",
+      "detail": "숙박 예정지(예약 완료·결제 미확인). 전원 사이트·차량 길이·성인 3명 수용 확인. 전원 연결과 냉장 상태 점검.",
+      "kind": "숙박 예정",
+      "query": "Hampshire Holiday Parks Wanaka 212 Brownston Street",
+      "recordKey": "dec21-stop-7"
+    },
+    {
+      "time": "18:30 이후",
+      "title": "캠핑장 저녁·휴식",
+      "detail": "장 본 식재료로 저녁 취사, 충전·샤워. 호숫가 산책은 도착 시간·날씨에 따라 선택.",
+      "kind": "계획",
+      "recordKey": "dec21-dinner"
+    }
+  ],
+  "meals": {
+    "breakfast": "캠퍼밴 조식",
+    "lunch": "애로우타운",
+    "dinner": "와나카 캠핑장 취사 · 구입한 고기 등"
+  },
+  "sources": [
+    {
+      "label": "Kim’s Mart 공식 주소·운영시간",
+      "url": "https://www.kims.co.nz/"
+    },
+    {
+      "label": "PAK’nSAVE Queenstown 공식 주소·운영시간",
+      "url": "https://www.paknsave.co.nz/south-island/otago-and-southland/queenstown"
+    },
+    {
+      "label": "Liquorland 매장 목록",
+      "url": "https://www.liquorland.co.nz/store-locations/liquorland-kamo"
+    },
+    {
+      "label": "Liquorland 진로 소주 상품 · 지점 재고 문의",
+      "url": "https://www.liquorland.co.nz/jinro-24-plain-soju-700ml-795652200679"
+    },
+    {
+      "label": "애로우타운 공식 교통 안내",
+      "url": "https://arrowtown.com/plan-your-visit/arriving-getting-around"
+    },
+    {
+      "label": "카와라우 번지센터 공식 안내 · 무료 관람·캠퍼밴 주차",
+      "url": "https://www.bungy.co.nz/queenstown/kawarau-bungy-centre/"
+    },
+    {
+      "label": "Hampshire Wānaka 공식 위치·리셉션",
+      "url": "https://hampshireholidayparks.co.nz/wanaka/contact"
+    },
+    {
+      "label": "Maui 차량 제한도로",
+      "url": "https://www.maui-rentals.com/faqs/support/solutions/articles/5000627178-are-there-restrictions-on-where-we-can-drive-the-campervan-in-new-zealand-"
+    },
+    {
+      "label": "NZTA 도로 상황",
+      "url": "https://www.journeys.nzta.govt.nz/journey-planner"
+    }
+  ],
+  "sleep": "Hampshire Holiday Parks – Wānaka"
+});
+  const stayGroup=data.campGroups?.find(g=>g.key==='wanaka');
+  if(stayGroup){stayGroup.rankingNote='12/21 숙박 예정지는 Hampshire Holiday Parks – Wānaka (212 Brownston Street)입니다. 예약 완료 여부는 미확인입니다. 다른 후보는 비교용으로 유지합니다.';}
+  const next=data.days?.find(x=>x.id==='2026-12-22');
+  if(next){next.timeline?.forEach(row=>{if(row.title==='내일 이동 대비 장보기·정리')row.detail='12/21 프랭크턴에서 산 식재료 잔량을 확인하고 부족한 것만 보충합니다. 하스트패스 출발 전 연료·물·배터리·기피제를 확인합니다.';});}
+  const arrival=data.attractions?.find(x=>x.id==='wanaka-arrival');
+  if(arrival){arrival.title='애로우타운 역사 거리 · 카와라우 번지 다리 · 와나카';arrival.summary=d.summary;arrival.highlights=[{name:'애로우타운 Buckingham Street',whatToDo:'역사적인 금광 마을 거리 산책, 점심과 사진.',duration:'약 75분'},{name:'Kawarau Bungy Centre',whatToDo:'43m 번지점프를 전망대에서 무료 관람. 캠퍼밴 무료 주차. 실제 체험은 예약·비용 별도.',duration:'약 50분'}];arrival.optionalTours=(arrival.optionalTours||[]).map(t=>({...t,when:'도착 후 시간·날씨가 허용할 때만; 12/22 대안'}));}
+  const bungy=data.attractions?.find(x=>x.id==='recommendation-kawarau-bungy');
+  if(bungy){bungy.dates=[...new Set([...(bungy.dates||[]),d.id])];bungy.summary='12/21 카와라우 다리와 43m 번지 무료 관람 예정. 실제 번지 체험은 별도 예약 및 건강·기상 조건 확인.';for(const t of bungy.optionalTours||[])t.when='12/21 14:50–15:40 무료 관람 예정 · 실제 점프는 별도 예약 시만';}
+  return data;
+}

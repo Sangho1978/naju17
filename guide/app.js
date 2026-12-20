@@ -1,9 +1,9 @@
 import {cyclingEntry,renderCyclingGuide,mountCyclingGuide} from './wanaka-cycling.js?v=48.6';
-import {renderDayRecommendations,renderRecommendations,recCategory,recLabel} from './trip-recommendations.js?v=48.3';
+import {renderDayRecommendations,renderRecommendations,recCategory,recLabel} from './trip-recommendations.js?v=48.7';
 import {applyCoastalGuide,coastalGuide} from './coastal-guide.js?v=46.1';
 import {routeOverview} from './route-overview.js?v=45';
-import {editorial,category} from './day-editorial.js?v=48.2';
-import {localGuide,northGuide,placeDetails} from './local-guide.js?v=48.3';
+import {editorial,category} from './day-editorial.js?v=48.7';
+import {localGuide,northGuide,placeDetails} from './local-guide.js?v=48.7';
 import {routeData} from './simple-route.js?v=45';
 let baseTripData;const routeChoice=2;
 import {JOURNAL_URL} from './journal-link.js?v=31.0';
@@ -20,8 +20,8 @@ import {initPWA} from './pwa.js?v=28.0';
 import {renderDayWeather,hydrateDayWeather} from './weather-ui.js?v=32.0';
 import {renderPreparation,bindPreparation} from './prep-ui.js?v=48.0';
 import {mealRowFor,MEALS} from './meal-planner.js?v=47.9';
-import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=47.9';
-import {applyRoadbookTripUpdates,applyQueenstownWeatherPlan} from './roadbook-trip-updates.js?v=48.3';
+import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=48.7';
+import {applyRoadbookTripUpdates,applyQueenstownWeatherPlan,applyWanakaTransitPlan} from './roadbook-trip-updates.js?v=48.7';
 import {expenseDate,buildExpenseRecord,calculateSettlement} from './expense-model.js?v=48.2';
 import {verifiedNzReceipts,isPriorNzReceipt} from './nz-receipts.js?v=48.5';
 
@@ -205,20 +205,19 @@ function enrichRoute(base,n){
  add(18,0,'09:00–09:25','퀸즈타운 워터프런트 마켓','Earnslaw Park 특별 금요일 시장 운영 확인 후 방문. 미운영 시 19일 아침 대체.','Earnslaw Park Queenstown',-45.033,168.659,'https://www.queenstownmarket.nz/','입장 무료','25분');
  add(19,0,'09:00–09:45','Remarkables Market 토요시장','체크아웃 후 농산물·치즈·커피·공예품 구경. 밀포드 샌드위치 회신 마감 15시 유지.','Remarkables Market Queenstown',-45.026,168.753,'https://remarkablesmarket.com/','입장 무료','45분');
  const q=d.days.find(x=>x.id.endsWith('-19'));q.timeline[1].time='10:00 전후';q.timeline[3].time='12:30–14:00';
- add(21,3,'13:30–14:30','Akarua 와이너리 방문 · 선택','배넉번 Akarua Cellar Door, 210 Cairnmuir Rd. 월요일 10:30–16:30 영업 안내. Mt Difficulty는 월요일 휴무로 교체. 예약 회신 확인, 피노누아 시음은 비운전자 2인만; 체크인 지연 시 생략.','Akarua Cellar Door 210 Cairnmuir Road Bannockburn',null,null,'https://akarua.com/experiences','Discovery NZ$25 / Pioneer NZ$38 · 시음 2인 NZ$50 또는 76','60분');
  const bungyDay=d.days.find(x=>x.id.endsWith('-17'));
  const bungyName='Kawarau Bridge Bungy (43m)';
  d.attractions.push({id:'recommendation-kawarau-bungy',dates:[bungyDay.id,'2026-12-18'],region:'Gibbston Valley · Queenstown',title:bungyName,summary:'세계 최초 상업 번지점프의 장소. 17일 SH6 이동 중 선택, 18일 대안.',highlights:[{name:bungyName,whatToDo:'43m 점프 또는 무료 관람. 17일 체크인 시간 허용 시만, 아니면 18일 글레노키 대신.',duration:'자가 이동 약 1.5시간'}],optionalTours:[{name:bungyName,duration:'자가 이동 약 1.5시간',whatToEnjoy:'성인 개인 체중 35–160kg, 10세 이상. 건강·위험 고지와 예약·체중 조건 확인. 음주 후 참여 금지. 15분 전 체크인, 현장 주차 안내.',when:'17일 오후 선택 / 18일 대안',note:'성인 NZ$320부터 (3인 NZ$960부터) · 좌석 및 최종가 미확인',links:[{label:'공식 안내·예약',url:'https://www.bungy.co.nz/queenstown/kawarau-bungy-centre/kawarau-bridge-bungy/'},{label:'번지 높이·가격 비교',url:'https://www.bungy.co.nz/compare/'}]}],sources:[{label:'AJ Hackett 공식',url:'https://www.bungy.co.nz/queenstown/kawarau-bungy-centre/'}]});
  const fruitStop=bungyDay.timeline.find(x=>x.title==='크롬웰 체리 직판장');if(fruitStop)fruitStop.detail+=' · 다음 SH6 카와라우 번지점프(43m)는 14시대 예약과 숙박 체크인 시간 허용 시 선택. 아래 오늘의 추천에서 자세히 확인.';
  const creek=bungyDay.timeline.find(x=>x.title==='Creeksyde 체크인');if(creek)creek.detail+=' 번지점프 선택 시 체크인 지연 가능 여부 확인; 기존 숙박·전원 연결 우선.';
  if(n===2){
- const a=d.days.find(x=>x.id.endsWith('-27'));a.timeline=[{time:'07:00',title:'넬슨 출발',detail:'마라하우 이동 약 1시간 이상. 카약 체크인 우선.',kind:'계획',query:'Nelson New Zealand'},{time:'08:30–12:30',title:'카약 준비 및 오전 체험',detail:'아래 예약 후보 시간에 맞춰 조정.',kind:'계획'},{time:'13:00',title:'점심·블레넘 이동',detail:'약 3시간 이상 운전 여유. 와이너리는 21일 방문으로 대체.',kind:'계획',query:'Blenheim New Zealand'}];a.km=250;a.drive='약 250km · 4시간 이상 운전 추정';a.summary='아벨태즈먼 카약 후 블레넘 이동';a.am='아벨태즈먼 카약';a.pm='블레넘 이동';a.highlights=['아벨태즈먼 카약','블레넘 이동'];a.mapPoints=[];
+ const a=d.days.find(x=>x.id.endsWith('-27'));a.timeline=[{time:'07:00',title:'넬슨 출발',detail:'마라하우 이동 약 1시간 이상. 카약 체크인 우선.',kind:'계획',query:'Nelson New Zealand'},{time:'08:30–12:30',title:'카약 준비 및 오전 체험',detail:'아래 예약 후보 시간에 맞춰 조정.',kind:'계획'},{time:'13:00',title:'점심·블레넘 이동',detail:'약 3시간 이상 운전 여유. 와이너리는 와나카 별도 관광 일정 참고.',kind:'계획',query:'Blenheim New Zealand'}];a.km=250;a.drive='약 250km · 4시간 이상 운전 추정';a.summary='아벨태즈먼 카약 후 블레넘 이동';a.am='아벨태즈먼 카약';a.pm='블레넘 이동';a.highlights=['아벨태즈먼 카약','블레넘 이동'];a.mapPoints=[];
  add(27,1,'08:30–12:30','아벨태즈먼 반일 가이드 카약','마라하우 출발 반일 해안 카약 후보. 운영사 체크인·수영 능력·기상 확인. 취소 시 넬슨 산책.','Abel Tasman Kayaks Marahau',-41.006,173.006,'https://www.abeltasmankayaks.co.nz/','1인 NZ$100–160 · 3인 213,000–340,800원','약 4시간');
  a.timeline.splice(2,1);
  const k=d.days.find(x=>x.id.endsWith('-28'));k.timeline=k.timeline.filter(x=>!x.title.includes('고래 관찰'));
  add(28,2,'13:00–17:00','카이코우라 고래 관찰 크루즈','향유고래 관찰. 오후 회차 예약 확인, 출항 30분 전 체크인 조건 확인. 기상 취소 시 반도 산책. 다음날 차량 반납 때문에 오전 재예약은 신중히.','Whale Watch Kaikoura',-42.395,173.681,'https://whalewatch.co.nz/','1인 NZ$150–210 · 3인 319,500–447,300원','약 3–4시간');
  }
- return applyQueenstownWeatherPlan(n===2?applyCoastalGuide(d):d);
+ return applyWanakaTransitPlan(applyQueenstownWeatherPlan(n===2?applyCoastalGuide(d):d));
 }
 
 const dayResearch=d=>data.attractions.filter(a=>a.dates.includes(d.id));
@@ -306,7 +305,7 @@ function campCard(c,g){const selected=chosenCamp(g)?.id===c.id;return `<article 
 
 function staysPage(key){return renderStays(uiContext(),key);}
 function toursPage(n=0){const chosen=n?day(n):null,rs=chosen?dayResearch(chosen):data.attractions;const list=[];for(const r of rs)for(const t of r.optionalTours){const k=t.name+'|'+t.links?.[0]?.url;const old=list.find(x=>x.key===k);if(old)old.dates=[...new Set([...old.dates,...r.dates])];else list.push({...t,key:k,dates:r.dates,region:r.region});}return heading('A LITTLE MORE TO EXPERIENCE','관광·체험','무엇을 보고 즐길지, 어느 날 넣을지 함께 정리했습니다.')+`<div class="actions" style="margin-bottom:18px"><a class="btn soft" href="#recommendations/experience">추천 체험·번지점프</a><a class="btn soft" href="#recommendations/wine">와이너리</a><a class="btn soft" href="#golf">골프장·장비 대여 비용</a><a class="btn soft" href="#cycling">와나카 자전거 코스·대여</a></div><div class="controls"><label for="tour-date">이용 날짜</label>${daySelect('tour-date',Number(n))}</div>${!chosen||chosen.dayIndex===8?`<div class="event-banner">${icon('tours')}<div><h3>12/20 밀포드사운드 · 예약 일정</h3><p>Fiordland Tours · 08:00 출발 · 자연 크루즈 1시간 45분 · 모닝티와 점심 포함.</p><a class="text-link" href="#day/8">메일·바우처를 반영한 하루 보기</a></div></div>`:''}<div class="notice-box">선택 관광은 기본 일정과 교체하거나 여유 시간에 넣습니다. 12/18은 곤돌라·루지와 TSS Earnslaw 중 하나, 12/16은 오전 후커밸리, 오후 전망대 또는 예약 가능한 빙하호 보트를 선택하세요. 표시된 링크는 실제 상품·운영사 페이지이며 날짜별 공실·현재 판매가는 미확인입니다.</div><div class="tour-grid">${list.map(t=>tourCard(t,t.dates,t.region)).join('')}</div>${!list.length?'<p class="empty">이 날짜는 별도 유료 체험보다 이동과 기본 관광을 중심으로 계획했습니다.</p>':''}<div class="section-heading"><h2>무료 산책·관광포인트도 함께</h2></div><div class="panel route-list">${rs.map(r=>dayRow(data.days.find(d=>d.id===r.dates[0]),false)).join('')}</div>`;}
-function pointsOf(d){const pts=(d.mapPoints||[]).map(p=>({...p}));const g=campGroup(d);if(g){const c=chosenCamp(g),i=pts.findIndex(p=>p.type==='stay');const p={name:c.name,type:'stay',query:c.mapQuery,description:'미예약 후보 · 선택은 예약이 아님',time:''};if(i>=0)pts[i]=p;else pts.push(p);}return pts;}
+function pointsOf(d){const pts=(d.mapPoints||[]).map(p=>({...p}));const g=campGroup(d);if(g){const c=chosenCamp(g),i=pts.findIndex(p=>p.type==='stay');const p={name:c.name,type:'stay',query:c.mapQuery,description:'미예약 후보 · 선택은 예약이 아님',time:''};if(i>=0)pts[i]=pts[i].name===c.name?{...pts[i],query:c.mapQuery}:p;else pts.push(p);}return pts;}
 function routeURL(d){let pts=pointsOf(d).filter(p=>p.travelMode!=='walking');const previous=data.days[d.dayIndex-2];if(previous&&d.km>0){const p=pointsOf(previous).find(x=>x.type==='stay');if(p)pts=[{...p,name:'출발 · '+p.name},...pts];}const names=pts.map(p=>p.query||p.name).filter((v,i,a)=>i===0||v!==a[i-1]);if(names.length<2)return mapURL(names[0]||d.title);const u=new URL('https://www.google.com/maps/dir/');u.searchParams.set('api','1');u.searchParams.set('origin',names[0]);u.searchParams.set('destination',names.at(-1));u.searchParams.set('travelmode','driving');if(names.length>2)u.searchParams.set('waypoints',names.slice(1,-1).slice(0,8).join('|'));return u.href;}
 function mapPage(n=0){const d=n?day(n):null;return heading('FOLLOW OUR ROUTE','여행 지도','날짜를 고르면 그날의 방문지와 길찾기를 볼 수 있습니다.') +roadMapTabs('route')+`<div class="actions"><a href="#cycling" class="btn soft">와나카 자전거 코스 지도</a></div>`+`<div class="controls"><label for="map-date">방문 날짜</label>${daySelect('map-date',Number(n))}</div><div class="map-layout">${routeOverview(data.map,routeChoice,Number(n))}<section class="panel map-list">${d?`<h2>${esc(d.date+' '+d.title)}</h2><p class="meta">${esc(d.drive)}${d.km?' · 계획 약 '+d.km+'km':''}</p>${d.dayIndex===8?'<p class="notice-box green">이날은 투어 차량으로 이동합니다. 캠퍼밴은 Lakeview 야영장에 둡니다.</p>':''}<div class="actions">${external(d.dayIndex===8?'투어 경유지 지도':'오늘 경로 열기',routeURL(d),'btn primary')}<a class="btn" href="#day/${d.dayIndex}">상세 일정</a></div><div class="map-points">${renderDaySupplies(uiContext(),d)}${pointsOf(d).map(p=>`<div class="map-point"><span class="small-label">${esc(p.time||({stay:'숙박',sight:'관광',break:'휴식',transfer:'이동'})[p.type]||'방문')}</span><h3>${esc(p.name)}</h3><p>${esc(p.description||'')}</p>${external('장소 지도',mapURL(p.query||p.name),'btn small')}</div>`).join('')}</div>`:data.days.slice(2,18).map(d=>`<a class="day-row" href="#map/${d.dayIndex}"><span class="date-stamp"><strong>${d.date}</strong>DAY ${d.dayIndex}</span><span><b>${esc(d.title)}</b><small>${esc(sleepOf(d))}</small></span></a>`).join('')}</section></div><div class="actions" style="margin-top:18px">${external('NZTA 도로·통제', 'https://www.journeys.nzta.govt.nz/journey-planner')}<a class="legacy-button" href="../legacy.html#nz-map-section" target="_blank" rel="noopener noreferrer">기존 확대 지도·날씨</a></div>`;}
 function ledgerTable(rows){return `<div class="budget-cards">${rows.map((r,i)=>`<article class="budget-card"><div class="budget-card-head"><b class="budget-card-title">${esc(r.label)}</b><strong class="budget-card-amount amount">${won(r.amount)}</strong></div><div class="budget-card-meta"><span>${r.date?short(r.date):'날짜 미확인'}</span><span class="pill ${r.kind==='confirmed'?'confirmed':'plan'}">${r.kind==='confirmed'?'증빙 확인':'계획·환산'}</span></div>${r.note?`<details class="budget-note-disclosure" data-detail-key="ledger-${i}"><summary>근거 보기</summary><p>${esc(r.note)}</p></details>`:''}</article>`).join('')}</div>`;}

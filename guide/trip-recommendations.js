@@ -156,28 +156,9 @@ export const recommendationRows=[
     "https://www.fiordlandtours.co.nz/",
     "예약 일정"
   ],
-  [
-    21,
-    "wine",
-    "Akarua Cellar Door (배넉번)",
-    "13:30–14:30 · 크롬웰 점심 후, 월요일 영업",
-    "센트럴오타고 피노누아 Discovery 또는 Pioneer 시음. Rapid 210 Cairnmuir Rd, 월 10:30–16:30 안내. 예약 요청 후 회신 확인. 운전자는 시음하지 않고 무엇이든 구매만; 지연 시 와나카 체크인 우선. 기존 Mt Difficulty는 월요일 휴무라 교체.",
-    "Discovery NZ$25 · Pioneer NZ$38 / 시음 2인 NZ$50 또는 76",
-    "Akarua Cellar Door Cairnmuir Road Bannockburn",
-    "https://akarua.com/experiences",
-    "우선 추천·예약 후보"
-  ],
-  [
-    21,
-    "wine",
-    "Gibbston Valley 와인 동굴 / Mt Difficulty 대안",
-    "Akarua 대신 · Gibbston은 이동 도중 점심 전에 들를 수 있을 때",
-    "Gibbston cellar door 매일 10–17시, 자체 시음은 예약 불필요. 동굴투어 30분 NZ$30부터(10·11·13·15시 공개 회차, 예약 확인). Mt Difficulty는 수–일 10:30–16:30, 일반 시음 NZ$25/프리미엄 NZ$35 — 21일 월요일은 불가, 17일에 동선 맞을 때만. 운전자 시음 금지.",
-    "Gibbston 동굴 NZ$30부터/인 · Mt Difficulty NZ$25–35",
-    "Gibbston Valley Winery 1820 State Highway 6",
-    "https://www.gibbstonvalley.com/nz/experiences/tours/cave-tour/",
-    "대안·택1"
-  ],
+  [21,"shop","프랭크턴 한인마트·대형마트·주류점","11:00–12:55 추천","Kim’s Mart 19 Grant Road → PAK’nSAVE 302 Hawthorne Drive → Liquorland 317 Hawthorne Drive. 한인 식재료·구이용 고기·소주(지점 재고 미확인).","실제 구매액만 경비에 등록","Kim’s Mart 19 Grant Road Frankton Queenstown","https://www.kims.co.nz/","방문 계획"],
+  [21,"experience","애로우타운 역사 거리와 점심","13:15–14:30 추천","Buckingham Street의 금광 마을 거리 산책과 점심. 대형 캠퍼밴은 현장 지정 주차장 확인.","산책 무료","Buckingham Street Arrowtown","https://arrowtown.com/plan-your-visit/arriving-getting-around","방문 계획"],
+  [21,"experience","카와라우 다리 43m 번지 관람","14:50–15:40 추천","카와라우 번지센터 전망대에서 무료 관람. 캠퍼밴 무료 주차. 실제 체험은 별도 예약. 이후 SH6 크롬웰 경유.","관람 무료 · 체험 별도","Kawarau Bungy Centre Gibbston Valley","https://www.bungy.co.nz/queenstown/kawarau-bungy-centre/","방문 계획"],
   [
     22,
     "wine",
@@ -203,10 +184,10 @@ export const recommendationRows=[
   [
     22,
     "shop",
-    "서해안 2일 전 보급",
-    "16:30 이후 와나카 마트",
+    "서해안 이동 전 부족분 보충",
+    "16:30 이후 필요한 경우 와나카 마트",
     "간편식·생수·빵·과일·냉장 가능한 식재료·벌레기피제. 24일 성탄 전 추가 보급 예정; 연료 여유 확보.",
-    "3인 NZ$50–100 계획",
+    "21일 구매량에 따라 부족분만",
     "New World Wanaka",
     "https://www.newworld.co.nz/",
     "우선"
@@ -439,6 +420,6 @@ export function renderRecommendations(filter,ctx){
   const d=ctx.data.days.find(x=>Number(x.id.slice(-2))===n);
   return '<section class="snu-rec-day"><div class="snu-rec-heading"><h2>12/'+n+' · '+esc(d?.title||'')+'</h2><a class="btn small" href="#day/'+(n-12)+'">하루 일정</a></div><div class="snu-rec-grid">'+rows.filter(r=>r[0]===n).map(r=>card(r,ctx)).join('')+'</div></section>';
  }).join('');
- return heading('SOUTH ISLAND MUST-TRY','먹거리·체험·쇼핑 추천','일정에 맞춰 현지에서 먹고 즐기고 구매할 것들을 한곳에 정리했습니다.')+'<section class="panel snu-rec-intro"><h2>이번 여행의 우선순위</h2><p>17일 카와라우 번지, 21일 Akarua 와인, 22일 Rippon, 28일 크레이피시, 29–30일 선물 쇼핑을 우선 추천합니다. 모두 예약 후보이며 기상·영업·체크인에 맞춰 선택하세요.</p><p class="meta">2026.12.12 확인 · NZD 710원 환산은 예산용 · 공식 공개 시작가 및 장보기 예상가는 구분 표기 · 실제 좌석·가격·점포 재고 미확인 · 운전자는 시음하지 않기.</p>'+legend(ctx)+links+'</section>'+sections;
+ return heading('SOUTH ISLAND MUST-TRY','먹거리·체험·쇼핑 추천','일정에 맞춰 현지에서 먹고 즐기고 구매할 것들을 한곳에 정리했습니다.')+'<section class="panel snu-rec-intro"><h2>이번 여행의 우선순위</h2><p>21일 프랭크턴 장보기·애로우타운·카와라우 다리, 22일 Rippon, 28일 크레이피시, 29–30일 선물 쇼핑을 우선 추천합니다. 모두 예약 후보이며 기상·영업·체크인에 맞춰 선택하세요.</p><p class="meta">2026.12.12 확인 · NZD 710원 환산은 예산용 · 공식 공개 시작가 및 장보기 예상가는 구분 표기 · 실제 좌석·가격·점포 재고 미확인 · 운전자는 시음하지 않기.</p>'+legend(ctx)+links+'</section>'+sections;
 }
 
