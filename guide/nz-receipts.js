@@ -35,7 +35,8 @@ export const verifiedNzReceipts=[
  {"id":"receipt-nz-20261221-wanaka-bike","date":"2026-12-21","label":"와나카 자전거 대여 3대","amount":54987,"currency":"KRW","localAmount":76.88,"localCurrency":"NZD","category":"관광·입장","vendor":"Wanaka Holiday Park","payer":"한상호","split":"all","note":"12/21 현지 결제 · NZD 76.88 · 카드 표시 원화환산액 54,987원 · 12/22 최신 메모 기준, 동일 결제 중복 제외"},
  {"id":"receipt-nz-20261222-glendhu-coffee","date":"2026-12-22","label":"글렌두베이 커피","amount":14553,"currency":"KRW","localAmount":20.3,"localCurrency":"NZD","category":"식비","vendor":"Glendhu Bay Motor Camp","payer":"한상호","split":"all","note":"12/22 현지 결제 · NZD 20.30 · 카드 표시 원화환산액 14,553원 · 중복 제외"},
  {"id":"receipt-nz-20261222-dryer-han","date":"2026-12-22","label":"건조기 이용료","amount":4367,"currency":"KRW","localAmount":6.1,"localCurrency":"NZD","category":"캠핑·생활","vendor":"미기재","payer":"한상호","split":"all","note":"사용자 확인 · NZD 6.10 × 715.90원/NZD · 시장 기준 환산액 4,367원 (카드 실결제액 미확인)"},
- {"id":"receipt-nz-20261222-laundry-ryu","date":"2026-12-22","label":"세탁기 이용료","amount":4367,"currency":"KRW","localAmount":6.1,"localCurrency":"NZD","category":"캠핑·생활","vendor":"미기재","payer":"류준호","split":"all","note":"사용자 확인 · NZD 6.10 × 715.90원/NZD · 시장 기준 환산액 4,367원 (카드 실결제액 미확인)"}
+ {"id":"receipt-nz-20261222-laundry-ryu","date":"2026-12-22","label":"세탁기 이용료","amount":4367,"currency":"KRW","localAmount":6.1,"localCurrency":"NZD","category":"캠핑·생활","vendor":"미기재","payer":"류준호","split":"all","note":"사용자 확인 · NZD 6.10 × 715.90원/NZD · 시장 기준 환산액 4,367원 (카드 실결제액 미확인)"},
+ {"id":"receipt-nz-20261223-camper-door-ryu","date":"2026-12-23","label":"캠핑카 차문 고장","amount":100,"currency":"NZD","category":"주유·교통","vendor":"미기재","payer":"류준호","split":"all","note":"사용자 확인 · NZD 100 · 공동 경비 · 결제처 및 원화 실결제액 미확인"}
 ];
 // Recognize previously entered copies only when date, payer, exact receipt amount
 // and merchant/description agree. Do not delete local or cloud records.
@@ -47,5 +48,5 @@ const newMerchantPatterns={
 export function isPriorNzReceipt(e){
  const date=String(e.date||'').replace(/^12\//,'2026-12-');
  const text=[e.label,e.vendor,e.note].join(' ');
- return verifiedNzReceipts.some((r,i)=>e.id!==r.id&&e.payer===r.payer&&date===r.date&&(merchantPatterns[i]?.test(text)||newMerchantPatterns[r.id]?.test(text)|| (i>=merchantPatterns.length && [r.vendor,r.label].some(v=>text.toLowerCase().includes(v.toLowerCase()))))&&((e.currency==='KRW'&&Number(e.amount)===r.amount)||(e.currency==='NZD'&&Number(e.amount)===r.localAmount)));
+ return verifiedNzReceipts.some((r,i)=>e.id!==r.id&&e.payer===r.payer&&date===r.date&&(merchantPatterns[i]?.test(text)||newMerchantPatterns[r.id]?.test(text)|| (i>=merchantPatterns.length && [r.vendor,r.label].some(v=>text.toLowerCase().includes(v.toLowerCase()))))&&((e.currency==='KRW'&&Number(e.amount)===r.amount)||(e.currency==='NZD'&&Number(e.amount)===(r.localAmount??(r.currency==='NZD'?r.amount:NaN)))));
 }
