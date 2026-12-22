@@ -23,7 +23,7 @@ import {mealRowFor,MEALS} from './meal-planner.js?v=47.9';
 import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=48.8';
 import {applyRoadbookTripUpdates,applyQueenstownWeatherPlan,applyWanakaTransitPlan} from './roadbook-trip-updates.js?v=48.7';
 import {expenseDate,buildExpenseRecord,calculateSettlement} from './expense-model.js?v=48.2';
-import {verifiedNzReceipts,isPriorNzReceipt} from './nz-receipts.js?v=48.5';
+import {verifiedNzReceipts,isPriorNzReceipt} from './nz-receipts.js?v=48.9';
 
 const app=document.getElementById('app');
 const postLoginDestination=legacyReturnDestination(location.href,location.search);
