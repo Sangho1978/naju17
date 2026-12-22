@@ -1,17 +1,17 @@
 import {cyclingEntry,renderCyclingGuide,mountCyclingGuide} from './wanaka-cycling.js?v=48.6';
-import {renderDayRecommendations,renderRecommendations,recCategory,recLabel} from './trip-recommendations.js?v=48.7';
-import {applyCoastalGuide,coastalGuide} from './coastal-guide.js?v=46.1';
-import {routeOverview} from './route-overview.js?v=45';
-import {editorial,category} from './day-editorial.js?v=48.7';
+import {renderDayRecommendations,renderRecommendations,recCategory,recLabel} from './trip-recommendations.js?v=48.8';
+import {applyCoastalGuide,coastalGuide} from './coastal-guide.js?v=48.8';
+import {routeOverview} from './route-overview.js?v=48.8';
+import {editorial,category} from './day-editorial.js?v=48.8';
 import {localGuide,northGuide,placeDetails} from './local-guide.js?v=48.7';
-import {routeData} from './simple-route.js?v=45';
+import {routeData} from './simple-route.js?v=48.8';
 let baseTripData;const routeChoice=2;
 import {JOURNAL_URL} from './journal-link.js?v=31.0';
 import * as store from './storage.js?v=48.2';
 import {legacyReturnDestination} from './entry-routing.js?v=30.0';
 import {firebaseConfig,cloudDeployment} from './firebase-config.js?v=29.0';
 import {cloudStatusLabel,renderCloudConnection,renderBackendInfo} from './cloud-ui.js?v=30.0';
-import {renderDashboard,hydrateDashboard,cleanupDashboard,dashboardSelection} from './dashboard.js?v=48.2';
+import {renderDashboard,hydrateDashboard,cleanupDashboard,dashboardSelection} from './dashboard.js?v=48.8';
 import {renderStays,renderStayDetail,buildStayEntries} from './stays-ui.js?v=27.0';
 import {initNotifications,renderNotifications,bindNotifications,refreshNotificationProfile} from './notifications.js?v=29.0';
 import * as deviceAuth from './device-auth.js?v=28.0';
@@ -20,7 +20,7 @@ import {initPWA} from './pwa.js?v=28.0';
 import {renderDayWeather,hydrateDayWeather} from './weather-ui.js?v=32.0';
 import {renderPreparation,bindPreparation} from './prep-ui.js?v=48.0';
 import {mealRowFor,MEALS} from './meal-planner.js?v=47.9';
-import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=48.7';
+import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=48.8';
 import {applyRoadbookTripUpdates,applyQueenstownWeatherPlan,applyWanakaTransitPlan} from './roadbook-trip-updates.js?v=48.7';
 import {expenseDate,buildExpenseRecord,calculateSettlement} from './expense-model.js?v=48.2';
 import {verifiedNzReceipts,isPriorNzReceipt} from './nz-receipts.js?v=48.5';
@@ -181,7 +181,7 @@ async function logout(){
     history.replaceState(null,'','#home');window.scrollTo(0,0);
   }catch(error){notify(error.message||'기록을 저장한 뒤 다시 로그아웃해 주세요.');}
 }
-const campKeys={s15:'tekapo',s21:'wanaka',s23:'haast',s24:'franz-josef',s26:'punakaiki',s27:'arthurs-pass',s28:'christchurch',s26north:'nelson',s27north:'blenheim',s28north:'kaikoura'};
+const campKeys={s15:'tekapo',s21:'wanaka',s23:'haast',s24:'franz-josef',s26:'punakaiki',s27:'arthurs-pass',s28:'christchurch',s26north:'nelson',s27north:'blenheim',s28north:'kaikoura',s25west:'westport',s26abel:'abel-tasman'};
 const notify=message=>{clearTimeout(noticeTimer);document.getElementById('notice').textContent=message;noticeTimer=setTimeout(()=>document.getElementById('notice').textContent='',5500);};
 const panel=(title,body,cls='')=>`<section class="panel ${cls}"><h2>${title}</h2>${body}</section>`;
 const heading=(label,title,description='',action='')=>`<div class="pagehead" id="main-content"><div><span class="small-label">${esc(label)}</span><h1>${esc(title)}</h1>${description?`<p>${esc(description)}</p>`:''}</div>${action}</div>`;
@@ -191,7 +191,7 @@ function todayIndex(){return dashboardSelection(data.days,'',new Date()).day?.da
 const day=n=>data.days[Math.max(0,Math.min(18,(Number(n)||1)-1))];
 
 function enrichRoute(base,n){
- const d=structuredClone(routeData(base,n));
+ const d=structuredClone(n===2?base:routeData(base,n));
  const add=(date,index,time,name,detail,query,lat,lon,url,price,duration)=>{
  const day=d.days.find(x=>x.id==='2026-12-'+date);if(!day)return;
  const row={time,title:name,detail:detail+' · '+price,kind:'추천',query};
@@ -210,13 +210,7 @@ function enrichRoute(base,n){
  d.attractions.push({id:'recommendation-kawarau-bungy',dates:[bungyDay.id,'2026-12-18'],region:'Gibbston Valley · Queenstown',title:bungyName,summary:'세계 최초 상업 번지점프의 장소. 17일 SH6 이동 중 선택, 18일 대안.',highlights:[{name:bungyName,whatToDo:'43m 점프 또는 무료 관람. 17일 체크인 시간 허용 시만, 아니면 18일 글레노키 대신.',duration:'자가 이동 약 1.5시간'}],optionalTours:[{name:bungyName,duration:'자가 이동 약 1.5시간',whatToEnjoy:'성인 개인 체중 35–160kg, 10세 이상. 건강·위험 고지와 예약·체중 조건 확인. 음주 후 참여 금지. 15분 전 체크인, 현장 주차 안내.',when:'17일 오후 선택 / 18일 대안',note:'성인 NZ$320부터 (3인 NZ$960부터) · 좌석 및 최종가 미확인',links:[{label:'공식 안내·예약',url:'https://www.bungy.co.nz/queenstown/kawarau-bungy-centre/kawarau-bridge-bungy/'},{label:'번지 높이·가격 비교',url:'https://www.bungy.co.nz/compare/'}]}],sources:[{label:'AJ Hackett 공식',url:'https://www.bungy.co.nz/queenstown/kawarau-bungy-centre/'}]});
  const fruitStop=bungyDay.timeline.find(x=>x.title==='크롬웰 체리 직판장');if(fruitStop)fruitStop.detail+=' · 다음 SH6 카와라우 번지점프(43m)는 14시대 예약과 숙박 체크인 시간 허용 시 선택. 아래 오늘의 추천에서 자세히 확인.';
  const creek=bungyDay.timeline.find(x=>x.title==='Creeksyde 체크인');if(creek)creek.detail+=' 번지점프 선택 시 체크인 지연 가능 여부 확인; 기존 숙박·전원 연결 우선.';
- if(n===2){
- const a=d.days.find(x=>x.id.endsWith('-27'));a.timeline=[{time:'07:00',title:'넬슨 출발',detail:'마라하우 이동 약 1시간 이상. 카약 체크인 우선.',kind:'계획',query:'Nelson New Zealand'},{time:'08:30–12:30',title:'카약 준비 및 오전 체험',detail:'아래 예약 후보 시간에 맞춰 조정.',kind:'계획'},{time:'13:00',title:'점심·블레넘 이동',detail:'약 3시간 이상 운전 여유. 와이너리는 와나카 별도 관광 일정 참고.',kind:'계획',query:'Blenheim New Zealand'}];a.km=250;a.drive='약 250km · 4시간 이상 운전 추정';a.summary='아벨태즈먼 카약 후 블레넘 이동';a.am='아벨태즈먼 카약';a.pm='블레넘 이동';a.highlights=['아벨태즈먼 카약','블레넘 이동'];a.mapPoints=[];
- add(27,1,'08:30–12:30','아벨태즈먼 반일 가이드 카약','마라하우 출발 반일 해안 카약 후보. 운영사 체크인·수영 능력·기상 확인. 취소 시 넬슨 산책.','Abel Tasman Kayaks Marahau',-41.006,173.006,'https://www.abeltasmankayaks.co.nz/','1인 NZ$100–160 · 3인 213,000–340,800원','약 4시간');
- a.timeline.splice(2,1);
- const k=d.days.find(x=>x.id.endsWith('-28'));k.timeline=k.timeline.filter(x=>!x.title.includes('고래 관찰'));
- add(28,2,'13:00–17:00','카이코우라 고래 관찰 크루즈','향유고래 관찰. 오후 회차 예약 확인, 출항 30분 전 체크인 조건 확인. 기상 취소 시 반도 산책. 다음날 차량 반납 때문에 오전 재예약은 신중히.','Whale Watch Kaikoura',-42.395,173.681,'https://whalewatch.co.nz/','1인 NZ$150–210 · 3인 319,500–447,300원','약 3–4시간');
- }
+
  return applyWanakaTransitPlan(applyQueenstownWeatherPlan(n===2?applyCoastalGuide(d):d));
 }
 
@@ -235,7 +229,7 @@ function meals(d){const plan=mealRowFor(uiContext(),d),menu=plan?Object.fromEntr
 function home(arg=''){return renderDashboard({...uiContext(),routeChoice},arg)+cyclingEntry()+`<section class="panel snu-rec-intro"><h2>뉴질랜드 꼭 먹고·해볼 것·선물</h2><p>날짜별로 정리한 먹거리, 체험, 와이너리, 현지 장보기, 선물 추천을 확인하세요.</p><a class="btn primary" href="#recommendations">전체 추천 보기</a></section>`;}
 function resourceGrid(){return `<div class="resource-grid"><a class="resource-card journal-resource" href="${JOURNAL_URL}" target="_blank" rel="noopener noreferrer">${icon('journal')}<span><b>공개 여행일지</b><small>매일의 사진과 이야기</small></span></a>${[['recommendations','먹거리·체험·쇼핑 추천','다섯 색상으로 정리한 날짜별 추천·공식 안내'],['markets','구간별 마트','위치·구매 시점·수량·가격 비교'],['golf','골프·장비 대여','추천일·9/18홀·3인 비용'],['cycling','와나카 자전거','12/22 추천 코스·GPS·대여소'],['checks/packing','준비물·장보기','3인 수량·식품 반입·가격 비교'],['checks/meals','식단 편집','19일 식단·메뉴 선택 및 직접 편집'],['notifications','설치·알림','앱 설치와 일정 알림'],['docs','서류함','예약·결제 증빙 22건'],['budget','경비 기록','확인액과 추가 지출'],['checks/meals','하루 식단','직접 준비·외식·투어 포함 식사'],['map','지도·동선','방문지와 길찾기'],['settings','저장·동기화','기기 저장과 백업']].map(([id,title,desc])=>`<a class="resource-card" href="#${id}">${icon(id.split('/')[0])}<span><b>${title}</b><small>${desc}</small></span></a>`).join('')}</div>`;}
 function daysPage(){
- const groups=[['광저우 경유',0,2],['테카포에서 밀포드까지',2,8],['와나카와 서해안',8,12],[routeChoice===2?'넬슨과 카이코우라':'빙하에서 아서스패스까지',12,16],['도시 산책과 귀국',16,19]];
+ const groups=[['광저우 경유',0,2],['테카포에서 밀포드까지',2,8],['와나카와 서해안',8,12],[routeChoice===2?'서해안·아벨태즈먼·카이코우라':'빙하에서 아서스패스까지',12,16],['도시 산책과 귀국',16,19]];
  return '<header class="book-intro" id="main-content"><span>2026.12.13 — 12.31</span><h1>남섬 여행 일정</h1><p>광저우 경유 · 성인 3명 · 캠퍼밴 로드트립</p><a class="btn soft" href="#recommendations">먹거리·체험·와이너리·쇼핑 추천</a></header>'+groups.map(([name,start,end])=>`<section class="book-chapter"><h2>${name}</h2><div class="book-grid">${data.days.slice(start,end).map(d=>{const v=editorial(d,routeChoice);return `<a class="book-card" href="#day/${d.dayIndex}"><img loading="lazy" src="${v.src}" alt="${v.caption}"><div><small>${d.date} (${d.dow}) · ${d.dayIndex===8?'예약 패키지 · 1인 확인':esc(d.region)}</small><b>${v.theme}</b><span>${esc(d.title)} ›</span></div></a>`}).join('')}</div></section>`).join('');
 }
 function stayPanel(d){
@@ -305,7 +299,7 @@ function campCard(c,g){const selected=chosenCamp(g)?.id===c.id;return `<article 
 
 function staysPage(key){return renderStays(uiContext(),key);}
 function toursPage(n=0){const chosen=n?day(n):null,rs=chosen?dayResearch(chosen):data.attractions;const list=[];for(const r of rs)for(const t of r.optionalTours){const k=t.name+'|'+t.links?.[0]?.url;const old=list.find(x=>x.key===k);if(old)old.dates=[...new Set([...old.dates,...r.dates])];else list.push({...t,key:k,dates:r.dates,region:r.region});}return heading('A LITTLE MORE TO EXPERIENCE','관광·체험','무엇을 보고 즐길지, 어느 날 넣을지 함께 정리했습니다.')+`<div class="actions" style="margin-bottom:18px"><a class="btn soft" href="#recommendations/experience">추천 체험·번지점프</a><a class="btn soft" href="#recommendations/wine">와이너리</a><a class="btn soft" href="#golf">골프장·장비 대여 비용</a><a class="btn soft" href="#cycling">와나카 자전거 코스·대여</a></div><div class="controls"><label for="tour-date">이용 날짜</label>${daySelect('tour-date',Number(n))}</div>${!chosen||chosen.dayIndex===8?`<div class="event-banner">${icon('tours')}<div><h3>12/20 밀포드사운드 · 예약 일정</h3><p>Fiordland Tours · 08:00 출발 · 자연 크루즈 1시간 45분 · 모닝티와 점심 포함.</p><a class="text-link" href="#day/8">메일·바우처를 반영한 하루 보기</a></div></div>`:''}<div class="notice-box">선택 관광은 기본 일정과 교체하거나 여유 시간에 넣습니다. 12/18은 곤돌라·루지와 TSS Earnslaw 중 하나, 12/16은 오전 후커밸리, 오후 전망대 또는 예약 가능한 빙하호 보트를 선택하세요. 표시된 링크는 실제 상품·운영사 페이지이며 날짜별 공실·현재 판매가는 미확인입니다.</div><div class="tour-grid">${list.map(t=>tourCard(t,t.dates,t.region)).join('')}</div>${!list.length?'<p class="empty">이 날짜는 별도 유료 체험보다 이동과 기본 관광을 중심으로 계획했습니다.</p>':''}<div class="section-heading"><h2>무료 산책·관광포인트도 함께</h2></div><div class="panel route-list">${rs.map(r=>dayRow(data.days.find(d=>d.id===r.dates[0]),false)).join('')}</div>`;}
-function pointsOf(d){const pts=(d.mapPoints||[]).map(p=>({...p}));const g=campGroup(d);if(g){const c=chosenCamp(g),i=pts.findIndex(p=>p.type==='stay');const p={name:c.name,type:'stay',query:c.mapQuery,description:'미예약 후보 · 선택은 예약이 아님',time:''};if(i>=0)pts[i]=pts[i].name===c.name?{...pts[i],query:c.mapQuery}:p;else pts.push(p);}return pts;}
+function pointsOf(d){const pts=(d.mapPoints||[]).map(p=>({...p}));const g=campGroup(d);if(g){const c=chosenCamp(g),i=pts.findIndex(p=>p.type==='stay');const p={name:c.name,type:'stay',query:c.mapQuery,description:'미예약 후보 · 선택은 예약이 아님',time:'',lat:c.lat,lon:c.lon};if(i>=0)pts[i]=pts[i].name===c.name?{...pts[i],query:c.mapQuery}:p;else pts.push(p);}return pts;}
 function routeURL(d){let pts=pointsOf(d).filter(p=>p.travelMode!=='walking');const previous=data.days[d.dayIndex-2];if(previous&&d.km>0){const p=pointsOf(previous).find(x=>x.type==='stay');if(p)pts=[{...p,name:'출발 · '+p.name},...pts];}const names=pts.map(p=>p.query||p.name).filter((v,i,a)=>i===0||v!==a[i-1]);if(names.length<2)return mapURL(names[0]||d.title);const u=new URL('https://www.google.com/maps/dir/');u.searchParams.set('api','1');u.searchParams.set('origin',names[0]);u.searchParams.set('destination',names.at(-1));u.searchParams.set('travelmode','driving');if(names.length>2)u.searchParams.set('waypoints',names.slice(1,-1).slice(0,8).join('|'));return u.href;}
 function mapPage(n=0){const d=n?day(n):null;return heading('FOLLOW OUR ROUTE','여행 지도','날짜를 고르면 그날의 방문지와 길찾기를 볼 수 있습니다.') +roadMapTabs('route')+`<div class="actions"><a href="#cycling" class="btn soft">와나카 자전거 코스 지도</a></div>`+`<div class="controls"><label for="map-date">방문 날짜</label>${daySelect('map-date',Number(n))}</div><div class="map-layout">${routeOverview(data.map,routeChoice,Number(n))}<section class="panel map-list">${d?`<h2>${esc(d.date+' '+d.title)}</h2><p class="meta">${esc(d.drive)}${d.km?' · 계획 약 '+d.km+'km':''}</p>${d.dayIndex===8?'<p class="notice-box green">이날은 투어 차량으로 이동합니다. 캠퍼밴은 Lakeview 야영장에 둡니다.</p>':''}<div class="actions">${external(d.dayIndex===8?'투어 경유지 지도':'오늘 경로 열기',routeURL(d),'btn primary')}<a class="btn" href="#day/${d.dayIndex}">상세 일정</a></div><div class="map-points">${renderDaySupplies(uiContext(),d)}${pointsOf(d).map(p=>`<div class="map-point"><span class="small-label">${esc(p.time||({stay:'숙박',sight:'관광',break:'휴식',transfer:'이동'})[p.type]||'방문')}</span><h3>${esc(p.name)}</h3><p>${esc(p.description||'')}</p>${external('장소 지도',mapURL(p.query||p.name),'btn small')}</div>`).join('')}</div>`:data.days.slice(2,18).map(d=>`<a class="day-row" href="#map/${d.dayIndex}"><span class="date-stamp"><strong>${d.date}</strong>DAY ${d.dayIndex}</span><span><b>${esc(d.title)}</b><small>${esc(sleepOf(d))}</small></span></a>`).join('')}</section></div><div class="actions" style="margin-top:18px">${external('NZTA 도로·통제', 'https://www.journeys.nzta.govt.nz/journey-planner')}<a class="legacy-button" href="../legacy.html#nz-map-section" target="_blank" rel="noopener noreferrer">기존 확대 지도·날씨</a></div>`;}
 function ledgerTable(rows){return `<div class="budget-cards">${rows.map((r,i)=>`<article class="budget-card"><div class="budget-card-head"><b class="budget-card-title">${esc(r.label)}</b><strong class="budget-card-amount amount">${won(r.amount)}</strong></div><div class="budget-card-meta"><span>${r.date?short(r.date):'날짜 미확인'}</span><span class="pill ${r.kind==='confirmed'?'confirmed':'plan'}">${r.kind==='confirmed'?'증빙 확인':'계획·환산'}</span></div>${r.note?`<details class="budget-note-disclosure" data-detail-key="ledger-${i}"><summary>근거 보기</summary><p>${esc(r.note)}</p></details>`:''}</article>`).join('')}</div>`;}

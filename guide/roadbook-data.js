@@ -807,7 +807,7 @@ export const roadbookData = {
       "date": "2026-12-24",
       "dayIndex": 12,
       "title": "24·25일 저녁과 성탄절 식사 확보",
-      "when": "도착 후 16–18시 목표 · 공식 20시 마감",
+      "when": "빙하 관광 후 16~17:30 목표",
       "storeId": "franz",
       "alternativeIds": [],
       "purpose": "3인 식단의 분할 구매 예시입니다. 살 때마다 남은 재료와 외식 계획을 먼저 뺍니다.",
@@ -837,10 +837,10 @@ export const roadbookData = {
       "date": "2026-12-26",
       "dayIndex": 14,
       "title": "박싱데이 북부 보충",
-      "when": "Westport 또는 넬슨 도착 전",
+      "when": "Westport 출발 전 또는 Motueka 도착 후",
       "storeId": "westport",
       "alternativeIds": [
-        "richmond"
+        "motueka"
       ],
       "purpose": "성인 3명 · 남은 식재료와 대조한 후 구입",
       "items": [
@@ -860,7 +860,7 @@ export const roadbookData = {
           "note": "대포장 금지"
         }
       ],
-      "next": "27일 블레넘 보충",
+      "next": "27일 모투에카에서 필요한 것만 보충.",
       "note": "박싱데이 실제 영업 확인; 한 곳만 방문.",
       "alternativeNote": "대체 매장은 우회 최소화; 중복 구매하지 않음."
     },
@@ -868,12 +868,10 @@ export const roadbookData = {
       "id": "north27",
       "date": "2026-12-27",
       "dayIndex": 15,
-      "title": "카약 후 블레넘 장보기",
-      "when": "오후 17시 전후",
-      "storeId": "blenheim",
-      "alternativeIds": [
-        "motueka"
-      ],
+      "title": "아벨태즈먼 체류일 소량 보충",
+      "when": "카약 전후",
+      "storeId": "motueka",
+      "alternativeIds": [],
       "purpose": "성인 3명 · 남은 식재료와 대조한 후 구입",
       "items": [
         {
@@ -884,7 +882,7 @@ export const roadbookData = {
         {
           "name": "빵·과일·물",
           "quantity": "다음 날 분량",
-          "note": "고래 투어 준비"
+          "note": "카약·트레킹 식수와 도시락"
         },
         {
           "name": "치즈·간식",
@@ -892,8 +890,8 @@ export const roadbookData = {
           "note": "와이너리 대신 현지 특산품"
         }
       ],
-      "next": "28일 Kaikoura 소량 구매",
-      "note": "27일 공식 PAK’nSAVE Blenheim 영업 안내 07:00–21:00, 변동 확인.",
+      "next": "28일 카이코우라 소량 구매.",
+      "note": "현지 운영시간과 실제 필요량 확인.",
       "alternativeNote": "대체 매장은 우회 최소화; 중복 구매하지 않음."
     },
     {
@@ -901,7 +899,7 @@ export const roadbookData = {
       "date": "2026-12-28",
       "dayIndex": 16,
       "title": "마지막 캠퍼밴 식사",
-      "when": "고래 투어 전후",
+      "when": "카이코우라 도착 후",
       "storeId": "kaikoura",
       "alternativeIds": [],
       "purpose": "성인 3명 · 남은 식재료와 대조한 후 구입",
@@ -917,7 +915,7 @@ export const roadbookData = {
           "note": "새 대포장 금지. 냉장고 정리."
         }
       ],
-      "next": "29일 반납 후 외식",
+      "next": "29일 차량 반납 준비·도시 식사.",
       "note": "28일 대체 공휴일 운영 확인.",
       "alternativeNote": "대체 매장은 우회 최소화; 중복 구매하지 않음."
     }
@@ -1110,10 +1108,10 @@ export const roadbookData = {
     "2026-12-20": "장보기는 19일에 마칩니다. 투어 후 저녁은 보유 재료로 간단히 준비합니다. 동행 2명의 점심 포함 여부는 별도로 확인합니다.",
     "2026-12-21": "프랭크턴 Kim’s Mart → PAK’nSAVE → Liquorland에서 한식 재료·고기·소주 등 부족분 구매. 소주 재고 미확인. 냉장품 즉시 보관.",
     "2026-12-25": "Four Square Franz Josef의 공식 휴무일입니다. 24일까지 확보한 재료로 세 끼를 준비합니다.",
-    "2026-12-27": "카약 오전 출발 전 물·간식 준비, 오후 블레넘 이동 후 장보기.",
+    "2026-12-27": "아벨태즈먼 체류일. 카약 전 물·간식 및 귀환편 준비. 모투에카에서 부족분만 보충.",
     "2026-12-29": "캠퍼밴 반납 전에 냉장고를 정리합니다. 호텔에서 취사할 수 있다고 가정해 새 식재료를 사지 않습니다.",
-    "2026-12-26": "박싱데이 Westport 또는 Richmond에서 필요한 것만 보충.",
-    "2026-12-28": "고래 투어 우선. 29일 반납 전 재료 소진.",
+    "2026-12-26": "박싱데이 Westport 또는 Motueka에서 필요한 것만 보충.",
+    "2026-12-28": "말버러 경유·카이코우라 도착 후 재료 소진 우선. 반납 계약일 확인.",
     "2026-12-22": "전날 퀸즈타운에서 구매한 식재료 잔량 확인 후 와나카에서는 부족분만 보충."
   },
   "golf": {

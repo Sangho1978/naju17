@@ -80,17 +80,6 @@ export const recommendationRows=[
     "우선 추천·예약 후보"
   ],
   [
-    18,
-    "experience",
-    "번지점프 대안 비교 · Ledge / Nevis",
-    "17일 미실시 시 · 기존 글레노키 대신 선택",
-    "Ledge 47m: Skyline 곤돌라 상부, 약 1.5시간(곤돌라 포함 이동 여유; 티켓 조건 확인), 체중 35–127kg. Nevis 134m: 전용 교통, 약 3.5시간, 45–127kg. 처음이라면 카와라우 43m 우선. 예약·기상·신체조건 확인. 무리해서 모두 체험하지 않기.",
-    "공식 시작가 Ledge NZ$240 · Nevis NZ$395 · Kawarau NZ$320",
-    "AJ Hackett Bungy Queenstown New Zealand",
-    "https://www.bungy.co.nz/compare/",
-    "대안·택1"
-  ],
-  [
     17,
     "shop",
     "PAK’nSAVE Queenstown · Kim’s Mart",
@@ -111,6 +100,17 @@ export const recommendationRows=[
     "Skyline Queenstown Gondola",
     "https://queenstown.skyline.co.nz/book-now/",
     "우선"
+  ],
+  [
+    18,
+    "experience",
+    "번지점프 대안 비교 · Ledge / Nevis",
+    "17일 미실시 시 · 기존 글레노키 대신 선택",
+    "Ledge 47m: Skyline 곤돌라 상부, 약 1.5시간(곤돌라 포함 이동 여유; 티켓 조건 확인), 체중 35–127kg. Nevis 134m: 전용 교통, 약 3.5시간, 45–127kg. 처음이라면 카와라우 43m 우선. 예약·기상·신체조건 확인. 무리해서 모두 체험하지 않기.",
+    "공식 시작가 Ledge NZ$240 · Nevis NZ$395 · Kawarau NZ$320",
+    "AJ Hackett Bungy Queenstown New Zealand",
+    "https://www.bungy.co.nz/compare/",
+    "대안·택1"
   ],
   [
     18,
@@ -156,9 +156,39 @@ export const recommendationRows=[
     "https://www.fiordlandtours.co.nz/",
     "예약 일정"
   ],
-  [21,"shop","프랭크턴 한인마트·대형마트·주류점","11:00–12:55 추천","Kim’s Mart 19 Grant Road → PAK’nSAVE 302 Hawthorne Drive → Liquorland 317 Hawthorne Drive. 한인 식재료·구이용 고기·소주(지점 재고 미확인).","실제 구매액만 경비에 등록","Kim’s Mart 19 Grant Road Frankton Queenstown","https://www.kims.co.nz/","방문 계획"],
-  [21,"experience","애로우타운 역사 거리와 점심","13:15–14:30 추천","Buckingham Street의 금광 마을 거리 산책과 점심. 대형 캠퍼밴은 현장 지정 주차장 확인.","산책 무료","Buckingham Street Arrowtown","https://arrowtown.com/plan-your-visit/arriving-getting-around","방문 계획"],
-  [21,"experience","카와라우 다리 43m 번지 관람","14:50–15:40 추천","카와라우 번지센터 전망대에서 무료 관람. 캠퍼밴 무료 주차. 실제 체험은 별도 예약. 이후 SH6 크롬웰 경유.","관람 무료 · 체험 별도","Kawarau Bungy Centre Gibbston Valley","https://www.bungy.co.nz/queenstown/kawarau-bungy-centre/","방문 계획"],
+  [
+    21,
+    "shop",
+    "프랭크턴 한인마트·대형마트·주류점",
+    "11:00–12:55 추천",
+    "Kim’s Mart 19 Grant Road → PAK’nSAVE 302 Hawthorne Drive → Liquorland 317 Hawthorne Drive. 한인 식재료·구이용 고기·소주(지점 재고 미확인).",
+    "실제 구매액만 경비에 등록",
+    "Kim’s Mart 19 Grant Road Frankton Queenstown",
+    "https://www.kims.co.nz/",
+    "방문 계획"
+  ],
+  [
+    21,
+    "experience",
+    "애로우타운 역사 거리와 점심",
+    "13:15–14:30 추천",
+    "Buckingham Street의 금광 마을 거리 산책과 점심. 대형 캠퍼밴은 현장 지정 주차장 확인.",
+    "산책 무료",
+    "Buckingham Street Arrowtown",
+    "https://arrowtown.com/plan-your-visit/arriving-getting-around",
+    "방문 계획"
+  ],
+  [
+    21,
+    "experience",
+    "카와라우 다리 43m 번지 관람",
+    "14:50–15:40 추천",
+    "카와라우 번지센터 전망대에서 무료 관람. 캠퍼밴 무료 주차. 실제 체험은 별도 예약. 이후 SH6 크롬웰 경유.",
+    "관람 무료 · 체험 별도",
+    "Kawarau Bungy Centre Gibbston Valley",
+    "https://www.bungy.co.nz/queenstown/kawarau-bungy-centre/",
+    "방문 계획"
+  ],
   [
     22,
     "wine",
@@ -218,8 +248,8 @@ export const recommendationRows=[
     24,
     "experience",
     "Lake Matheson 반영 사진",
-    "12:30–14:00 기존 선택 산책",
-    "바람과 구름이 적을 때 산의 반영 사진. 빙하 체험은 기상·영업 조건과 숙소 도착을 우선.",
+    "08:30~10:00 추천 산책",
+    "잔잔한 아침 수면에서 설산 반영 사진. 폭스·프란츠요셉 지상 빙하 전망과 조합.",
     "산책 무료",
     "Lake Matheson Fox Glacier New Zealand",
     "https://www.doc.govt.nz/",
@@ -260,21 +290,21 @@ export const recommendationRows=[
   ],
   [
     26,
-    "gift",
-    "넬슨 공예·현지 디자인",
-    "오후 도착 후 · 박싱데이 영업 확인",
-    "토요일 Nelson Market 통상 오전 운영이라 현재 오후 도착에는 맞지 않음. 시내 공예점·작은 기념품을 영업 중이면 선택.",
-    "NZ$20–80 예산",
-    "Nelson city crafts New Zealand",
-    "https://www.nelsonmarket.co.nz/visiting/",
-    "선택"
+    "experience",
+    "타우랑가베이 물개 전망",
+    "웨스트포트 출발 전 오전",
+    "물개 전망대 산책. 야생동물과 충분한 거리 유지.",
+    "무료",
+    "Tauranga Bay Seal Colony Car Park",
+    "https://www.doc.govt.nz/",
+    "우선"
   ],
   [
     27,
     "experience",
     "아벨태즈먼 반일 카약",
-    "08:30–12:30 기존 예약 후보",
-    "가이드 반일 카약 택1. 3인 자리·체크인·수영 능력과 기상 확인. 취소 시 해안 산책, 오후 블레넘 운행시간 확보.",
+    "09:00~12:30 추천 후보 · 수상택시와 결합 선택",
+    "가이드 반일 카약 또는 카약·수상택시·트레킹 결합. 3인 좌석, 기상, 물때·귀환편 확인. 오늘은 같은 캠핑장 2박째.",
     "Kahu NZ$120부터 또는 Abel Tasman Kayaks NZ$170/인",
     "Abel Tasman Kayaks Marahau",
     "https://www.abeltasmankayaks.co.nz/guided-kayak-tours/",
@@ -282,21 +312,32 @@ export const recommendationRows=[
   ],
   [
     27,
+    "experience",
+    "수상택시·해안 트레킹",
+    "카약과 결합 또는 오후 선택",
+    "코스트트랙 개방 구간·물때·마지막 귀환 수상택시 시간 확인. 미리 예약.",
+    "운영사 상품별 확인",
+    "Abel Tasman Water Taxi Kaiteriteri",
+    "https://www.doc.govt.nz/parks-and-recreation/places-to-go/nelson-tasman/places/abel-tasman-national-park/",
+    "우선"
+  ],
+  [
+    28,
     "food",
     "Havelock 초록입홍합 · The Mussel Pot",
-    "카약 후 점심/블레넘 이동 중 선택",
-    "공식 12/26–1/31 매일 영업, 점심 12–15시 마지막 주문 14:30. 카약 종료 후 이동시간상 지각하면 생략하고 블레넘에서 식사. 예약 필요. 홍합찜·차우더 추천.",
+    "넬슨→말버러→카이코우라 이동 중 선택",
+    "영업일·시간 확인 후 홍합찜·차우더. 지연 시 블레넘 점심 대체.",
     "메뉴별 현장 확인",
     "The Mussel Pot Havelock New Zealand",
     "https://themusselpot.co.nz/pages/faq",
     "추천"
   ],
   [
-    27,
+    28,
     "wine",
     "Cloudy Bay 말버러 소비뇽블랑",
-    "오후 선택 · 카약과 블레넘 이동 뒤 17시 마감 전 가능할 때만",
-    "셀러도어 매일 10–17시, 예약 권장. 도착이 늦으면 방문 무리 금지. 28일 고래 투어 일정 우선; 구매만 하거나 와인 선물은 마지막 날 대체. 운전자 시음 금지.",
+    "넬슨→말버러→카이코우라 이동 중 선택",
+    "운영 확인 후 말버러 대표 소비뇽블랑. 운전자는 시음 금지; 카이코우라 도착 시간을 우선.",
     "공식 예약 페이지 상품별 가격 확인",
     "Cloudy Bay Cellar Door Marlborough",
     "https://www.cloudybay.com/en-nz/visit-us/marlborough",
@@ -306,8 +347,8 @@ export const recommendationRows=[
     28,
     "food",
     "Nin’s Bin 크레이피시(바닷가재)",
-    "11시 기존 점심 정차 · 블레넘→카이코우라",
-    "당일 어획·시세·영업 확인. 3인이 1마리를 나눠 맛볼 수 있음. 고래 투어 체크인에 늦으면 생략.",
+    "카이코우라 이동 중 또는 도착 후",
+    "당일 어획·시세·영업 확인. 3인이 1마리 나눠 맛보기. 지연 시 생략.",
     "크기별 시세 · 현장 확인",
     "Nin's Bin Kaikoura New Zealand",
     "https://www.ninsbin.co.nz/",
@@ -316,19 +357,19 @@ export const recommendationRows=[
   [
     28,
     "experience",
-    "카이코우라 고래 관찰",
-    "13:00–17:00 기존 선택 일정",
-    "향유고래 관찰은 기상 영향이 큼. Ocean Cabin 성인 NZ$185 안내, 전체 약 3시간15분. 오후 좌석 확인, 반납 다음 날이라 오전 재예약 주의.",
-    "3인 NZ$555 (약 394,050원)",
-    "Whale Watch Kaikoura",
-    "https://whalewatch.co.nz/your-experience/our-tours/whale-watch-tour/",
-    "우선 추천·예약 후보"
+    "오하우포인트 물개 전망",
+    "카이코우라 북쪽 SH1 경유",
+    "지정 전망대에서 관찰, 물개와 거리 유지.",
+    "무료",
+    "Ohau Point Seal Colony",
+    "https://www.kaikoura.co.nz/",
+    "우선"
   ],
   [
     29,
     "food",
     "Riverside Market 미식",
-    "캠퍼밴 반납·짐 보관 후 점심",
+    "차량 반납 또는 짐 보관 후 점심",
     "시내 마켓에서 커피, 해산물, 베이커리, 치즈 등 골라 세 명이 맛보기. 월–수 07:30 개장, 모든 매장 10시까지 개점, 20시 마감(업체별 차이).",
     "1인 NZ$20–35 예산",
     "Riverside Market Christchurch New Zealand",
@@ -339,7 +380,7 @@ export const recommendationRows=[
     29,
     "gift",
     "Whittaker’s 초콜릿 250g",
-    "차량 반납·숙소 체크인 후 마트 · 30일 대체",
+    "차량 반납 조건 확인·숙소 체크인 후 마트 · 30일 대체",
     "Creamy Milk, Hokey Pokey Crunch, Almond 추천. 직장 동료용 10개 목표. 가격 비교 예시 NZ$6.59–8.49 (일부 점포/멤버십; 현지 실판매가 확인). 기내·수하물에서 녹지 않게 보관.",
     "10개 약 NZ$66–85 (46,860–60,350원)",
     "PAK'nSAVE Christchurch New Zealand",
@@ -366,6 +407,17 @@ export const recommendationRows=[
     "크림 NZ$8–20/개 · 양말 NZ$15–35/켤레 계획",
     "Christchurch Central City New Zealand",
     "https://nznature.co.nz/products/m-tec-perf-hike-socks",
+    "추천"
+  ],
+  [
+    29,
+    "experience",
+    "카이코우라 반도 해안 트레킹",
+    "반납시간 허용 시 이른 오전",
+    "Point Kean 짧은 구간만 선택. 차량 반납 계약 우선.",
+    "무료",
+    "Kaikoura Peninsula Walkway",
+    "https://www.kaikoura.co.nz/",
     "추천"
   ],
   [
@@ -420,6 +472,6 @@ export function renderRecommendations(filter,ctx){
   const d=ctx.data.days.find(x=>Number(x.id.slice(-2))===n);
   return '<section class="snu-rec-day"><div class="snu-rec-heading"><h2>12/'+n+' · '+esc(d?.title||'')+'</h2><a class="btn small" href="#day/'+(n-12)+'">하루 일정</a></div><div class="snu-rec-grid">'+rows.filter(r=>r[0]===n).map(r=>card(r,ctx)).join('')+'</div></section>';
  }).join('');
- return heading('SOUTH ISLAND MUST-TRY','먹거리·체험·쇼핑 추천','일정에 맞춰 현지에서 먹고 즐기고 구매할 것들을 한곳에 정리했습니다.')+'<section class="panel snu-rec-intro"><h2>이번 여행의 우선순위</h2><p>21일 프랭크턴 장보기·애로우타운·카와라우 다리, 22일 Rippon, 28일 크레이피시, 29–30일 선물 쇼핑을 우선 추천합니다. 모두 예약 후보이며 기상·영업·체크인에 맞춰 선택하세요.</p><p class="meta">2026.12.12 확인 · NZD 710원 환산은 예산용 · 공식 공개 시작가 및 장보기 예상가는 구분 표기 · 실제 좌석·가격·점포 재고 미확인 · 운전자는 시음하지 않기.</p>'+legend(ctx)+links+'</section>'+sections;
+ return heading('SOUTH ISLAND MUST-TRY','먹거리·체험·쇼핑 추천','일정에 맞춰 현지에서 먹고 즐기고 구매할 것들을 한곳에 정리했습니다.')+'<section class="panel snu-rec-intro"><h2>이번 여행의 우선순위</h2><p>23일 하스트패스, 24일 지상 빙하 전망, 27일 아벨태즈먼 카약·트레킹, 28일 말버러 와인·카이코우라 크레이피시, 29–30일 선물 쇼핑을 우선 추천합니다. 모두 예약 후보이며 기상·영업·체크인에 맞춰 선택하세요.</p><p class="meta">2026.12.12 확인 · NZD 710원 환산은 예산용 · 공식 공개 시작가 및 장보기 예상가는 구분 표기 · 실제 좌석·가격·점포 재고 미확인 · 운전자는 시음하지 않기.</p>'+legend(ctx)+links+'</section>'+sections;
 }
 
