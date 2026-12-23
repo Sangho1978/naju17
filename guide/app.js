@@ -23,7 +23,7 @@ import {mealRowFor,MEALS} from './meal-planner.js?v=47.9';
 import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=49.0';
 import {applyRoadbookTripUpdates,applyQueenstownWeatherPlan,applyWanakaTransitPlan} from './roadbook-trip-updates.js?v=48.7';
 import {expenseDate,buildExpenseRecord,calculateSettlement} from './expense-model.js?v=48.2';
-import {verifiedNzReceipts,isPriorNzReceipt} from './nz-receipts.js?v=48.9';
+import {verifiedNzReceipts,isPriorNzReceipt,isSupersededNzReceipt} from './nz-receipts.js?v=49.1';
 
 const app=document.getElementById('app');
 const postLoginDestination=legacyReturnDestination(location.href,location.search);
@@ -327,14 +327,14 @@ function budgetFields(record,fallback={}){
 function seededExpenses(){
  const base=data.ledger.filter(r=>r.kind==='confirmed').map(r=>{
   const personal=['milford1','nzeta1'].includes(r.id);
-  return {id:'ledger-'+r.id,date:r.date||'2026-12-13',label:r.label,amount:r.amount,currency:r.currency||'KRW',category:r.id==='rental'?'주유·교통':r.id==='milford1'?'관광·입장':r.id==='nzeta1'?'기타':'숙박',vendor:'미기재',note:r.note+(r.date?'':' · 결제일 미확인(12/13 이용일 표시)'),payer:personal?'미지정':'한상호',split:personal?'personal':'all'};
+  return {id:'ledger-'+r.id,date:r.date||'2026-12-13',label:r.label,amount:r.amount,currency:r.currency||'KRW',category:r.id==='rental'?'주유·교통':r.id==='milford1'?'관광·입장':r.id==='nzeta1'?'기타':'숙박',vendor:r.vendor||'미기재',localAmount:r.localAmount,localCurrency:r.localCurrency,note:r.note+(r.date?'':' · 결제일 미확인(12/13 이용일 표시)'),payer:personal?'미지정':'한상호',split:personal?'personal':'all'};
  });
  return [...base,...preparationReceipts,...verifiedGuangzhouExpenses,...verifiedNzReceipts];
 }
 function expenseRecords(){
  const seeds=seededExpenses(),seedById=new Map(seeds.map(e=>[e.id,e])),groups=new Map(preparationReceiptGroups.map(g=>[g.key,g]));
  // Keep device data intact; recognised previous duplicate rows are replaced only in the view.
- const saved=(state.expenses||[]).filter(e=>e.id!=='receipt-20261213-individual-canned-kimchi'&&(seedById.has(e.id)||(!isPriorGuangzhouReceipt(e)&&!isPriorNzReceipt(e))));
+ const saved=(state.expenses||[]).filter(e=>e.id!=='receipt-20261213-individual-canned-kimchi'&&!isSupersededNzReceipt(e)&&(seedById.has(e.id)||(!isPriorGuangzhouReceipt(e)&&!isPriorNzReceipt(e))));
  const itemEdited=new Set(saved.map(e=>seedById.get(e.id)?.receiptId).filter(Boolean));
  // Recognised previous whole-receipt rows are replaced in the view, not deleted from device data.
  const legacyOverrides=new Map(saved.filter(e=>groups.has(e.id)&&!itemEdited.has(e.id)&&!(e.currency==='KRW'&&groups.get(e.id).known.includes(e.amount))).map(e=>[e.id,e]));

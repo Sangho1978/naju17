@@ -53,12 +53,13 @@ await assert.rejects(restored.setExpense(sample,{expectedProfile:'different-prof
 assert.equal(restored.getState().expenses.length,1);
 console.log('PASS input, date, add/update/delete, persistence/reload, personal exclusion, 3-way settlement, profile guard');
 console.log('Example: NZD 318 and KRW',krw,'net (KRW)',result.people.map(x=>x.net).join(' / '));
-const {verifiedNzReceipts,isPriorNzReceipt}=await import('../guide/nz-receipts.js');
-assert.equal(verifiedNzReceipts.length,4);
-assert.equal(verifiedNzReceipts.reduce((a,r)=>a+r.amount,0),252812);
-assert.equal(Math.round(verifiedNzReceipts.reduce((a,r)=>a+r.localAmount,0)*100),35142);
-assert.equal(verifiedNzReceipts.every(r=>r.currency==='KRW'&&r.split==='all'&&r.localCurrency==='NZD'),true);
-const inc=calculateSettlement(verifiedNzReceipts,'KRW',[verifiedNzReceipts[0].payer,'TEST B','TEST C'],true);
+const {verifiedNzReceipts,isPriorNzReceipt,isSupersededNzReceipt}=await import('../guide/nz-receipts.js');
+const initialReceipts=verifiedNzReceipts.slice(0,4);
+assert.equal(initialReceipts.length,4);
+assert.equal(initialReceipts.reduce((a,r)=>a+r.amount,0),252812);
+assert.equal(Math.round(initialReceipts.reduce((a,r)=>a+r.localAmount,0)*100),35142);
+assert.equal(initialReceipts.every(r=>r.currency==='KRW'&&r.split==='all'&&r.localCurrency==='NZD'),true);
+const inc=calculateSettlement(initialReceipts,'KRW',[verifiedNzReceipts[0].payer,'TEST B','TEST C'],true);
 assert.deepEqual(inc.people.map(p=>p.net),[168541,-84271,-84270]);
 assert.equal(isPriorNzReceipt({...verifiedNzReceipts[0],id:'previous-entry',currency:'NZD',amount:97.92}),true);
 assert.equal(isPriorNzReceipt({...verifiedNzReceipts[1],id:'previous-entry',amount:62301}),false);
@@ -71,3 +72,18 @@ assert.ok(day17.timeline.findIndex(t=>/PAK’nSAVE/.test(t.title))<day17.timelin
 assert.equal(isPriorNzReceipt({...verifiedNzReceipts[3],id:'previous-entry',currency:'NZD',amount:151.80}),true);
 assert.equal(isPriorNzReceipt({...verifiedNzReceipts[3],id:'previous-entry',currency:'NZD',amount:149.72}),false);
 console.log('PASS 4 verified NZ receipts, exact KRW and NZD totals, duplicate checks, shopping itinerary and map');
+
+const newRows=verifiedNzReceipts.filter(x=>x.date==='2026-12-23');
+assert.equal(newRows.length,4);
+assert.equal(newRows.reduce((s,x)=>s+x.amount,0),229668);
+assert.equal(new Set(verifiedNzReceipts.map(x=>x.id)).size,verifiedNzReceipts.length);
+for(const r of newRows){assert.ok(isPriorNzReceipt({...r,id:'old-'+r.id}));assert.ok(isPriorNzReceipt({...r,id:'old-nzd-'+r.id,currency:'NZD',amount:r.localAmount}));assert.equal(isSupersededNzReceipt(r),false);}
+const dryer=verifiedNzReceipts.find(x=>x.id==='receipt-nz-20261222-dryer-han'),door=verifiedNzReceipts.find(x=>x.id==='receipt-nz-20261223-camper-door-ryu');
+assert.equal(dryer.amount,4390);assert.equal(door.amount,71654);
+assert.ok(isSupersededNzReceipt({...dryer,amount:4367}));
+assert.ok(isSupersededNzReceipt({...door,amount:100,currency:'NZD'}));
+assert.equal(isSupersededNzReceipt({...dryer,payer:'류준호',amount:4367}),false);
+assert.equal(isSupersededNzReceipt(dryer),false);assert.equal(isSupersededNzReceipt(door),false);
+const airbnb=original.ledger.filter(x=>x.id==='hotel29');
+assert.equal(airbnb.length,1);assert.equal(airbnb[0].amount,299579);assert.match(airbnb[0].note,/422\.05/);assert.equal(airbnb[0].kind,'confirmed');
+console.log('PASS 12/24 receipts, prior estimate supersession, exact duplicate checks, and Airbnb already included once');

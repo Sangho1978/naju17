@@ -34,19 +34,39 @@ export const verifiedNzReceipts=[
  {"id":"receipt-nz-20261221-soju-jung","date":"2026-12-21","label":"퀸즈타운 소주 구매","amount":51663,"currency":"KRW","category":"식비","vendor":"Merchants Liquor Queenstown","payer":"정형모","split":"all","note":"카드 거래 표시 원화 51,663원 · 12/21 업로드 증빙"},
  {"id":"receipt-nz-20261221-wanaka-bike","date":"2026-12-21","label":"와나카 자전거 대여 3대","amount":54987,"currency":"KRW","localAmount":76.88,"localCurrency":"NZD","category":"관광·입장","vendor":"Wanaka Holiday Park","payer":"한상호","split":"all","note":"12/21 현지 결제 · NZD 76.88 · 카드 표시 원화환산액 54,987원 · 12/22 최신 메모 기준, 동일 결제 중복 제외"},
  {"id":"receipt-nz-20261222-glendhu-coffee","date":"2026-12-22","label":"글렌두베이 커피","amount":14553,"currency":"KRW","localAmount":20.3,"localCurrency":"NZD","category":"식비","vendor":"Glendhu Bay Motor Camp","payer":"한상호","split":"all","note":"12/22 현지 결제 · NZD 20.30 · 카드 표시 원화환산액 14,553원 · 중복 제외"},
- {"id":"receipt-nz-20261222-dryer-han","date":"2026-12-22","label":"건조기 이용료","amount":4367,"currency":"KRW","localAmount":6.1,"localCurrency":"NZD","category":"캠핑·생활","vendor":"미기재","payer":"한상호","split":"all","note":"사용자 확인 · NZD 6.10 × 715.90원/NZD · 시장 기준 환산액 4,367원 (카드 실결제액 미확인)"},
+ {"id":"receipt-nz-20261222-dryer-han","date":"2026-12-22","label":"건조기 이용료","amount":4390,"currency":"KRW","localAmount":6.1,"localCurrency":"NZD","category":"캠핑·생활","vendor":"HPG Wanaka Laundry","payer":"한상호","split":"all","note":"12/22 현지 19:37 결제 · NZD 6.10 · 카드 표시 원화환산액 4,390원 · 기존 추정 4,367원 대체"},
  {"id":"receipt-nz-20261222-laundry-ryu","date":"2026-12-22","label":"세탁기 이용료","amount":4367,"currency":"KRW","localAmount":6.1,"localCurrency":"NZD","category":"캠핑·생활","vendor":"미기재","payer":"류준호","split":"all","note":"사용자 확인 · NZD 6.10 × 715.90원/NZD · 시장 기준 환산액 4,367원 (카드 실결제액 미확인)"},
- {"id":"receipt-nz-20261223-camper-door-ryu","date":"2026-12-22","label":"캠핑카 차문 고장","amount":100,"currency":"NZD","category":"주유·교통","vendor":"미기재","payer":"류준호","split":"all","note":"사용자 확인 · NZD 100 · 공동 경비 · 결제처 및 원화 실결제액 미확인"}
+ {"id":"receipt-nz-20261223-camper-door-ryu","date":"2026-12-22","label":"캠핑카 차문 고장 긴급출동","amount":71654,"currency":"KRW","category":"주유·교통","vendor":"Aspiring Locksmith","payer":"류준호","split":"all","note":"12/22 카드 결제확정 71,654원 · 기존 사용자 확인 NZD 100 동일 긴급출동 기록 대체 · 현지 통화 금액은 기존 사용자 확인 기준","localAmount":100,"localCurrency":"NZD"},
+ {"id":"receipt-nz-20261223-franz-josef-stay","date":"2026-12-23","label":"프란츠요셉 TOP 10 숙박 2박","amount":132163,"currency":"KRW","localAmount":183.51,"localCurrency":"NZD","category":"숙박","vendor":"Franz Josef Top10 Holiday Park","payer":"한상호","split":"all","note":"12/23 현지 14:29 결제 · NZD 183.51 · 카드 표시 원화환산액 132,163원 · 12/24 업로드 증빙"},
+ {"id":"receipt-nz-20261223-fox-glacier-fuel-20","date":"2026-12-23","label":"폭스빙하 주유비","amount":14382,"currency":"KRW","localAmount":20,"localCurrency":"NZD","category":"주유·교통","vendor":"Fox Glacier Motors","payer":"한상호","split":"all","note":"12/23 현지 15:54 결제 · NZD 20.00 · 카드 표시 원화환산액 14,382원 · NZD 40 결제와 별개"},
+ {"id":"receipt-nz-20261223-fox-glacier-fuel-40","date":"2026-12-23","label":"폭스빙하 추가 주유비","amount":28764,"currency":"KRW","localAmount":40,"localCurrency":"NZD","category":"주유·교통","vendor":"Fox Glacier Motors","payer":"한상호","split":"all","note":"12/23 현지 15:55 결제 · NZD 40.00 · 카드 표시 원화환산액 28,764원 · NZD 20 결제와 별개"},
+ {"id":"receipt-nz-20261223-franz-josef-four-square","date":"2026-12-23","label":"프란츠요셉 저녁 장보기","amount":54359,"currency":"KRW","localAmount":75.63,"localCurrency":"NZD","category":"식재료·반찬","vendor":"Four Square Franz Josef","payer":"한상호","split":"all","note":"12/23 현지 16:56 결제 · NZD 75.63 · 카드 표시 원화환산액 54,359원 · 12/24 업로드 증빙"}
 ];
 // Recognize previously entered copies only when date, payer, exact receipt amount
 // and merchant/description agree. Do not delete local or cloud records.
 const merchantPatterns=[/lakes?\s*edge|레이크스?\s*엣지|레이크스?\s*에지/i,/high\s*country\s*salm|하이\s*컨트리\s*연어|하이\s*컨트리\s*살몬|연어/i,/doc\s*(parking|주차)|doc.*주차/i,/mobil\s*twizel|모빌\s*트위즐|트위즐.*주유|주유.*트위즐/i];
 const newMerchantPatterns={
  'receipt-nz-20261219-pak-queenstown':/pak\s*['’]?\s*n\s*['’]?\s*save|팩앤세이브|퀸즈타운.*장보기|장보기.*고기/i,
- 'receipt-nz-20261219-fresh-choice-te-anau':/fresh\s*choice|프레시\s*초이스|테아나우.*와인|와인\s*구매/i
+ 'receipt-nz-20261219-fresh-choice-te-anau':/fresh\s*choice|프레시\s*초이스|테아나우.*와인|와인\s*구매/i,
+ 'receipt-nz-20261222-dryer-han':/hpg\s*wanaka\s*laundry|건조기|드라이/i,
+ 'receipt-nz-20261223-camper-door-ryu':/aspiring\s*locksmith|차문|긴급출동|문고장/i,
+ 'receipt-nz-20261223-franz-josef-stay':/franz\s*josef.*top\s*10|프란츠요셉.*숙박|프랜츠요셉.*숙소/i,
+ 'receipt-nz-20261223-fox-glacier-fuel-20':/fox\s*glacier\s*motors|폭스빙하.*주유|폭스.*주유/i,
+ 'receipt-nz-20261223-fox-glacier-fuel-40':/fox\s*glacier\s*motors|폭스빙하.*주유|폭스.*주유/i,
+ 'receipt-nz-20261223-franz-josef-four-square':/four\s*square\s*franz\s*josef|프란츠요셉.*장보기|프랜츠요셉.*장보기/i
 };
 export function isPriorNzReceipt(e){
  const date=String(e.date||'').replace(/^12\//,'2026-12-');
  const text=[e.label,e.vendor,e.note].join(' ');
  return verifiedNzReceipts.some((r,i)=>e.id!==r.id&&e.payer===r.payer&&date===r.date&&(merchantPatterns[i]?.test(text)||newMerchantPatterns[r.id]?.test(text)|| (i>=merchantPatterns.length && [r.vendor,r.label].some(v=>text.toLowerCase().includes(v.toLowerCase()))))&&((e.currency==='KRW'&&Number(e.amount)===r.amount)||(e.currency==='NZD'&&Number(e.amount)===(r.localAmount??(r.currency==='NZD'?r.amount:NaN)))));
+}
+
+// Replace only known superseded provisional values in the display, never delete cloud records.
+export function isSupersededNzReceipt(e){
+ const date=String(e.date||'').replace(/^12\//,'2026-12-'),text=[e.label,e.vendor,e.note].join(' '),value=Number(e.amount);
+ if(date!=='2026-12-22'||e.split!=='all')return false;
+ const dryer=e.id==='receipt-nz-20261222-dryer-han'||/건조기|드라이/i.test(text);
+ const door=e.id==='receipt-nz-20261223-camper-door-ryu'||/aspiring\s*locksmith|차문|긴급출동|문고장/i.test(text);
+ return (e.payer==='한상호'&&dryer&&((e.currency==='KRW'&&value===4367)||(e.currency==='NZD'&&value===6.1)))||
+ (e.payer==='류준호'&&door&&e.currency==='NZD'&&value===100);
 }
