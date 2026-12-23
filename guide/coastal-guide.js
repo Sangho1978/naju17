@@ -220,129 +220,118 @@ const plans=[
   },
   {
     "n": 24,
-    "region": "프란츠요셉 ↔ 폭스빙하·매서슨 호수",
-    "subtitle": "빙하 계곡과 설산 반영을 지상에서 만나는 하루",
-    "km": 75,
-    "drive": "현지 왕복 약 65~85km · 1.5~2시간 운전 + 트레킹",
+    "region": "프란츠요셉 → 폭스빙하 → 매서슨 호수 → 프란츠요셉",
+    "subtitle": "남쪽 폭스빙하부터 북상하는 두 빙하·호수 트레킹",
+    "km": 71.4,
+    "drive": "약 71.4km · 순수 운전 90분 · 트레킹 합계 17.3km",
     "stay": "s24",
     "stayGroup": "franz",
     "stayNight": 2,
     "stayNights": 2,
     "sleep": "Franz Josef TOP 10 Holiday Park",
-    "summary": "매서슨 호수의 아침 반영과 폭스빙하 지상 전망 산책, 프란츠요셉 빙하 계곡. 헬기투어 제외.",
-    "tips": "크리스마스 당일 휴업에 대비하여 25일 세 끼, 26일 조식, 식수·연료 확보. 빙하에 직접 접근하거나 통제선 넘지 않기.",
-    "rainPlan": "전망이 가려지면 짧은 우림 산책·마을 휴식·장보기로 전환.",
+    "summary": "09:00 홀리데이파크 출발 → 09:35 폭스빙하 → 11:45 매서슨 호수 → 14:40 프란츠요셉 빙하·센티널 록·더글러스 워크 → 17:20 캠핑장 복귀. 헬기투어 제외, 관광지 3곳만 방문. 주차비 예상 NZ$12.50/차량.",
+    "tips": "소나기와 강수에 따른 트랙 개방 여부를 DOC 현장 안내로 확인. 빙하 접근 통제선 준수, 미끄럼 주의, 방수복·식수·기피제 준비. 크리스마스 식재료와 연료는 잔량 확인 후 필요 시 영업 종료 전 보충.",
+    "rainPlan": "비가 강해지거나 시야가 나쁘면 폭스빙하 첫 전망대 또는 프란츠요셉 짧은 전망 트랙으로 단축하고, 통제·급류·낙석 위험 시 해당 트랙을 생략합니다.",
     "tomorrow": "호키티카·팬케이크 록·웨스트포트. 25일 휴업 대비 도시락.",
     "timeline": [
       {
-        "time": "07:30",
-        "title": "아침·폭스 방향 출발",
-        "detail": "날씨에 따라 반영이 잘 보이는 아침을 우선.",
-        "query": "Fox Glacier township",
+        "time": "09:00–09:35",
+        "title": "홀리데이파크 출발 → 폭스빙하",
+        "detail": "09:00 출발 확정 계획. 가장 남쪽 주차장부터 방문하고 북상합니다. 약 27km·35분.",
         "kind": "계획"
       },
       {
-        "time": "08:30–10:00",
-        "title": "매서슨 호수 트레킹",
-        "detail": "전체 순환 약 4.4km·90분, 짧은 전망대 왕복 45분 선택.",
-        "query": "Lake Matheson Car Park",
-        "kind": "계획"
-      },
-      {
-        "time": "10:30–12:30",
+        "time": "09:35–11:35",
         "title": "폭스빙하 사우스사이드 워크",
-        "detail": "개방 시 지상 전망 트레킹 약 6.4km 왕복·2시간. 시야 불량이면 짧게.",
-        "query": "Fox Glacier South Side Walkway Car Park",
+        "detail": "왕복 6.4km·2시간. Fox River Bridge 남쪽 주차장에서 출발. 강우·개방 상태에 따라 첫 전망대까지만 단축. 무료.",
+        "query": "Fox Glacier South Side walk (start point), New Zealand",
         "kind": "계획"
       },
       {
-        "time": "12:30–13:30",
-        "title": "폭스 마을 점심",
-        "detail": "간단한 점심과 휴식.",
-        "query": "Fox Glacier township",
+        "time": "11:35–11:45",
+        "title": "매서슨 호수 주차장 이동",
+        "detail": "차량 약 7km·10분. 관광지 입구 주차장 이용.",
         "kind": "계획"
       },
       {
-        "time": "14:15–15:30",
-        "title": "프란츠요셉 빙하 계곡",
-        "detail": "개방된 계곡 전망 트랙 중 짧은 산책 선택.",
-        "query": "Franz Josef Glacier Car Park",
+        "time": "11:45–13:15",
+        "title": "매서슨 호수(Lake Matheson) 일주",
+        "detail": "전체 순환 4.4km·90분. 짧은 Jetty Lookout은 왕복 2.4km·45분. 무료 트레킹·주차.",
+        "query": "Lake Matheson parking, New Zealand",
         "kind": "계획"
       },
       {
-        "time": "16:00–17:30",
-        "title": "크리스마스 식재료·연료 준비",
-        "detail": "25일 하루와 26일 아침 준비. 영업·재고 확인.",
-        "query": "Four Square Franz Josef",
+        "time": "13:15–14:00",
+        "title": "점심 및 휴식",
+        "detail": "매서슨 호수 또는 폭스 지역에서 점심·휴식.",
+        "kind": "계획"
+      },
+      {
+        "time": "14:00–14:40",
+        "title": "프란츠요셉 빙하 주차장 이동",
+        "detail": "차량 약 31km·40분. Glacier Access Road 종점 주차장으로 이동.",
+        "kind": "계획"
+      },
+      {
+        "time": "14:40–17:10",
+        "title": "프란츠요셉 빙하·센티널 록·더글러스 워크",
+        "detail": "빙하 전망 1.7km, 센티널 록 0.9km, 피터스 풀을 포함한 더글러스 워크 3.9km. 합계 6.5km. 같은 주차장 이용, 주차 2.5시간 기준 차량당 NZ$12.50 예상(30분당 NZ$2.50). 개방 구간만 걷기.",
+        "query": "Franz Josef Glacier Car Park, New Zealand",
+        "kind": "계획"
+      },
+      {
+        "time": "17:10–17:20",
+        "title": "홀리데이파크 복귀",
+        "detail": "약 6km·10분. 필요 시 크리스마스 식재료를 영업 종료 전에 보충(선택).",
+        "query": "Franz Josef TOP 10 Holiday Park",
         "kind": "계획"
       },
       {
         "time": "18:00 이후",
-        "title": "같은 캠핑장 2박째",
-        "detail": "저녁·전원 연결·휴식.",
-        "query": "Franz Josef TOP 10 Holiday Park",
-        "kind": "후보"
+        "title": "캠핑장 저녁 식사 및 휴식",
+        "detail": "캠핑장 취사와 휴식. 야간 관광은 포함하지 않음.",
+        "kind": "계획"
       }
     ],
     "mapPoints": [
       {
-        "name": "매서슨 호수",
-        "lat": -43.446,
-        "lon": 170.013,
-        "query": "Lake Matheson Car Park",
+        "name": "① 폭스빙하 주차장 · 트레킹 출발점",
+        "lat": -43.479528,
+        "lon": 170.008214,
+        "query": "Fox Glacier South Side walk (start point), New Zealand",
         "type": "sight",
-        "time": "",
-        "description": "",
+        "time": "09:35–11:35",
+        "description": "왕복 6.4km · 2시간 · 무료",
         "required": true
       },
       {
-        "name": "폭스빙하 전망 산책",
-        "lat": -43.46,
-        "lon": 170.02,
-        "query": "Fox Glacier South Side Walkway Car Park",
+        "name": "② 매서슨 호수 주차장",
+        "lat": -43.44895,
+        "lon": 169.96981,
+        "query": "Lake Matheson parking, New Zealand",
         "type": "sight",
-        "time": "",
-        "description": "",
+        "time": "11:45–13:15",
+        "description": "일주 4.4km · 90분 · 무료 주차",
         "required": true
       },
       {
-        "name": "폭스빙하 마을",
-        "lat": -43.46,
-        "lon": 170.02,
-        "query": "Fox Glacier township",
-        "type": "break",
-        "time": "",
-        "description": "",
-        "required": true
-      },
-      {
-        "name": "프란츠요셉 빙하 계곡",
-        "lat": -43.387,
-        "lon": 170.182,
-        "query": "Franz Josef Glacier Car Park",
+        "name": "③ 프란츠요셉 빙하 주차장",
+        "lat": -43.422598,
+        "lon": 170.169039,
+        "query": "Franz Josef Glacier Car Park, New Zealand",
         "type": "sight",
-        "time": "",
-        "description": "",
-        "required": true
-      },
-      {
-        "name": "프란츠요셉 장보기",
-        "lat": -43.387,
-        "lon": 170.182,
-        "query": "Four Square Franz Josef",
-        "type": "break",
-        "time": "",
-        "description": "",
+        "time": "14:40–17:10",
+        "description": "빙하 전망·센티널 록·더글러스 워크 합계 6.5km · 차량 주차비 NZ$12.50 예상",
         "required": true
       },
       {
         "name": "Franz Josef TOP 10 Holiday Park",
-        "lat": -43.37802,
-        "lon": 170.179,
+        "lat": -43.373076,
+        "lon": 170.181357,
         "query": "Franz Josef TOP 10 Holiday Park",
         "type": "stay",
-        "time": "18:00 전후",
-        "description": "전원 사이트 후보 · 예약 미확인",
+        "time": "17:20",
+        "description": "09:00 출발 · 17:20 복귀 예정",
         "required": false
       }
     ],
@@ -352,18 +341,34 @@ const plans=[
         "url": "https://journeys.nzta.govt.nz/"
       },
       {
-        "label": "DOC 트레킹·폐쇄 안내",
-        "url": "https://www.doc.govt.nz/"
+        "label": "DOC 폭스빙하 사우스사이드 워크",
+        "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/west-coast/places/westland-tai-poutini-national-park/things-to-do/tracks/fox-glacier-south-side-walk"
       },
       {
-        "label": "Four Square",
-        "url": "https://www.foursquare.co.nz/"
+        "label": "DOC 매서슨 호수 트레킹",
+        "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/west-coast/places/westland-tai-poutini-national-park/things-to-do/tracks/lake-matheson-te-ara-kairaumati-walk"
+      },
+      {
+        "label": "DOC 프란츠요셉 빙하 전망 및 주차",
+        "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/west-coast/places/westland-tai-poutini-national-park/things-to-do/tracks/franz-josef-glacierka--roimata-o-hine-hukatere-walk"
+      },
+      {
+        "label": "DOC 센티널 록",
+        "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/west-coast/places/westland-tai-poutini-national-park/things-to-do/tracks/sentinel-rock-walk"
+      },
+      {
+        "label": "DOC 더글러스 워크",
+        "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/west-coast/places/westland-tai-poutini-national-park/things-to-do/tracks/douglas-walk/"
+      },
+      {
+        "label": "전체 일정 Google 지도",
+        "url": "https://www.google.com/maps/dir/?api=1&origin=Franz%20Josef%20TOP%2010%20Holiday%20Park&destination=Franz%20Josef%20TOP%2010%20Holiday%20Park&waypoints=Fox%20Glacier%20South%20Side%20walk%20(start%20point)%2C%20New%20Zealand%7CLake%20Matheson%20parking%2C%20New%20Zealand%7CFranz%20Josef%20Glacier%20Car%20Park%2C%20New%20Zealand&travelmode=driving"
       }
     ],
     "meals": {
-      "breakfast": "캠퍼밴",
-      "lunch": "폭스 마을",
-      "dinner": "캠핑장 취사"
+      "breakfast": "캠퍼밴 · 09:00 출발 전",
+      "lunch": "매서슨 호수 또는 폭스 지역 13:15–14:00",
+      "dinner": "캠핑장 취사 · 18시 이후"
     }
   },
   {
@@ -1009,7 +1014,7 @@ info('kaikoura',3,'Peketa Beach Holiday Park','https://www.kaikourapeketabeach.c
 ];
 const dayTips={
 23:{theme:'호수·하스트패스·서해안 절경',see:'하웨아 호수, 블루풀스, 선더크리크·로어링빌리 폭포, 나이츠포인트, 파링가 호수.',eat:'하스트 화이트베이트 프리터 또는 피시앤칩스; 캠핑장 BBQ.',do:'블루풀스 90분과 두 폭포 짧은 산책.',extra:'팬테일 폭포는 블루풀스와 선더크리크 사이 선택 정차. 늦으면 파링가 생략.',shop:'와나카에서 연료·물·간식, 하스트는 부족분만.',link:'https://www.doc.govt.nz/'},
-24:{theme:'빙하와 매서슨 호수',see:'매서슨 반영과 두 빙하의 계곡 전망.',eat:'폭스 마을 점심과 캠퍼밴 구이.',do:'매서슨 호수 및 개방된 빙하 전망 산책.',extra:'날씨가 나쁘면 짧은 전망대 위주.',shop:'성탄절 세 끼·26일 아침 식량을 미리 확보.',link:'https://www.doc.govt.nz/'},
+24:{theme:'09:00 출발 · 폭스빙하부터 북상',see:'폭스빙하 → 매서슨 호수 → 프란츠요셉 빙하.',eat:'13:15~14:00 점심, 18시 이후 캠퍼밴 저녁.',do:'트레킹 17.3km · 차량 약 71.4km·90분 · 캠핑장 17:20 복귀.',extra:'비가 강해지면 첫 전망대 또는 짧은 산책으로 단축.',shop:'성탄절 식량은 잔량 확인 후 필요한 경우만 영업 종료 전 보충.',link:'https://www.doc.govt.nz/'},
 25:{theme:'크리스마스 서해안',see:'호키티카 해변, 팬케이크 록과 블로홀.',eat:'전날 마련한 도시락·취사.',do:'팬케이크 록 약 30분 산책.',extra:'호키티카 협곡은 우회 시간이 충분하면 선택.',shop:'휴업 가정·사전 장보기.',link:'https://www.westcoast.co.nz/'},
 26:{theme:'물개와 불러 협곡',see:'타우랑가베이 물개 전망, 불러강과 머치슨, 카이테리테리 해변.',eat:'머치슨 점심·캠핑장 식사.',do:'케이프 파울윈드 짧은 산책, 출렁다리 선택.',extra:'늦으면 등대보다 타우랑가베이 물개 전망 우선.',shop:'Westport 또는 Motueka 한 곳에서 필요한 것만.',link:'https://www.nelsontasman.nz/'},
 27:{theme:'아벨태즈먼 해양 국립공원',see:'황금빛 해변·청록 바다·Split Apple Rock.',eat:'해변 도시락 및 캠핑장 취사.',do:'카약+수상택시·코스트트랙 결합 또는 한 가지 체험.',extra:'배와 트레킹 코스·물때·마지막 귀환편 확인.',shop:'물·간식·햇빛 차단 용품.',link:'https://www.abeltasmankayaks.co.nz/guided-kayak-tours/'},
@@ -1023,7 +1028,7 @@ export function applyCoastalGuide(d){
   originalFranz.date=dayId(23);originalFranz.nights=2;
   originalFranz.rankingNote='12/23~25 2박 · 대형차 전원 사이트 우선. TOP 10을 1순위로 제안하되 기존 사용자 선택은 유지.';
   originalFranz.candidates.sort((a,b)=>Number(!a.name.includes('TOP 10'))-Number(!b.name.includes('TOP 10')));
-  originalFranz.candidates.forEach((c,i)=>{c.rank=i+1;c.booking='12/23 체크인·12/25 체크아웃, 성인 3명·전원 사이트·차량 길이 확인. 확정 예약 아님.';c.rankReason=c.summary;if(c.name.includes('TOP 10')){c.lat=-43.37802;c.lon=170.179;}});
+  originalFranz.candidates.forEach((c,i)=>{c.rank=i+1;c.booking='12/23 체크인·12/25 체크아웃, 성인 3명·전원 사이트·차량 길이 확인. 확정 예약 아님.';c.rankReason=c.summary;if(c.name.includes('TOP 10')){c.lat=-43.373076;c.lon=170.181357;}});
  }
  d.campGroups=d.campGroups.filter(g=>!['haast','punakaiki','arthurs-pass','christchurch','nelson','blenheim','westport','abel-tasman','kaikoura'].includes(g.key));
  d.campGroups.push(...structuredClone(groups));
@@ -1033,7 +1038,7 @@ export function applyCoastalGuide(d){
   const day=d.days.find(x=>x.id===dayId(p.n));if(!day)continue;
   const {n,...fields}=p;
   delete day.stayGroup;delete day.stayNights;delete day.stayNight;
-  Object.assign(day,structuredClone(fields),{title:p.region,pace:p.n===24||p.n===27?'체류 관광':'이동·관광',status:p.n===29?'confirmed':'candidate',timelineLabel:'2026.12.23 수정 · 뉴질랜드 현지 추천 시각 · 숙박/체험 공실 및 교통 미확인',primary:structuredClone(p.mapPoints.find(x=>x.type==='sight')||p.mapPoints[0]),highlights:p.timeline.filter(x=>x.query&&x.kind!=='후보').slice(0,6).map(x=>x.title),am:p.timeline.slice(0,3).map(x=>x.title).join(' · '),pm:p.timeline.slice(3,6).map(x=>x.title).join(' · '),eve:p.timeline.at(-1).title,links:[]});
+  Object.assign(day,structuredClone(fields),{title:p.region,pace:p.n===24||p.n===27?'체류 관광':'이동·관광',status:p.n===29?'confirmed':'candidate',timelineLabel:p.n===24?'2026.12.24 수정 · 09:00 출발 계획 · 이후 시각은 예상 · 트랙·도로 상황 확인':'2026.12.23 수정 · 뉴질랜드 현지 추천 시각 · 숙박/체험 공실 및 교통 미확인',primary:structuredClone(p.mapPoints.find(x=>x.type==='sight')||p.mapPoints[0]),highlights:p.timeline.filter(x=>x.query&&x.kind!=='후보').slice(0,6).map(x=>x.title),am:p.n===24?'09:00 출발 · 폭스빙하 · 매서슨 호수':p.timeline.slice(0,3).map(x=>x.title).join(' · '),pm:p.n===24?'13:15 점심 · 프란츠요셉 빙하 · 17:20 복귀':p.timeline.slice(3,6).map(x=>x.title).join(' · '),eve:p.timeline.at(-1).title,links:[]});
   const highlights=p.timeline.filter(x=>x.query&&x.kind!=='후보'&&x.kind!=='확정 숙박'&&x.kind!=='계약 확인').map(x=>({name:x.title,whatToDo:x.detail,duration:x.time}));
   const optionalTours=p.n===27?[{name:'아벨태즈먼 가이드 카약·수상택시',duration:'반일~하루',whatToEnjoy:'해안 카약·수상택시와 코스트트랙, 운영사 상품에 맞춰 선택.',when:'12/27 예약 후보',note:'성인 3명 실제 상품·가격·좌석·물때 확인, 결제하지 않음.',links:[{label:'카약 상품 안내',url:'https://www.abeltasmankayaks.co.nz/guided-kayak-tours/'}]}]:[];
   d.attractions.push({id:'dec23-route-'+p.n,dates:[day.id],region:day.region,title:p.subtitle,summary:p.summary,highlights,optionalTours,sources:p.sources});
