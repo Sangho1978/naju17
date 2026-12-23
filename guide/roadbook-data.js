@@ -807,7 +807,7 @@ export const roadbookData = {
       "date": "2026-12-24",
       "dayIndex": 12,
       "title": "24·25일 저녁과 성탄절 식사 확보",
-      "when": "빙하 관광 후 16~17:30 목표",
+      "when": "17:20 캠핑장 복귀 후 필요 시 · 영업 종료 전",
       "storeId": "franz",
       "alternativeIds": [],
       "purpose": "3인 식단의 분할 구매 예시입니다. 살 때마다 남은 재료와 외식 계획을 먼저 뺍니다.",
