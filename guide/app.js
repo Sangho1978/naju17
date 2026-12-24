@@ -378,6 +378,20 @@ function guangzhouReferenceSection(){
  const row=e=>`<article class="budget-record"><div class="budget-record-main"><b class="budget-record-title">${esc(e.label)}</b><strong class="budget-record-amount amount">${e.kind==='in'?'+':e.kind==='out'?'−':''}${e.currency==='KRW'?won(e.amount):'CNY '+fmt(e.amount)}</strong></div><div class="budget-record-meta">${e.localCurrency?'<span>현지 결제 '+esc(e.localCurrency)+' '+fmt(e.localAmount)+'</span>':''}<span>${esc(e.date)}</span><span>${e.kind==='in'?'입금 계정':'결제'} ${esc(e.payer)}</span><span class="budget-tag">정산 제외</span></div><p class="budget-footnote">${esc(e.note)}</p></article>`;
  return `<section class="panel budget-section"><div class="budget-section-head"><div><h2>보증금·알리페이 입출금</h2><p>기록만 유지 · 총 경비와 3인 분담에서 제외</p></div><span class="budget-tag">정산 제외</span></div><div class="budget-record-list">${row(deposit)}</div><details class="budget-reference" data-detail-key="gz-alipay-reference" open><summary>복권 수입 알리페이 잔액 · CNY ${fmt(balance)}</summary><div class="budget-reference-body"><div class="budget-record-list">${balanceRecords.map(row).join('')}</div><p class="budget-footnote">복권 수입 470위안 중 442.50위안 사용 · 잔액 27.50위안 (확인된 거래 기준)</p></div></details></section>`;
 }
+
+const latestDriveExpenseIds=['receipt-nz-20261222-dryer-han','receipt-nz-20261223-camper-door-ryu','receipt-nz-20261223-franz-josef-stay','receipt-nz-20261223-fox-glacier-fuel-20','receipt-nz-20261223-fox-glacier-fuel-40','receipt-nz-20261223-franz-josef-four-square'];
+const latestReconciledExpenseIds=['receipt-nz-20261218-tinco-extra','receipt-nz-20261218-aotea-extra','receipt-nz-20261221-rd-petroleum'];
+function recentBudgetEvidence(records,compact=false){
+ const byId=new Map(records.map(e=>[e.id,e]));
+ const drive=latestDriveExpenseIds.map(id=>byId.get(id)).filter(Boolean);
+ const statement=latestReconciledExpenseIds.map(id=>byId.get(id)).filter(Boolean);
+ const count=drive.length+statement.length,expected=latestDriveExpenseIds.length+latestReconciledExpenseIds.length;
+ const displayAmount=e=>e.currency==='KRW'?won(e.amount):esc(e.currency)+' '+fmt(e.amount);
+ const mini=rows=>'<div class="recent-expense-grid">'+rows.map(e=>`<article class="recent-expense-row"><div><strong>${esc(e.label)}</strong><small>${esc(e.date)} · ${esc(e.payer||'미지정')} · ${e.split==='all'?'공동':e.split==='personal'?'개인':'미지정'}</small></div><div class="recent-expense-amount"><strong>${displayAmount(e)}</strong>${e.localCurrency&&e.localAmount!=null&&e.currency!==e.localCurrency?`<small>${esc(e.localCurrency)} ${fmt(e.localAmount)}</small>`:''}</div></article>`).join('')+'</div>';
+ const group=(title,rows,total)=>`<div class="recent-expense-group"><h3>${title} <span>${rows.length}건 · ${total}</span></h3>${compact?mini(rows):expenseList(rows,'recent-'+title)}</div>`;
+ return `<section class="panel budget-section recent-expenses"><div class="budget-section-head"><div><h2>최근 영수증 반영 현황</h2><p>12/25 구글 드라이브 재대조 · 정산 장부에 포함된 실제 항목</p></div><span class="budget-tag shared">${count}/${expected}건</span></div>${count!==expected?'<p class="budget-warning">기록 수가 대조표와 달라 일부 항목 점검이 필요합니다.</p>':''}${group('12/24 업로드 증빙',drive,expenseTotals(drive))}${group('12/25 추가 대조',statement,expenseTotals(statement))}<p class="budget-footnote">이 목록은 총 경비에 포함된 항목의 빠른 확인용입니다. 다시 더하지 않습니다. 표시일은 업로드일이 아닌 실제 결제일입니다. 긴급출동 현지 금액은 사용자 확인액, 신규 3건 원화액은 미확인입니다.</p><div class="actions">${compact?'<a class="btn primary" href="#budget/recent">최근 영수증 상세·수정</a>':'<a class="btn" href="#budget">정산 개요</a>'}<a class="btn soft" href="https://drive.google.com/drive/folders/11_UV-I_ulqH2HYzKu4gDZ64Zzg-iA9dE" target="_blank" rel="noopener noreferrer">경비영수증 폴더</a></div></section>`;
+}
+
 function budgetOverview(records){
  const common=records.filter(e=>e.split==='all'),personal=records.filter(e=>e.split==='personal'),unassigned=records.filter(e=>!['all','personal'].includes(e.split));
  const commonConverted=budgetConverted(common);
@@ -391,6 +405,7 @@ function budgetOverview(records){
  ${unassigned.length?`<p class="budget-warning">분담 미지정 ${unassigned.length}건 · ${expenseTotals(unassigned)} (공동/개인 소계에 미포함)</p>`:''}
  ${extras.length?`<p class="budget-warning">환율 미입력으로 원화 합계에서 제외: ${expenseTotals(extras)}. 아래 통화별 원금 정산에는 반영됩니다.</p>`:''}
  </section>
+ ${recentBudgetEvidence(records,true)}
  ${settlement(records)}
  ${guangzhouReferenceSection()}
  <details class="panel budget-section budget-personal-section budget-fold" data-detail-key="budget-personal-totals"><summary><span><strong>개인별 지출 합계</strong><small>${personal.length}건 · ${expenseTotals(personal)}</small></span></summary><dl class="budget-summary-list">${[...expenseNames,'미지정'].map(n=>`<div><dt>${esc(n)}</dt><dd class="amount">${expenseTotals(personal.filter(e=>n==='미지정'?!expenseNames.includes(e.payer):e.payer===n))}</dd></div>`).join('')}</dl></details>
@@ -438,12 +453,13 @@ function budgetRecordSection(records,title,type){
 }
 function budgetPage(arg=''){
  const records=expenseRecords();
- const tab=['vendor','category','records'].includes(arg)?arg:'overview';
+ const tab=['recent','vendor','category','records'].includes(arg)?arg:'overview';
  const filtered=records.filter(e=>(!budgetFilters.vendor||e.vendor===budgetFilters.vendor)&&(!budgetFilters.category||(e.category||'기타')===budgetFilters.category)&&(!budgetFilters.split||(budgetFilters.split==='unassigned'?!['all','personal'].includes(e.split):e.split===budgetFilters.split)));
- const tabs=[['overview','개요'],['vendor','구매처'],['category','카테고리'],['records','일자별']];
+ const tabs=[['overview','개요'],['recent','최근 영수증'],['vendor','구매처'],['category','카테고리'],['records','일자별']];
  const nav=`<nav class="budget-tabs" aria-label="경비 메뉴">${tabs.map(([key,label])=>`<a href="#budget${key==='overview'?'':'/'+key}" ${key===tab?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`;
  let content;
  if(tab==='overview')content=budgetOverview(records);
+ else if(tab==='recent')content=recentBudgetEvidence(records);
  else if(tab==='vendor')content=budgetFilterPanel(records,filtered)+expenseGroupSummary(filtered,'vendor','구매처별 지출');
  else if(tab==='category')content=budgetFilterPanel(records,filtered)+expenseGroupSummary(filtered,'category','카테고리별 지출');
  else{
