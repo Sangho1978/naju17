@@ -43,7 +43,11 @@ export const verifiedNzReceipts=[
  {"id":"receipt-nz-20261223-franz-josef-four-square","date":"2026-12-23","label":"프란츠요셉 저녁 장보기","amount":54359,"currency":"KRW","localAmount":75.63,"localCurrency":"NZD","category":"식재료·반찬","vendor":"Four Square Franz Josef","payer":"한상호","split":"all","note":"12/23 현지 16:56 결제 · NZD 75.63 · 카드 표시 원화환산액 54,359원 · 12/24 업로드 증빙"},
  {"id":"receipt-nz-20261218-aotea-extra","date":"2026-12-18","label":"Aotea Gifts 개인 기념품비 (잠정)","amount":30.39,"currency":"NZD","localAmount":30.39,"localCurrency":"NZD","category":"쇼핑","vendor":"Aotea Gifts Queenstown","payer":"한상호","split":"personal","note":"12/18 카드 명세 17:42 · NZD 30.39 · 17:32 NZD 70.07 모자 구매와 별도 거래. 사용자 12/25 개인 기념품 잠정 분류, 나중에 수정 가능. 카드 표시 실제 원화액 미확인."},
  {"id":"receipt-nz-20261218-tinco-extra","date":"2026-12-18","label":"TINCO CAFE 추가 커피","amount":9.5,"currency":"NZD","localAmount":9.5,"localCurrency":"NZD","category":"식비","vendor":"TINCO CAFE","payer":"한상호","split":"all","note":"12/18 17:05 현지 종이영수증 · NZD 36.72와 별도 거래 · 사용자 공동경비 및 결제자 한상호 확인 · 실제 원화액 미확인."},
- {"id":"receipt-nz-20261221-rd-petroleum","date":"2026-12-21","label":"테아나우 RD Petroleum 캠퍼밴 주유비","amount":135.99,"currency":"NZD","localAmount":135.99,"localCurrency":"NZD","category":"주유·교통","vendor":"RD Petroleum Limited","payer":"한상호","split":"all","note":"12/21 카드 명세 05:04 RD Petroleum · 금액은 화면에서 가려져 있으나 12/21 이전 사용자 확인 실제 결제 NZD 135.99 (53.56L × NZD 2.539/L). 선승인 NZD 200 별도 지출 아님. 카드 표시 원화액 미확인, NZD 원금 기록. 최종 전표 재확인 권장."}
+ {"id":"receipt-nz-20261221-rd-petroleum","date":"2026-12-21","label":"테아나우 RD Petroleum 캠퍼밴 주유비","amount":135.99,"currency":"NZD","localAmount":135.99,"localCurrency":"NZD","category":"주유·교통","vendor":"RD Petroleum Limited","payer":"한상호","split":"all","note":"12/21 카드 명세 05:04 RD Petroleum · 금액은 화면에서 가려져 있으나 12/21 이전 사용자 확인 실제 결제 NZD 135.99 (53.56L × NZD 2.539/L). 선승인 NZD 200 별도 지출 아님. 카드 표시 원화액 미확인, NZD 원금 기록. 최종 전표 재확인 권장."},
+ {"id":"receipt-nz-20261224-fox-glacier-fuel-90","date":"2026-12-24","label":"폭스빙하 주유비 (12/24)","amount":64632,"currency":"KRW","localAmount":90,"localCurrency":"NZD","category":"주유·교통","vendor":"Fox Glacier Motors","payer":"한상호","split":"all","note":"12/24 14:36 현지 결제 · NZD 90.00 · 카드 원화환산액 64,632원 · 12/23 NZD 20·40과 별도 거래 · 12/25 Drive 증빙"},
+ {"id":"receipt-nz-20261224-greymouth-stay","date":"2026-12-24","label":"그레이마우스 Seaside Holiday Park 숙박","amount":63890,"currency":"KRW","localAmount":88.74,"localCurrency":"NZD","category":"숙박","vendor":"Greymouth Seaside H PK","payer":"한상호","split":"all","note":"12/24 17:34 현지 결제 · NZD 88.74 · 카드 원화환산액 63,890원 · 12/25 Drive 증빙"},
+ {"id":"receipt-nz-20261224-greymouth-new-world","date":"2026-12-24","label":"그레이마우스 New World 크리스마스 장보기","amount":170802,"currency":"KRW","localAmount":237.51,"localCurrency":"NZD","category":"식재료·반찬","vendor":"New World Greymouth","payer":"한상호","split":"all","note":"12/24 18:23 현지 결제 · NZD 237.51 · 카드 원화환산액 170,802원 · 영수증 메모 크리스마스 장보기 · 12/25 Drive 증빙"},
+ {"id":"receipt-nz-20261224-mobil-greymouth","date":"2026-12-24","label":"그레이마우스 Mobil 주유","amount":215754,"currency":"KRW","localAmount":300,"localCurrency":"NZD","category":"주유·교통","vendor":"Mobil Scenicland","payer":"한상호","split":"all","note":"12/24 18:33 현지 결제로 표시 · NZD 300.00 · 카드 원화환산액 215,754원 · 12/25 Drive 증빙 · 주유 선승인/환불이 발생하면 최종 실결제액으로 정정"}
 ];
 // Card statement 2026-12-25: existing prepaid ledger records matched without adding a second expense.
 export const verifiedNzLedgerDetails={
@@ -78,7 +82,7 @@ export const verifiedNzLedgerDetails={
     "note": "12/05 카드 명세 NZD 114.67 대조 완료."
   }
 };
-export const nzStatementAudit={asOf:'2026-12-25',matched:33,added:2,unique:35,totalNZD:3785.26,shownAmountNZD:3649.27,extraReceipt:1,extraNZD:9.50,totalNewNZD:175.88,evidenceTotalNZD:3794.76,notes:'카드명세 35건 + 별도 카페 종이영수증 1건. Aotea 개인 기념품 잠정, TINCO 추가 공동(한상호), RD 공동(기존 사용자 확인 실주유액). 신규 3건 실제 원화 표시액 미확인.'};
+export const nzStatementAudit={asOf:'2026-12-25',matched:33,added:2,unique:35,totalNZD:3785.26,shownAmountNZD:3649.27,extraReceipt:1,extraNZD:9.50,totalNewNZD:175.88,evidenceTotalNZD:3794.76,driveAdded:4,driveAddedNZD:716.25,driveAddedKRW:515078,combinedEvidenceCount:40,combinedEvidenceNZD:4511.01,notes:'카드명세 35건 + 별도 카페 종이영수증 1건. Aotea 개인 기념품 잠정, TINCO 추가 공동(한상호), RD 공동(기존 사용자 확인 실주유액). 신규 3건 실제 원화 표시액 미확인.'};
 // Recognize previously entered copies only when date, payer, exact receipt amount
 // and merchant/description agree. Do not delete local or cloud records.
 const merchantPatterns=[/lakes?\s*edge|레이크스?\s*엣지|레이크스?\s*에지/i,/high\s*country\s*salm|하이\s*컨트리\s*연어|하이\s*컨트리\s*살몬|연어/i,/doc\s*(parking|주차)|doc.*주차/i,/mobil\s*twizel|모빌\s*트위즐|트위즐.*주유|주유.*트위즐/i];
@@ -93,6 +97,10 @@ const newMerchantPatterns={
  'receipt-nz-20261218-aotea-extra':/aotea\s*gifts|아오테아|기념품/i,
  'receipt-nz-20261218-tinco-extra':/tinco\s*cafe|틴코|커피/i,
  'receipt-nz-20261221-rd-petroleum':/rd\s*petroleum|테아나우.*주유|주유.*테아나우/i,
+ 'receipt-nz-20261224-fox-glacier-fuel-90':/fox\s*glacier\s*motors|폭스빙하.*주유|폭스.*주유/i,
+ 'receipt-nz-20261224-greymouth-stay':/greymouth\s*seaside|그레이마우스.*숙박|그레이마우스.*야영/i,
+ 'receipt-nz-20261224-greymouth-new-world':/new\s*world\s*greymouth|그레이마우스.*장보기|크리스마스.*장보기/i,
+ 'receipt-nz-20261224-mobil-greymouth':/mobil\s*scenicland|그레이마우스.*주유|모빌.*그레이마우스/i,
  'receipt-nz-20261223-franz-josef-four-square':/four\s*square\s*franz\s*josef|프란츠요셉.*장보기|프랜츠요셉.*장보기/i
 };
 export function isPriorNzReceipt(e){
