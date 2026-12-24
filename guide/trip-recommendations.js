@@ -358,7 +358,7 @@ export const recommendationRows=[
     29,
     "food",
     "Riverside Market 미식",
-    "고어베이 방문 시 저녁 또는 30일 점심",
+    "29일 17:30 이후 저녁 · 30일 13시 점심",
     "시내 마켓에서 커피, 해산물, 베이커리, 치즈 등 골라 세 명이 맛보기. 월–수 07:30 개장, 모든 매장 10시까지 개점, 20시 마감(업체별 차이).",
     "1인 NZ$20–35 예산",
     "Riverside Market Christchurch New Zealand",
@@ -366,21 +366,21 @@ export const recommendationRows=[
     "우선"
   ],
   [
-    29,
+    30,
     "gift",
     "Whittaker’s 초콜릿 250g",
-    "차량 반납 조건 확인·숙소 체크인 후 마트 · 30일 대체",
+    "30일 16:15–17:00 · FreshChoice City Market",
     "Creamy Milk, Hokey Pokey Crunch, Almond 추천. 직장 동료용 10개 목표. 가격 비교 예시 NZ$6.59–8.49 (일부 점포/멤버십; 현지 실판매가 확인). 기내·수하물에서 녹지 않게 보관.",
     "10개 약 NZ$66–85 (46,860–60,350원)",
-    "PAK'nSAVE Christchurch New Zealand",
-    "https://pricer.nz/products/whittakers/58755",
+    "FreshChoice City Market 71 Lichfield Street Christchurch",
+    "https://citymarket.store.freshchoice.co.nz/pages/opening-hours",
     "우선"
   ],
   [
-    29,
+    30,
     "gift",
     "마누카꿀 UMF 10+ 250g",
-    "Chemist Warehouse · 29일 또는 30일",
+    "Chemist Warehouse · 30일 15:15–16:15",
     "Manuka Health MGO263+/UMF10, Mother Earth 또는 Comvita 비교. 온라인 공개 예시 NZ$26.99–44.99, 온라인 할인·점포 재고 다름. 밀봉·영수증 보관, 한국 입국 시 검역 대상 여부 신고·확인하고 광저우 환승 규정도 확인; 검역 통과 보장 아님.",
     "2개 NZ$54–90 예산",
     "Chemist Warehouse Christchurch CBD",
@@ -388,10 +388,10 @@ export const recommendationRows=[
     "추천"
   ],
   [
-    29,
+    30,
     "gift",
     "라놀린 보습크림 · 메리노 양말",
-    "29일 시내 약국·의류점",
+    "30일 시내 약국·의류점",
     "라놀린 크림 5개, 메리노 양말 2켤레 후보. 제조국·울 함량·성분 라벨, 국내가 비교. 메리노는 골프·산책 실용 선물.",
     "크림 NZ$8–20/개 · 양말 NZ$15–35/켤레 계획",
     "Christchurch Central City New Zealand",
@@ -430,7 +430,9 @@ export const recommendationRows=[
     "Christchurch New Zealand",
     "https://m.customs.go.kr/tms/html/mos/psnr/MOS4001004S.do",
     "추천"
-  ]
+  ],
+ [30,"experience","보타닉 가든 · 에이번강 펀팅","10:15–12:00 · 짐 맡긴 후","정원과 강변 필수. 펀팅은 Antigua Boat Sheds에서 30분; 사전 예약 권장. 비 오면 무료 아트 갤러리 대체.","정원 무료 · 펀팅 성인 NZ$45 / 3인 NZ$135 공개가","Christchurch Botanic Gardens","https://www.christchurchattractions.nz/punting-on-the-avon/","우선"],
+ [30,"shop","Cashel Street 쇼핑 · Chemist Warehouse · FreshChoice","14:00–17:00 도보","Ballantynes, The Crossing, 약국, 시내 마트 순서로 이동. 17시 짐 수령, 17:30–18시 공항 출발.","실제 판매가·연말 영업시간 확인","Ballantynes 142 Cashel Street Christchurch","https://www.ballantynes.co.nz/","우선"]
 ];
 export const recCategory=(s)=>{
  const t=s.title||'';
@@ -461,6 +463,6 @@ export function renderRecommendations(filter,ctx){
   const d=ctx.data.days.find(x=>Number(x.id.slice(-2))===n);
   return '<section class="snu-rec-day"><div class="snu-rec-heading"><h2>12/'+n+' · '+esc(d?.title||'')+'</h2><a class="btn small" href="#day/'+(n-12)+'">하루 일정</a></div><div class="snu-rec-grid">'+rows.filter(r=>r[0]===n).map(r=>card(r,ctx)).join('')+'</div></section>';
  }).join('');
- return heading('SOUTH ISLAND MUST-TRY','먹거리·체험·쇼핑 추천','일정에 맞춰 현지에서 먹고 즐기고 구매할 것들을 한곳에 정리했습니다.')+'<section class="panel snu-rec-intro"><h2>이번 여행의 우선순위</h2><p>23일 하스트패스, 24일 지상 빙하 전망, 26일 아벨태즈먼 카약·트레킹, 27일 픽턴, 28일 말버러 와인·카이코우라 크레이피시, 29–30일 선물 쇼핑을 우선 추천합니다. 모두 예약 후보이며 기상·영업·체크인에 맞춰 선택하세요.</p><p class="meta">2026.12.12 확인 · NZD 710원 환산은 예산용 · 공식 공개 시작가 및 장보기 예상가는 구분 표기 · 실제 좌석·가격·점포 재고 미확인 · 운전자는 시음하지 않기.</p>'+legend(ctx)+links+'</section>'+sections;
+ return heading('SOUTH ISLAND MUST-TRY','먹거리·체험·쇼핑 추천','일정에 맞춰 현지에서 먹고 즐기고 구매할 것들을 한곳에 정리했습니다.')+'<section class="panel snu-rec-intro"><h2>이번 여행의 우선순위</h2><p>23일 하스트패스, 24일 지상 빙하 전망, 26일 아벨태즈먼 카약·트레킹, 27일 픽턴, 28일 말버러 와인·카이코우라 크레이피시, 29일 15시 캠핑카 반납·시내 기념품, 30일 본격 선물 쇼핑을 우선 추천합니다. 모두 예약 후보이며 기상·영업·체크인에 맞춰 선택하세요.</p><p class="meta">2026.12.12 확인 · NZD 710원 환산은 예산용 · 공식 공개 시작가 및 장보기 예상가는 구분 표기 · 실제 좌석·가격·점포 재고 미확인 · 운전자는 시음하지 않기.</p>'+legend(ctx)+links+'</section>'+sections;
 }
 
