@@ -1,7 +1,7 @@
 import {cyclingEntry,renderCyclingGuide,mountCyclingGuide} from './wanaka-cycling.js?v=48.6';
 import {renderDayRecommendations,renderRecommendations,recCategory,recLabel} from './trip-recommendations.js?v=50.1';
 import {applyCoastalGuide,coastalGuide} from './coastal-guide.js?v=49.0';
-import {applyHolidayPlan,holidayInfo,holidayPhoto,remainingHTML,mountRemaining,finaleHTML,mountFinale} from './north-holiday.js?v=50.1';
+import {applyHolidayPlan,holidayInfo,holidayPhoto,holidayGallery,remainingHTML,mountRemaining,finaleHTML,mountFinale} from './north-holiday.js?v=50.2';
 let cleanupRemaining;
 import {routeOverview} from './route-overview.js?v=50.0';
 import {editorial,category} from './day-editorial.js?v=49.0';
@@ -25,7 +25,7 @@ import {mealRowFor,MEALS} from './meal-planner.js?v=47.9';
 import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=49.0';
 import {applyRoadbookTripUpdates,applyQueenstownWeatherPlan,applyWanakaTransitPlan} from './roadbook-trip-updates.js?v=48.7';
 import {expenseDate,buildExpenseRecord,calculateSettlement} from './expense-model.js?v=48.2';
-import {verifiedNzReceipts,isPriorNzReceipt,isSupersededNzReceipt} from './nz-receipts.js?v=49.1';
+import {verifiedNzReceipts,isPriorNzReceipt,isSupersededNzReceipt,verifiedNzLedgerDetails,nzStatementAudit} from './nz-receipts.js?v=50.2';
 
 const app=document.getElementById('app');
 const postLoginDestination=legacyReturnDestination(location.href,location.search);
@@ -289,7 +289,7 @@ function dayDetail(n){
  ${holidayInfo(Number(d.id.slice(-2)))?'<p><a class="btn primary" href="#remaining">남은 여행 한눈에 · 사진 & 전복 물때표</a></p>':''}
  ${cyclingEntry(d)}
  <nav class="book-tabs" aria-label="날짜별 정보">${[['schedule','시간순 일정'],['local','현지 가이드'],['stay','숙박·준비']].map(([k,label])=>`<button type="button" data-book-tab="${k}" aria-pressed="${k==='schedule'}">${label}</button>`).join('')}</nav>
- <div class="day-layout taka-layout" data-book-view="schedule"><aside class="taka-map panel"><details class="map-drawer" ${matchMedia('(min-width:761px)').matches?'open':''}><summary>방문지 지도 <small>일정 번호로 보기</small></summary><div class="taka-mapbody">${dailyMap(d)}<div class="actions">${external('Google 지도 열기',routeURL(d),'btn small')}<a class="btn small" href="#map/${d.dayIndex}">지도 상세</a></div></div></details></aside><div class="day-content">${panel('시간순 일정',`<div class="compact-timeline">${d.timeline.map((s,i)=>`<details class="timeline-disclosure" data-kind="${esc(s.kind)}" data-rec="${recCategory(s)}" data-detail-key="timeline-${i}"><summary><span class="taka-number">${i+1}</span><span class="timeline-time">${esc(s.time)}</span><span><b>${esc(s.title)}</b><small class="book-kind" data-package="${category(d,s,i)==='예약 패키지'}">${category(d,s,i)}</small>${recCategory(s)?`<span class="snu-rec-label" data-rec="${recCategory(s)}">${recLabel(recCategory(s))}</span>`:''}</span></summary><div class="disclosure-body"><p>${esc(s.detail)}</p>${s.query?external('장소 지도',mapURL(s.query),'btn small'):''}${/후커밸리|Hooker Valley/i.test(s.title)?`<p><a class="btn primary" href="./hooker-valley.html?v=43.0">후커밸리 트레킹 상세 가이드 →</a></p>`:''}<div class="actions"><button type="button" class="btn small soft" data-item-record="${i}">메모 · 비용 기록</button></div></div></details>`).join('')}</div><details class="plain-disclosure schedule-notes" data-detail-key="day-context"><summary>하루 설명·시간 기준</summary><div class="disclosure-body"><p>${esc(d.summary)}</p><p class="meta">${esc(d.timelineLabel)}</p>${d.dayIndex===8?`<p>Te Anau Lakeview Holiday Park & Marakura Motels 정문 인근 Reception에서 픽업합니다. 시내 정류장까지 걸어갈 필요가 없습니다. 운영사 메일·클룩 바우처 대조 기준이며 일행 2명분은 별도 확인이 필요합니다.</p>`:''}</div></details>`)}
+ <div class="day-layout taka-layout" data-book-view="schedule"><aside class="taka-map panel"><details class="map-drawer" ${matchMedia('(min-width:761px)').matches?'open':''}><summary>방문지 지도 <small>일정 번호로 보기</small></summary><div class="taka-mapbody">${dailyMap(d)}<div class="actions">${external('Google 지도 열기',routeURL(d),'btn small')}<a class="btn small" href="#map/${d.dayIndex}">지도 상세</a></div></div></details></aside><div class="day-content">${holidayGallery(Number(d.id.slice(-2)))}${panel('시간순 일정',`<div class="compact-timeline">${d.timeline.map((s,i)=>`<details class="timeline-disclosure" data-kind="${esc(s.kind)}" data-rec="${recCategory(s)}" data-detail-key="timeline-${i}"><summary><span class="taka-number">${i+1}</span><span class="timeline-time">${esc(s.time)}</span><span><b>${esc(s.title)}</b><small class="book-kind" data-package="${category(d,s,i)==='예약 패키지'}">${category(d,s,i)}</small>${recCategory(s)?`<span class="snu-rec-label" data-rec="${recCategory(s)}">${recLabel(recCategory(s))}</span>`:''}</span></summary><div class="disclosure-body"><p>${esc(s.detail)}</p>${s.query?external('장소 지도',mapURL(s.query),'btn small'):''}${/후커밸리|Hooker Valley/i.test(s.title)?`<p><a class="btn primary" href="./hooker-valley.html?v=43.0">후커밸리 트레킹 상세 가이드 →</a></p>`:''}<div class="actions"><button type="button" class="btn small soft" data-item-record="${i}">메모 · 비용 기록</button></div></div></details>`).join('')}</div><details class="plain-disclosure schedule-notes" data-detail-key="day-context"><summary>하루 설명·시간 기준</summary><div class="disclosure-body"><p>${esc(d.summary)}</p><p class="meta">${esc(d.timelineLabel)}</p>${d.dayIndex===8?`<p>Te Anau Lakeview Holiday Park & Marakura Motels 정문 인근 Reception에서 픽업합니다. 시내 정류장까지 걸어갈 필요가 없습니다. 운영사 메일·클룩 바우처 대조 기준이며 일행 2명분은 별도 확인이 필요합니다.</p>`:''}</div></details>`)}
  ${renderDayRecommendations(d,uiContext())}
  <section class="book-swap"><small>대안 코스</small><h2>${v.condition}</h2><p>${v.alternative}</p></section>
  </div><div class="day-content book-local">${dailyGuide(d)}
@@ -330,8 +330,8 @@ function budgetFields(record,fallback={}){
 }
 function seededExpenses(){
  const base=data.ledger.filter(r=>r.kind==='confirmed').map(r=>{
-  const personal=['milford1','nzeta1'].includes(r.id);
-  return {id:'ledger-'+r.id,date:r.date||'2026-12-13',label:r.label,amount:r.amount,currency:r.currency||'KRW',category:r.id==='rental'?'주유·교통':r.id==='milford1'?'관광·입장':r.id==='nzeta1'?'기타':'숙박',vendor:r.vendor||'미기재',localAmount:r.localAmount,localCurrency:r.localCurrency,note:r.note+(r.date?'':' · 결제일 미확인(12/13 이용일 표시)'),payer:personal?'미지정':'한상호',split:personal?'personal':'all'};
+  const personal=['milford1','nzeta1'].includes(r.id),verified=verifiedNzLedgerDetails[r.id];
+  return {id:'ledger-'+r.id,date:r.date||'2026-12-13',label:r.label,amount:r.amount,currency:r.currency||'KRW',category:r.id==='rental'?'주유·교통':r.id==='milford1'?'관광·입장':r.id==='nzeta1'?'기타':'숙박',vendor:verified?.vendor||r.vendor||'미기재',localAmount:verified?.localAmount??r.localAmount,localCurrency:verified?.localCurrency??r.localCurrency,note:r.note+(verified?' · '+verified.note:'')+(r.date?'':' · 결제일 미확인(12/13 이용일 표시)'),payer:personal?'미지정':'한상호',split:personal?'personal':'all'};
  });
  return [...base,...preparationReceipts,...verifiedGuangzhouExpenses,...verifiedNzReceipts];
 }
@@ -387,6 +387,7 @@ function budgetOverview(records){
  return `<section class="budget-overview">
  <div class="budget-hero"><div class="budget-hero-top"><span>총 반영 경비 · 원화 기준</span><span>${records.length}건</span></div><strong class="budget-grand-total">${krwAmount(records)}</strong><p>항공·계획비 제외${extras.length?' · 미환산 통화 별도':''}</p>${records.some(e=>e.currency!=='KRW')?`<div class="budget-hero-original">통화별 원금 ${expenseTotals(records)}</div>`:''}</div>
  <div class="budget-kpis"><div class="budget-kpi shared"><span>공동경비</span><strong>${krwAmount(common)}</strong><small>${common.length}건 · 3인 분담</small></div><div class="budget-kpi personal"><span>개인경비</span><strong>${krwAmount(personal)}</strong><small>${personal.length}건 · 별도 정산</small></div><div class="budget-kpi split"><span>1인 공동 부담액</span><strong>${commonConverted.length?(totals.remainder?'약 ':'')+won(Math.round(totals.total/3)):(common.length?'환산 미포함':'0원')}</strong><small>3인 N분의 1</small></div></div>
+ <p class="budget-footnote">12/25 카드 명세 35건 + 별도 종이영수증 1건 대조 · 기존 33건 일치, 신규 3건 NZD 175.88 · 증빙 원금 합계 NZD 3,794.76. 신규 공동 NZD 145.49 (RD 주유 기존 확인액, TINCO 커피 한상호 결제), 개인 NZD 30.39 (Aotea 기념품 잠정). 신규 실제 원화액은 미확인. 다른 거래는 증빙 합계에 미포함.</p>
  ${unassigned.length?`<p class="budget-warning">분담 미지정 ${unassigned.length}건 · ${expenseTotals(unassigned)} (공동/개인 소계에 미포함)</p>`:''}
  ${extras.length?`<p class="budget-warning">환율 미입력으로 원화 합계에서 제외: ${expenseTotals(extras)}. 아래 통화별 원금 정산에는 반영됩니다.</p>`:''}
  </section>
