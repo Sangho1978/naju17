@@ -268,20 +268,9 @@ export const recommendationRows=[
   ],
   [
     25,
-    "gift",
-    "호키티카 포우나무 그린스톤",
-    "12월 25일 호키티카 점심 경유 · 휴일 영업 확인 필수",
-    "뉴질랜드산 인증마크와 고유 추적코드를 확인할 것. 성탄절 닫았으면 크라이스트처치에서 인증된 제품 구매. 길가 돌 채취 금지.",
-    "NZ$40–150 이상 예산",
-    "Hokitika Pounamu Greenstone New Zealand",
-    "https://ngaitahupounamu.com/pages/trace",
-    "추천"
-  ],
-  [
-    25,
     "experience",
     "Pancake Rocks와 Blowholes",
-    "16시 전후 기존 일정 · 성탄절",
+    "08:30 전후 · 성탄절",
     "만조 전후가 좋은 전망 후보. 파도 강할 때 통제 및 안전선 준수. 주차·숙소 접근 먼저 확인.",
     "산책 무료 · 주차 별도",
     "Pancake Rocks Punakaiki",
@@ -289,10 +278,10 @@ export const recommendationRows=[
     "우선"
   ],
   [
-    26,
+    25,
     "experience",
     "타우랑가베이 물개 전망",
-    "웨스트포트 출발 전 오전",
+    "웨스트포트 도착 전 오전",
     "물개 전망대 산책. 야생동물과 충분한 거리 유지.",
     "무료",
     "Tauranga Bay Seal Colony Car Park",
@@ -300,7 +289,7 @@ export const recommendationRows=[
     "우선"
   ],
   [
-    27,
+    26,
     "experience",
     "아벨태즈먼 반일 카약",
     "09:00~12:30 추천 후보 · 수상택시와 결합 선택",
@@ -311,7 +300,7 @@ export const recommendationRows=[
     "우선 추천·예약 후보"
   ],
   [
-    27,
+    26,
     "experience",
     "수상택시·해안 트레킹",
     "카약과 결합 또는 오후 선택",
@@ -322,10 +311,10 @@ export const recommendationRows=[
     "우선"
   ],
   [
-    28,
+    27,
     "food",
     "Havelock 초록입홍합 · The Mussel Pot",
-    "넬슨→말버러→카이코우라 이동 중 선택",
+    "넬슨→해블록→픽턴 이동 중",
     "영업일·시간 확인 후 홍합찜·차우더. 지연 시 블레넘 점심 대체.",
     "메뉴별 현장 확인",
     "The Mussel Pot Havelock New Zealand",
@@ -336,7 +325,7 @@ export const recommendationRows=[
     28,
     "wine",
     "Cloudy Bay 말버러 소비뇽블랑",
-    "넬슨→말버러→카이코우라 이동 중 선택",
+    "픽턴→블레넘→카이코우라 이동 중",
     "운영 확인 후 말버러 대표 소비뇽블랑. 운전자는 시음 금지; 카이코우라 도착 시간을 우선.",
     "공식 예약 페이지 상품별 가격 확인",
     "Cloudy Bay Cellar Door Marlborough",
@@ -369,7 +358,7 @@ export const recommendationRows=[
     29,
     "food",
     "Riverside Market 미식",
-    "차량 반납 또는 짐 보관 후 점심",
+    "고어베이 방문 시 저녁 또는 30일 점심",
     "시내 마켓에서 커피, 해산물, 베이커리, 치즈 등 골라 세 명이 맛보기. 월–수 07:30 개장, 모든 매장 10시까지 개점, 20시 마감(업체별 차이).",
     "1인 NZ$20–35 예산",
     "Riverside Market Christchurch New Zealand",
@@ -472,6 +461,6 @@ export function renderRecommendations(filter,ctx){
   const d=ctx.data.days.find(x=>Number(x.id.slice(-2))===n);
   return '<section class="snu-rec-day"><div class="snu-rec-heading"><h2>12/'+n+' · '+esc(d?.title||'')+'</h2><a class="btn small" href="#day/'+(n-12)+'">하루 일정</a></div><div class="snu-rec-grid">'+rows.filter(r=>r[0]===n).map(r=>card(r,ctx)).join('')+'</div></section>';
  }).join('');
- return heading('SOUTH ISLAND MUST-TRY','먹거리·체험·쇼핑 추천','일정에 맞춰 현지에서 먹고 즐기고 구매할 것들을 한곳에 정리했습니다.')+'<section class="panel snu-rec-intro"><h2>이번 여행의 우선순위</h2><p>23일 하스트패스, 24일 지상 빙하 전망, 27일 아벨태즈먼 카약·트레킹, 28일 말버러 와인·카이코우라 크레이피시, 29–30일 선물 쇼핑을 우선 추천합니다. 모두 예약 후보이며 기상·영업·체크인에 맞춰 선택하세요.</p><p class="meta">2026.12.12 확인 · NZD 710원 환산은 예산용 · 공식 공개 시작가 및 장보기 예상가는 구분 표기 · 실제 좌석·가격·점포 재고 미확인 · 운전자는 시음하지 않기.</p>'+legend(ctx)+links+'</section>'+sections;
+ return heading('SOUTH ISLAND MUST-TRY','먹거리·체험·쇼핑 추천','일정에 맞춰 현지에서 먹고 즐기고 구매할 것들을 한곳에 정리했습니다.')+'<section class="panel snu-rec-intro"><h2>이번 여행의 우선순위</h2><p>23일 하스트패스, 24일 지상 빙하 전망, 26일 아벨태즈먼 카약·트레킹, 27일 픽턴, 28일 말버러 와인·카이코우라 크레이피시, 29–30일 선물 쇼핑을 우선 추천합니다. 모두 예약 후보이며 기상·영업·체크인에 맞춰 선택하세요.</p><p class="meta">2026.12.12 확인 · NZD 710원 환산은 예산용 · 공식 공개 시작가 및 장보기 예상가는 구분 표기 · 실제 좌석·가격·점포 재고 미확인 · 운전자는 시음하지 않기.</p>'+legend(ctx)+links+'</section>'+sections;
 }
 
