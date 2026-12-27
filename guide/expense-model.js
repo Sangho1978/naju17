@@ -33,3 +33,13 @@ export function calculateSettlement(records,currency,names,converted=false){
   const base=Math.floor(total/names.length),remainder=total-base*names.length;
   return {scale,total,unknown,base,remainder,people:names.map((name,i)=>{const share=base+(i<remainder?1:0);return {name,paid:paid[name],share,net:paid[name]-share};})};
 }
+
+// Group recorded spending by payer, keeping personal costs outside the shared settlement.
+export function calculatePayerSpending(records,currency,names,converted=false){
+  const common=calculateSettlement(records.filter(e=>e.split==='all'),currency,names,converted);
+  const {scale}=common;
+  const buckets=new Map([...names,'미지정'].map(name=>[name,{name,common:0,personal:0,unassigned:0,count:0}]));
+  for(const e of records){const amount=Math.round(e.amount*scale),name=names.includes(e.payer)?e.payer:'미지정',b=buckets.get(name);b.count++;b[e.split==='all'?'common':e.split==='personal'?'personal':'unassigned']+=amount;}
+  const shares=new Map(common.people.map(p=>[p.name,p.share]));
+  return {scale,people:[...buckets.values()].map(b=>({...b,paid:b.common+b.personal+b.unassigned,share:shares.get(b.name)??null,burden:shares.has(b.name)?shares.get(b.name)+b.personal:null})),unknownCommon:common.unknown};
+}

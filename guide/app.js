@@ -24,8 +24,8 @@ import {renderPreparation,bindPreparation} from './prep-ui.js?v=48.0';
 import {mealRowFor,MEALS} from './meal-planner.js?v=47.9';
 import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=49.0';
 import {applyRoadbookTripUpdates,applyQueenstownWeatherPlan,applyWanakaTransitPlan} from './roadbook-trip-updates.js?v=48.7';
-import {expenseDate,buildExpenseRecord,calculateSettlement} from './expense-model.js?v=48.2';
-import {verifiedNzReceipts,isPriorNzReceipt,isSupersededNzReceipt,verifiedNzLedgerDetails,nzStatementAudit} from './nz-receipts.js?v=50.6';
+import {expenseDate,buildExpenseRecord,calculateSettlement,calculatePayerSpending} from './expense-model.js?v=50.7';
+import {verifiedNzReceipts,isPriorNzReceipt,isSupersededNzReceipt,verifiedNzLedgerDetails,nzStatementAudit} from './nz-receipts.js?v=50.7';
 
 const app=document.getElementById('app');
 const postLoginDestination=legacyReturnDestination(location.href,location.search);
@@ -379,19 +379,45 @@ function guangzhouReferenceSection(){
  return `<section class="panel budget-section"><div class="budget-section-head"><div><h2>보증금·알리페이 입출금</h2><p>기록만 유지 · 총 경비와 3인 분담에서 제외</p></div><span class="budget-tag">정산 제외</span></div><div class="budget-record-list">${row(deposit)}</div><details class="budget-reference" data-detail-key="gz-alipay-reference" open><summary>복권 수입 알리페이 잔액 · CNY ${fmt(balance)}</summary><div class="budget-reference-body"><div class="budget-record-list">${balanceRecords.map(row).join('')}</div><p class="budget-footnote">복권 수입 470위안 중 442.50위안 사용 · 잔액 27.50위안 (확인된 거래 기준)</p></div></details></section>`;
 }
 
+const dec28ExpenseIds=["receipt-nz-20261225-pancake-parking","receipt-nz-20261225-pancake-cafe","receipt-nz-20261225-marahau-stay","receipt-nz-20261225-kaiteriteri-stay","receipt-nz-20261226-marahau-water-taxi-1","receipt-nz-20261226-marahau-water-taxi-2","receipt-nz-20261226-marahau-coffee","receipt-nz-20261226-motueka-new-world","receipt-nz-20261226-motueka-wine","receipt-nz-20261227-riwaka-fuel","receipt-nz-20261227-richmond-soju","receipt-nz-20261227-cloudy-bay-wine","receipt-nz-20261227-kaikoura-stay","receipt-nz-20261227-kaikoura-wash","receipt-nz-20261226-icecream-ryu","receipt-nz-20261227-dryer-jung","receipt-nz-20261228-kaikoura-bike"];
 const newestDriveExpenseIds=["receipt-nz-20261224-fox-glacier-fuel-90","receipt-nz-20261224-greymouth-stay","receipt-nz-20261224-greymouth-new-world","receipt-nz-20261224-mobil-greymouth"];
 const latestDriveExpenseIds=['receipt-nz-20261222-dryer-han','receipt-nz-20261223-camper-door-ryu','receipt-nz-20261223-franz-josef-stay','receipt-nz-20261223-fox-glacier-fuel-20','receipt-nz-20261223-fox-glacier-fuel-40','receipt-nz-20261223-franz-josef-four-square'];
 const latestReconciledExpenseIds=['receipt-nz-20261218-tinco-extra','receipt-nz-20261218-aotea-extra','receipt-nz-20261221-rd-petroleum'];
 function recentBudgetEvidence(records,compact=false){
  const byId=new Map(records.map(e=>[e.id,e]));
+ const dec28=dec28ExpenseIds.map(id=>byId.get(id)).filter(Boolean);
  const newest=newestDriveExpenseIds.map(id=>byId.get(id)).filter(Boolean);
  const drive=latestDriveExpenseIds.map(id=>byId.get(id)).filter(Boolean);
  const statement=latestReconciledExpenseIds.map(id=>byId.get(id)).filter(Boolean);
- const count=newest.length+drive.length+statement.length,expected=newestDriveExpenseIds.length+latestDriveExpenseIds.length+latestReconciledExpenseIds.length;
+ const count=dec28.length+newest.length+drive.length+statement.length,expected=dec28ExpenseIds.length+newestDriveExpenseIds.length+latestDriveExpenseIds.length+latestReconciledExpenseIds.length;
  const displayAmount=e=>e.currency==='KRW'?won(e.amount):esc(e.currency)+' '+fmt(e.amount);
  const mini=rows=>'<div class="recent-expense-grid">'+rows.map(e=>`<article class="recent-expense-row"><div><strong>${esc(e.label)}</strong><small>${esc(e.date)} · ${esc(e.payer||'미지정')} · ${e.split==='all'?'공동':e.split==='personal'?'개인':'미지정'}</small></div><div class="recent-expense-amount"><strong>${displayAmount(e)}</strong>${e.localCurrency&&e.localAmount!=null&&e.currency!==e.localCurrency?`<small>${esc(e.localCurrency)} ${fmt(e.localAmount)}</small>`:''}</div></article>`).join('')+'</div>';
  const group=(title,rows,total)=>`<div class="recent-expense-group"><h3>${title} <span>${rows.length}건 · ${total}</span></h3>${compact?mini(rows):expenseList(rows,'recent-'+title)}</div>`;
- return `<section class="panel budget-section recent-expenses"><div class="budget-section-head"><div><h2>최근 영수증 반영 현황</h2><p>12/25 구글 드라이브 재대조 · 정산 장부에 포함된 실제 항목</p></div><span class="budget-tag shared">${count}/${expected}건</span></div>${count!==expected?'<p class="budget-warning">기록 수가 대조표와 달라 일부 항목 점검이 필요합니다.</p>':''}${group('12/25 오전 신규 업로드',newest,expenseTotals(newest))}${group('12/24 업로드 증빙',drive,expenseTotals(drive))}${group('12/25 추가 대조',statement,expenseTotals(statement))}<p class="budget-footnote">이 목록은 총 경비에 포함된 항목의 빠른 확인용입니다. 다시 더하지 않습니다. 표시일은 업로드일이 아닌 실제 결제일입니다. 긴급출동 현지 금액은 사용자 확인액, 이전 추가 3건 원화액은 미확인입니다. 12/25 새 증빙 4건은 12/24 현지 실제 결제일 기준입니다.</p><div class="actions">${compact?'<a class="btn primary" href="#budget/recent">최근 영수증 상세·수정</a>':'<a class="btn" href="#budget">정산 개요</a>'}<a class="btn soft" href="https://drive.google.com/drive/folders/11_UV-I_ulqH2HYzKu4gDZ64Zzg-iA9dE" target="_blank" rel="noopener noreferrer">경비영수증 폴더</a></div></section>`;
+ return `<section class="panel budget-section recent-expenses"><div class="budget-section-head"><div><h2>최근 영수증 반영 현황</h2><p>12/28 구글 드라이브 재대조 · 실제 결제와 잠정 입력 포함</p></div><span class="budget-tag shared">${count}/${expected}건</span></div>${count!==expected?'<p class="budget-warning">기록 수가 대조표와 달라 일부 항목 점검이 필요합니다.</p>':''}${group('12/28 신규 영수증·잠정 경비',dec28,expenseTotals(dec28))}${group('12/25 오전 신규 업로드',newest,expenseTotals(newest))}${group('12/24 업로드 증빙',drive,expenseTotals(drive))}${group('12/25 추가 대조',statement,expenseTotals(statement))}<p class="budget-footnote">이 목록은 총 경비에 포함된 항목의 빠른 확인용입니다. 다시 더하지 않습니다. 표시일은 업로드일이 아닌 실제 결제일입니다. 긴급출동 현지 금액은 사용자 확인액, 이전 추가 3건 원화액은 미확인입니다. 12/25 새 증빙 4건은 12/24 현지 실제 결제일 기준입니다.</p><div class="actions">${compact?'<a class="btn primary" href="#budget/recent">최근 영수증 상세·수정</a>':'<a class="btn" href="#budget">정산 개요</a>'}<a class="btn soft" href="https://drive.google.com/drive/folders/11_UV-I_ulqH2HYzKu4gDZ64Zzg-iA9dE" target="_blank" rel="noopener noreferrer">경비영수증 폴더</a></div></section>`;
+}
+
+function budgetPersonSummary(records,detailed=false){
+ const converted=budgetConverted(records),{people}=calculatePayerSpending(converted,'KRW',expenseNames,true);
+ const extraCurrencies=[...new Set(records.filter(e=>e.currency!=='KRW'&&!(e.currency==='NZD'&&Number(data.fx.value)>0)).map(e=>e.currency))];
+ const extraByCurrency=extraCurrencies.map(currency=>({currency,...calculatePayerSpending(records.filter(e=>e.currency===currency),currency,expenseNames)}));
+ const fmtExtra=(r,field)=>r.currency+' '+fmt(r.person[field]/r.scale);
+ const display=(row,extra,field)=>[row[field]===null?'—':won(row[field]),...extra.filter(r=>r.person[field]!=null&&r.person[field]!==0).map(r=>fmtExtra(r,field))].join(' · ');
+ const entries=people.filter(p=>expenseNames.includes(p.name));
+ const unassigned=records.filter(e=>e.split==='personal'&&!expenseNames.includes(e.payer)||!['all','personal'].includes(e.split));
+ return `<section class="panel budget-section"><div class="budget-section-head"><div><h2>개인별 여행 누적 사용액</h2><p>정산 후 본인이 실제 부담하는 금액입니다. 돌려받을 공동경비는 제외합니다.</p></div><span class="budget-tag">${expenseNames.length}명</span></div>
+ <div class="payer-spending-grid">${entries.map(row=>{
+  const personal=records.filter(e=>e.payer===row.name&&e.split==='personal');
+  const extra=extraByCurrency.map(r=>({...r,person:r.people.find(x=>x.name===row.name)}));
+  return `<article class="payer-spending-card"><div class="payer-spending-heading"><h3>${esc(row.name)}</h3></div><div class="payer-spending-total"><span>나의 누적 여행비 (정산 후)</span><strong>${display(row,extra,'burden')}</strong></div>
+  <dl class="budget-summary-list"><div><dt>공동경비 1/N 부담액</dt><dd>${display(row,extra,'share')}</dd></div><div><dt>본인 개인경비</dt><dd>${display(row,extra,'personal')}</dd></div></dl>
+  ${detailed?`<details class="budget-reference" data-detail-key="${esc('payer-personal-'+row.name)}" open><summary>개인경비 상세 · ${personal.length}건</summary><div class="budget-reference-body">${expenseList(personal,'payer-personal-'+row.name)}</div></details>`:''}</article>`;
+ }).join('')}</div>${unassigned.length?`<p class="budget-warning">결제자·분담 미지정 ${unassigned.length}건 · ${expenseTotals(unassigned)}: 개인별 누적액에 배분하지 않았습니다.</p>`:''}<p class="budget-footnote">누적 사용액 = 공동경비 ÷ 3(원 단위 잔여 배분) + 본인 개인경비. 새 경비 추가·수정 시 자동 재계산됩니다. 항공·계획비는 제외되며 환율이 없는 통화는 별도 표시합니다. NZ$1 = ${fmt(Number(data.fx.value))}원 (기존 앱 기준).</p>
+ ${!detailed?'<div class="actions"><a class="btn primary" href="#budget/person">개인별 누적액·상세 보기</a><a class="btn soft" href="#budget/personal">개인경비만 보기</a></div>':''}</section>`;
+}
+function budgetPersonalOnly(records){
+ const personal=records.filter(e=>e.split==='personal');
+ const people=[...expenseNames,'미지정'].map(name=>({name,items:personal.filter(e=>name==='미지정'?!expenseNames.includes(e.payer):e.payer===name)}));
+ return `<section class="panel budget-section"><div class="budget-section-head"><div><h2>개인경비 사용내역</h2><p>공동경비 제외 · 본인만 부담하는 비용</p></div><span class="budget-tag personal">${personal.length}건</span></div><div class="budget-settlement-total"><span>개인경비 합계 (원화 기준)</span><strong>${won(budgetWonTotal(personal))}</strong></div><p class="budget-footnote">통화별 원금: ${expenseTotals(personal)} · 결제자 미지정은 별도 표시</p>${people.map(({name,items})=>`<details class="budget-reference" data-detail-key="${esc('personal-only-'+name)}" open><summary>${esc(name)} · ${items.length}건 · ${won(budgetWonTotal(items))}</summary><div class="budget-reference-body">${expenseList(items,'personal-only-'+name)}</div></details>`).join('')}<div class="actions"><a class="btn" href="#budget/person">개인별 누적 여행비</a></div></section>`;
 }
 
 function budgetOverview(records){
@@ -403,14 +429,14 @@ function budgetOverview(records){
  return `<section class="budget-overview">
  <div class="budget-hero"><div class="budget-hero-top"><span>총 반영 경비 · 원화 기준</span><span>${records.length}건</span></div><strong class="budget-grand-total">${krwAmount(records)}</strong><p>항공·계획비 제외${extras.length?' · 미환산 통화 별도':''}</p>${records.some(e=>e.currency!=='KRW')?`<div class="budget-hero-original">통화별 원금 ${expenseTotals(records)}</div>`:''}</div>
  <div class="budget-kpis"><div class="budget-kpi shared"><span>공동경비</span><strong>${krwAmount(common)}</strong><small>${common.length}건 · 3인 분담</small></div><div class="budget-kpi personal"><span>개인경비</span><strong>${krwAmount(personal)}</strong><small>${personal.length}건 · 별도 정산</small></div><div class="budget-kpi split"><span>1인 공동 부담액</span><strong>${commonConverted.length?(totals.remainder?'약 ':'')+won(Math.round(totals.total/3)):(common.length?'환산 미포함':'0원')}</strong><small>3인 N분의 1</small></div></div>
- <p class="budget-footnote">12/25 오전 신규 증빙 4건 (12/24 현지 결제): 공동 NZD 716.25 / 카드 원화환산액 515,078원. 이전 대조 36건 NZD 3,794.76 + 오늘의 4건 = 총 40건 NZD 4,511.01. 이전 추가 3건 NZD 175.88은 원화 표시액 미확인. MOBIL 300은 결제 내역 기준, 선승인/환불이 확인되면 정정. 다른 거래는 증빙 합계에 미포함.</p>
+ <p class="budget-footnote">12/28 신규 영수증 15건 NZD 1,343.71 (971,244원) 및 수동 경비 2건 NZD 26 반영. 네비스 번지점프 개인경비 수정. 리와카 주유 NZD 250 및 MOBIL 300은 선승인/환불 확인 시 수정.</p>
  ${unassigned.length?`<p class="budget-warning">분담 미지정 ${unassigned.length}건 · ${expenseTotals(unassigned)} (공동/개인 소계에 미포함)</p>`:''}
  ${extras.length?`<p class="budget-warning">환율 미입력으로 원화 합계에서 제외: ${expenseTotals(extras)}. 아래 통화별 원금 정산에는 반영됩니다.</p>`:''}
  </section>
+ ${budgetPersonSummary(records)}
  ${recentBudgetEvidence(records,true)}
  ${settlement(records)}
  ${guangzhouReferenceSection()}
- <details class="panel budget-section budget-personal-section budget-fold" data-detail-key="budget-personal-totals"><summary><span><strong>개인별 지출 합계</strong><small>${personal.length}건 · ${expenseTotals(personal)}</small></span></summary><dl class="budget-summary-list">${[...expenseNames,'미지정'].map(n=>`<div><dt>${esc(n)}</dt><dd class="amount">${expenseTotals(personal.filter(e=>n==='미지정'?!expenseNames.includes(e.payer):e.payer===n))}</dd></div>`).join('')}</dl></details>
  <details class="panel budget-section budget-fold" data-detail-key="budget-evidence"><summary><span><strong>증빙·예산 참고자료</strong><small>계획비는 실제 지출과 구분</small></span></summary><div class="budget-reference-body"><a class="btn soft" href="../legacy.html#nz-budget-section" target="_blank" rel="noopener noreferrer">전체 예상 경비 계산기</a>${ledgerTable(data.ledger)}<p class="budget-footnote">증빙 확인 항목은 이미 반영된 항목입니다. 밀포드·NZeTA는 확인된 각 1인분을 개인경비로 분리했습니다. 개별구매 반영액에는 지정 수량의 비례 배분 및 햇반 표시가격이 포함됩니다.</p><p class="budget-footnote"><b>추가 주차 예산:</b> DOC는 2026년 12월부터 일부 주차장 유료화를 안내합니다. 대부분 30분 NZ$2.50, 하루 NZ$20 기준이며 현장 안내를 확인하세요. 실결제에 미합산.${sources([{label:'DOC 2026.11.16 발표',url:'https://www.doc.govt.nz/news/media-releases/2026-media-releases/start-of-car-park-fees-at-various-doc-sites'}])}</p></div></details>`;
 }
 function expenseList(records,scope='main'){
@@ -455,12 +481,14 @@ function budgetRecordSection(records,title,type){
 }
 function budgetPage(arg=''){
  const records=expenseRecords();
- const tab=['recent','vendor','category','records'].includes(arg)?arg:'overview';
+ const tab=['person','personal','recent','vendor','category','records'].includes(arg)?arg:'overview';
  const filtered=records.filter(e=>(!budgetFilters.vendor||e.vendor===budgetFilters.vendor)&&(!budgetFilters.category||(e.category||'기타')===budgetFilters.category)&&(!budgetFilters.split||(budgetFilters.split==='unassigned'?!['all','personal'].includes(e.split):e.split===budgetFilters.split)));
- const tabs=[['overview','개요'],['recent','최근 영수증'],['vendor','구매처'],['category','카테고리'],['records','일자별']];
+ const tabs=[['overview','개요'],['person','개인별 누적액'],['personal','개인경비'],['recent','최근 영수증'],['vendor','구매처'],['category','카테고리'],['records','일자별']];
  const nav=`<nav class="budget-tabs" aria-label="경비 메뉴">${tabs.map(([key,label])=>`<a href="#budget${key==='overview'?'':'/'+key}" ${key===tab?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`;
  let content;
  if(tab==='overview')content=budgetOverview(records);
+ else if(tab==='person')content=budgetPersonSummary(records,true);
+ else if(tab==='personal')content=budgetPersonalOnly(records);
  else if(tab==='recent')content=recentBudgetEvidence(records);
  else if(tab==='vendor')content=budgetFilterPanel(records,filtered)+expenseGroupSummary(filtered,'vendor','구매처별 지출');
  else if(tab==='category')content=budgetFilterPanel(records,filtered)+expenseGroupSummary(filtered,'category','카테고리별 지출');

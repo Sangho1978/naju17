@@ -26,8 +26,8 @@ export const verifiedNzReceipts=[
  {"id":"receipt-nz-20261219-pak-queenstown","date":"2026-12-19","label":"퀸즈타운 PAK'nSAVE 장보기","amount":160283,"currency":"KRW","localAmount":222.56,"localCurrency":"NZD","category":"식재료·반찬","vendor":"Pak N Save Queenstown","payer":"한상호","split":"all","note":"12/19 14:06 현지 결제 · 고기, 와인 등 장보기 · 카드 표시 원화환산액 160,283원 · NZD 222.56 · 12/20 업로드 증빙"},
  {"id":"receipt-nz-20261219-fresh-choice-te-anau","date":"2026-12-19","label":"테아나우 와인 구매","amount":25688,"currency":"KRW","localAmount":35.67,"localCurrency":"NZD","category":"식비","vendor":"Fresh Choice Te Anau","payer":"한상호","split":"all","note":"12/19 18:08 현지 결제 · 와인 구매 · 카드 표시 원화환산액 25,688원 · NZD 35.67 · 12/20 업로드 증빙"},
  {"id":"receipt-nz-20261221-nevis-han","date":"2026-12-21","label":"네비스 번지점프","amount":226100,"currency":"KRW","category":"관광·입장","vendor":"Nevis","payer":"한상호","split":"personal","note":"사용자 확인 금액 · 실제 결제일 미확인(12/21 기록일) · 개인 부담, 공동 정산 제외"},
- {"id":"receipt-nz-20261221-nevis-ryu","date":"2026-12-21","label":"네비스 관련 개인경비","amount":3000,"currency":"KRW","category":"관광·입장","vendor":"Nevis","payer":"류준호","split":"personal","note":"사용자 확인 금액 · 실제 결제일 미확인(12/21 기록일) · 개인 부담, 공동 정산 제외"},
- {"id":"receipt-nz-20261221-nevis-jung","date":"2026-12-21","label":"네비스 관련 개인경비","amount":3000,"currency":"KRW","category":"관광·입장","vendor":"Nevis","payer":"정형모","split":"personal","note":"사용자 확인 금액 · 실제 결제일 미확인(12/21 기록일) · 개인 부담, 공동 정산 제외"},
+ {"id":"receipt-nz-20261221-nevis-ryu","date":"2026-12-21","label":"네비스 번지점프","amount":223100,"currency":"KRW","category":"관광·입장","vendor":"Nevis","payer":"류준호","split":"personal","note":"12/28 사용자 정정 · 한상호 226,100원 기준에서 3,000원 제외한 223,100원 · 기존 3,000원 기록 대체 · 개인 부담, 공동 정산 제외 · 실제 결제일 미확인(12/21 기록일)"},
+ {"id":"receipt-nz-20261221-nevis-jung","date":"2026-12-21","label":"네비스 번지점프","amount":223100,"currency":"KRW","category":"관광·입장","vendor":"Nevis","payer":"정형모","split":"personal","note":"12/28 사용자 정정 · 한상호 226,100원 기준에서 3,000원 제외한 223,100원 · 기존 3,000원 기록 대체 · 개인 부담, 공동 정산 제외 · 실제 결제일 미확인(12/21 기록일)"},
  {"id":"receipt-nz-20261220-wanaka-stay","date":"2026-12-20","label":"와나카 숙박 2박","amount":155018,"currency":"KRW","localAmount":215.25,"localCurrency":"NZD","category":"숙박","vendor":"Wanaka Holiday Park","payer":"한상호","split":"all","note":"카드 표시 원화환산액 155,018원 · NZD 215.25 · 12/20 현지 결제"},
  {"id":"receipt-nz-20261221-pak-jung","date":"2026-12-21","label":"퀸즈타운 PAK'nSAVE 장보기","amount":113373,"currency":"KRW","category":"식재료·반찬","vendor":"PAK N SAVE Queenstown","payer":"정형모","split":"all","note":"카드 거래 표시 원화 113,373원 · 12/21 업로드 증빙"},
  {"id":"receipt-nz-20261221-kimchi-jung","date":"2026-12-21","label":"한인마트 김치 구매","amount":25623,"currency":"KRW","category":"식재료·반찬","vendor":"Kims Asian Foods","payer":"정형모","split":"all","note":"카드 거래 표시 원화 25,623원 · 12/21 업로드 증빙"},
@@ -61,9 +61,10 @@ export const verifiedNzReceipts=[
  {"id":"receipt-nz-20261227-richmond-soju","date":"2026-12-27","label":"리치먼드 소주 7병","amount":65776,"currency":"KRW","localAmount":90.93,"localCurrency":"NZD","category":"식비","vendor":"Big Barrel Richmond","payer":"한상호","split":"all","note":"12/27 10:00 현지 결제 · NZD 90.93 · 카드 표시 원화환산액 65,776원 · 12/28 Drive 증빙 · 소주 7병 · 동일 캡처 복사본 제외"},
  {"id":"receipt-nz-20261227-cloudy-bay-wine","date":"2026-12-27","label":"클라우디베이 와인 구매","amount":31828,"currency":"KRW","localAmount":44,"localCurrency":"NZD","category":"식비","vendor":"Cloudy Bay Cellar Door","payer":"한상호","split":"all","note":"12/27 12:42 현지 결제 · NZD 44.00 · 카드 표시 원화환산액 31,828원 · 12/28 Drive 증빙 · 와인 구매"},
  {"id":"receipt-nz-20261227-kaikoura-stay","date":"2026-12-27","label":"카이코우라 TOP 10 숙박 2박","amount":143104,"currency":"KRW","localAmount":197.83,"localCurrency":"NZD","category":"숙박","vendor":"Kaikoura TOP 10 Holiday Park","payer":"한상호","split":"all","note":"12/27 16:08 현지 결제 · NZD 197.83 · 카드 표시 원화환산액 143,104원 · 12/28 Drive 증빙 · 카이코우라 2박 숙박"},
- {"id":"receipt-nz-20261227-kaikoura-wash","date":"2026-12-27","label":"카이코우라 세탁기 이용료","amount":4412,"currency":"KRW","localAmount":6.1,"localCurrency":"NZD","category":"캠핑·생활","vendor":"Kaikoura TOP 10 Holiday Park","payer":"한상호","split":"all","note":"12/27 16:48 현지 결제 · NZD 6.10 · 카드 표시 원화환산액 4,412원 · 12/28 Drive 증빙 · 세탁 · 정형모 건조기 NZD 6 별도"},
+ {"id":"receipt-nz-20261227-kaikoura-wash","date":"2026-12-27","label":"카이코우라 세탁기 이용료","amount":4412,"currency":"KRW","localAmount":6.1,"localCurrency":"NZD","category":"캠핑·생활","vendor":"Kaikoura TOP 10 Holiday Park","payer":"한상호","split":"all","note":"12/27 16:48 현지 결제 · NZD 6.10 · 카드 표시 원화환산액 4,412원 · 12/28 Drive 증빙 · 세탁 · 류준호 건조기 NZD 8 별도"},
  {"id":"receipt-nz-20261226-icecream-ryu","date":"2026-12-26","label":"아이스크림 (추정)","amount":18,"currency":"NZD","localAmount":18,"localCurrency":"NZD","category":"식비","vendor":"미기재","payer":"류준호","split":"all","note":"12/28 사용자 요청 · NZD 18 추정 · 결제자 류준호(잠정) · 영수증/실제 원화액 미확인 · 추후 정정"},
- {"id":"receipt-nz-20261227-dryer-jung","date":"2026-12-27","label":"건조기 이용료 (잠정)","amount":6,"currency":"NZD","localAmount":6,"localCurrency":"NZD","category":"캠핑·생활","vendor":"미기재","payer":"정형모","split":"all","note":"12/28 사용자 요청 · NZD 6 · 결제자 정형모(잠정) · 영수증/실제 원화액 미확인 · 같은 날 한상호 세탁기 NZD 6.10과 별도"}
+ {"id":"receipt-nz-20261227-dryer-jung","date":"2026-12-27","label":"건조기 이용료","amount":8,"currency":"NZD","localAmount":8,"localCurrency":"NZD","category":"캠핑·생활","vendor":"미기재","payer":"류준호","split":"all","note":"12/28 사용자 정정 · NZD 8 · 결제자 류준호 · 기존 정형모 NZD 6 추정 기록 대체 · 원화 실결제액 미확인 · 같은 날 한상호 세탁기 NZD 6.10과 별도"},
+ {"id":"receipt-nz-20261228-kaikoura-bike","date":"2026-12-28","label":"카이코우라 자전거 대여 3대","amount":55612,"currency":"KRW","localAmount":76.88,"localCurrency":"NZD","category":"관광·입장","vendor":"Kaikoura TOP 10 Holiday Park","payer":"한상호","split":"all","note":"12/28 현지 08:08 결제 · 자전거 3대 · NZD 76.88 · 카드 표시 원화환산액 55,612원 · 12/28 추가 Drive 증빙 · 12/21 와나카 자전거 대여와 별도 거래"}
 ];
 // Card statement 2026-12-25: existing prepaid ledger records matched without adding a second expense.
 export const verifiedNzLedgerDetails={
@@ -98,7 +99,7 @@ export const verifiedNzLedgerDetails={
     "note": "12/05 카드 명세 NZD 114.67 대조 완료."
   }
 };
-export const nzStatementAudit={asOf:'2026-12-25',matched:33,added:2,unique:35,totalNZD:3785.26,shownAmountNZD:3649.27,extraReceipt:1,extraNZD:9.50,totalNewNZD:175.88,evidenceTotalNZD:3794.76,driveAdded:4,driveAddedNZD:716.25,driveAddedKRW:515078,combinedEvidenceCount:40,combinedEvidenceNZD:4511.01,driveDec28UploadCount:15,driveDec28Unique:14,driveDec28NZD:1266.83,driveDec28KRW:915632,manualDec28Count:2,manualDec28NZD:24,notes:'카드명세 35건 + 별도 카페 종이영수증 1건. Aotea 개인 기념품 잠정, TINCO 추가 공동(한상호), RD 공동(기존 사용자 확인 실주유액). 신규 3건 실제 원화 표시액 미확인.'};
+export const nzStatementAudit={asOf:'2026-12-25',matched:33,added:2,unique:35,totalNZD:3785.26,shownAmountNZD:3649.27,extraReceipt:1,extraNZD:9.50,totalNewNZD:175.88,evidenceTotalNZD:3794.76,driveAdded:4,driveAddedNZD:716.25,driveAddedKRW:515078,combinedEvidenceCount:40,combinedEvidenceNZD:4511.01,driveDec28UploadCount:16,driveDec28Unique:15,driveDec28NZD:1343.71,driveDec28KRW:971244,manualDec28Count:2,manualDec28NZD:26,notes:'카드명세 35건 + 별도 카페 종이영수증 1건. Aotea 개인 기념품 잠정, TINCO 추가 공동(한상호), RD 공동(기존 사용자 확인 실주유액). 신규 3건 실제 원화 표시액 미확인.'};
 // Recognize previously entered copies only when date, payer, exact receipt amount
 // and merchant/description agree. Do not delete local or cloud records.
 const merchantPatterns=[/lakes?\s*edge|레이크스?\s*엣지|레이크스?\s*에지/i,/high\s*country\s*salm|하이\s*컨트리\s*연어|하이\s*컨트리\s*살몬|연어/i,/doc\s*(parking|주차)|doc.*주차/i,/mobil\s*twizel|모빌\s*트위즐|트위즐.*주유|주유.*트위즐/i];
@@ -118,6 +119,7 @@ const newMerchantPatterns={
  'receipt-nz-20261227-kaikoura-stay':/kaikoura.*top\s*10|카이코우라.*숙박/i,
  'receipt-nz-20261227-kaikoura-wash':/kaikoura.*top\s*10|카이코우라.*세탁|세탁기/i,
  'receipt-nz-20261226-icecream-ryu':/아이스크림|ice\s*cream/i,
+ 'receipt-nz-20261228-kaikoura-bike':/kaikoura.*top\s*10|카이코우라.*자전거|자전거.*대여/i,
  'receipt-nz-20261227-dryer-jung':/건조기|드라이|dryer/i,
  'receipt-nz-20261219-pak-queenstown':/pak\s*['’]?\s*n\s*['’]?\s*save|팩앤세이브|퀸즈타운.*장보기|장보기.*고기/i,
  'receipt-nz-20261219-fresh-choice-te-anau':/fresh\s*choice|프레시\s*초이스|테아나우.*와인|와인\s*구매/i,
@@ -144,6 +146,8 @@ export function isPriorNzReceipt(e){
 // Replace only known superseded provisional values in the display, never delete cloud records.
 export function isSupersededNzReceipt(e){
  const date=String(e.date||'').replace(/^12\//,'2026-12-'),text=[e.label,e.vendor,e.note].join(' '),value=Number(e.amount);
+ if(date==='2026-12-27'&&e.split==='all'&&e.payer==='정형모'&&e.currency==='NZD'&&value===6&&(e.id==='receipt-nz-20261227-dryer-jung'||/건조기|드라이|dryer/i.test(text)))return true; // Corrected payer and amount.
+ if(date==='2026-12-21'&&e.split==='personal'&&e.currency==='KRW'&&value===3000&&['류준호','정형모'].includes(e.payer)&&(/receipt-nz-20261221-nevis-(ryu|jung)/.test(e.id)||/nevis|네비스|번지점프/i.test(text)))return true; // Replace only prior provisional bungee amount.
  if(e.split==='all'&&date==='2026-12-25'&&e.payer==='한상호'&&e.currency==='NZD'&&value===118.50&&/kaiteriteri|카이테리테리|카리테리테리/i.test(text))return true; // Earlier reservation quote, superseded by card charge 120.87.
  if(date!=='2026-12-22'||e.split!=='all')return false;
  const dryer=e.id==='receipt-nz-20261222-dryer-han'||/건조기|드라이/i.test(text);
