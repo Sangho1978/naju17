@@ -78,7 +78,7 @@ export const verifiedNzLedgerDetails={
     "localAmount": 117,
     "localCurrency": "NZD",
     "vendor": "NZeTA",
-    "note": "12/04 카드 명세 NZD 117 대조 완료. 기존 확인된 1인분만 반영, 결제자 기존 미지정 유지."
+    "note": "12/04 카드 명세 NZD 117 대조 완료. 확인된 1인 단가를 12/28 사용자 요청으로 개인별 3인 잠정 배정. 개별 증빙 및 결제자 미확인."
   },
   "hotel29": {
     "localAmount": 422.05,

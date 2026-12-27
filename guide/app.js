@@ -25,7 +25,7 @@ import {mealRowFor,MEALS} from './meal-planner.js?v=47.9';
 import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=49.0';
 import {applyRoadbookTripUpdates,applyQueenstownWeatherPlan,applyWanakaTransitPlan} from './roadbook-trip-updates.js?v=48.7';
 import {expenseDate,buildExpenseRecord,calculateSettlement,calculatePayerSpending} from './expense-model.js?v=50.7';
-import {verifiedNzReceipts,isPriorNzReceipt,isSupersededNzReceipt,verifiedNzLedgerDetails,nzStatementAudit} from './nz-receipts.js?v=50.7';
+import {verifiedNzReceipts,isPriorNzReceipt,isSupersededNzReceipt,verifiedNzLedgerDetails,nzStatementAudit} from './nz-receipts.js?v=50.8';
 
 const app=document.getElementById('app');
 const postLoginDestination=legacyReturnDestination(location.href,location.search);
@@ -328,21 +328,46 @@ function budgetFields(record,fallback={}){
  const vendor=prefixed?original.slice(expenseSourcePrefix.length,cut).trim():String(record.vendor||fallback.vendor||'').trim();
  return {...record,localAmount:record.localAmount??fallback.localAmount,localCurrency:record.localCurrency??fallback.localCurrency,vendor:vendor||'미기재',note:prefixed?original.slice(cut+1):original};
 }
-function seededExpenses(){
- const base=data.ledger.filter(r=>r.kind==='confirmed').map(r=>{
-  const personal=['milford1','nzeta1'].includes(r.id),verified=verifiedNzLedgerDetails[r.id];
-  return {id:'ledger-'+r.id,date:r.date||'2026-12-13',label:r.label,amount:r.amount,currency:r.currency||'KRW',category:r.id==='rental'?'주유·교통':r.id==='milford1'?'관광·입장':r.id==='nzeta1'?'기타':'숙박',vendor:verified?.vendor||r.vendor||'미기재',localAmount:verified?.localAmount??r.localAmount,localCurrency:verified?.localCurrency??r.localCurrency,note:r.note+(verified?' · '+verified.note:'')+(r.date?'':' · 결제일 미확인(12/13 이용일 표시)'),payer:personal?'미지정':'한상호',split:personal?'personal':'all'};
+const personalUnitAllocations=[{ledgerId:'milford1',label:'밀포드사운드 투어 (잠정)',vendor:'Milford Sound',category:'관광·입장'},{ledgerId:'nzeta1',label:'NZeTA 전자여행허가 (잠정)',vendor:'NZeTA',category:'기타'}];
+const personSuffix=['han','ryu','jung'];
+function provisionalPersonalUnits(){
+ return personalUnitAllocations.flatMap(spec=>{
+  const r=data.ledger.find(e=>e.id===spec.ledgerId&&e.kind==='confirmed');if(!r)return [];
+  const v=verifiedNzLedgerDetails[spec.ledgerId];
+  return expenseNames.map((payer,i)=>({id:'ledger-'+spec.ledgerId+'-'+personSuffix[i],date:r.date||'2026-12-13',label:spec.label,amount:r.amount,currency:r.currency||'KRW',category:spec.category,vendor:spec.vendor,localAmount:v?.localAmount,localCurrency:v?.localCurrency,payer,split:'personal',note:'12/28 사용자 요청: 확인된 1인 단가를 세 명에게 각각 잠정 반영. 개별 실결제액·결제일·실제 결제자는 미확인; 기존 미지정 1인분 및 나머지 계획액을 중복 합산하지 않음.'}));
  });
- return [...base,...preparationReceipts,...verifiedGuangzhouExpenses,...verifiedNzReceipts];
+}
+function normalizePersonalUnitRecord(e){
+ const spec=personalUnitAllocations.find(x=>e.id==='ledger-'+x.ledgerId);
+ if(!spec)return e;
+ const r=data.ledger.find(x=>x.id===spec.ledgerId);
+ if(!r)return e;
+ const i=expenseNames.indexOf(e.payer);
+ if(i>=0&&e.split==='personal')return {...e,id:'ledger-'+spec.ledgerId+'-'+personSuffix[i]};
+ if(i<0&&e.split==='personal'&&e.currency===(r.currency||'KRW')&&Number(e.amount)===r.amount)return null;
+ return e;
+}
+function isPriorPersonalUnitCopy(e,seeds){
+ if(e.split!=='personal')return false;
+ const label=[e.label,e.vendor].join(' ');
+ return seeds.some(r=>r.id!==e.id&&r.payer===e.payer&&(r.id.startsWith('ledger-milford1-')?/밀포드|milford/i.test(label):r.id.startsWith('ledger-nzeta1-')?/nzeta|nze\s*ta|전자여행허가|뉴질랜드.*비자/i.test(label):false)&&((e.currency===r.currency&&Number(e.amount)===r.amount)||(e.currency===r.localCurrency&&Number(e.amount)===r.localAmount)));
+}
+function seededExpenses(){
+ const base=data.ledger.filter(r=>r.kind==='confirmed'&&!personalUnitAllocations.some(spec=>spec.ledgerId===r.id)).map(r=>{
+  const verified=verifiedNzLedgerDetails[r.id];
+  return {id:'ledger-'+r.id,date:r.date||'2026-12-13',label:r.label,amount:r.amount,currency:r.currency||'KRW',category:r.id==='rental'?'주유·교통':'숙박',vendor:verified?.vendor||r.vendor||'미기재',localAmount:verified?.localAmount??r.localAmount,localCurrency:verified?.localCurrency??r.localCurrency,note:r.note+(verified?' · '+verified.note:'')+(r.date?'':' · 결제일 미확인(12/13 이용일 표시)'),payer:'한상호',split:'all'};
+ });
+ return [...base,...provisionalPersonalUnits(),...preparationReceipts,...verifiedGuangzhouExpenses,...verifiedNzReceipts];
 }
 function expenseRecords(){
  const seeds=seededExpenses(),seedById=new Map(seeds.map(e=>[e.id,e])),groups=new Map(preparationReceiptGroups.map(g=>[g.key,g]));
  // Keep device data intact; recognised previous duplicate rows are replaced only in the view.
- const saved=(state.expenses||[]).filter(e=>e.id!=='receipt-20261213-individual-canned-kimchi'&&!isSupersededNzReceipt(e)&&(seedById.has(e.id)||(!isPriorGuangzhouReceipt(e)&&!isPriorNzReceipt(e))));
- const itemEdited=new Set(saved.map(e=>seedById.get(e.id)?.receiptId).filter(Boolean));
+ const saved=[...(state.expenses||[])].sort((x,y)=>Number(!personalUnitAllocations.some(s=>x.id==='ledger-'+s.ledgerId))-Number(!personalUnitAllocations.some(s=>y.id==='ledger-'+s.ledgerId))).map(normalizePersonalUnitRecord).filter(Boolean).filter(e=>e.id!=='receipt-20261213-individual-canned-kimchi'&&!isSupersededNzReceipt(e)&&(seedById.has(e.id)||(!isPriorGuangzhouReceipt(e)&&!isPriorNzReceipt(e)&&!isPriorPersonalUnitCopy(e,seeds))));
+ const uniqueSaved=Array.from(new Map(saved.map(e=>[e.id,e])).values());
+ const itemEdited=new Set(uniqueSaved.map(e=>seedById.get(e.id)?.receiptId).filter(Boolean));
  // Recognised previous whole-receipt rows are replaced in the view, not deleted from device data.
- const legacyOverrides=new Map(saved.filter(e=>groups.has(e.id)&&!itemEdited.has(e.id)&&!(e.currency==='KRW'&&groups.get(e.id).known.includes(e.amount))).map(e=>[e.id,e]));
- const activeSaved=saved.filter(e=>!groups.has(e.id)||legacyOverrides.has(e.id));
+ const legacyOverrides=new Map(uniqueSaved.filter(e=>groups.has(e.id)&&!itemEdited.has(e.id)&&!(e.currency==='KRW'&&groups.get(e.id).known.includes(e.amount))).map(e=>[e.id,e]));
+ const activeSaved=uniqueSaved.filter(e=>!groups.has(e.id)||legacyOverrides.has(e.id));
  const savedIds=new Set(activeSaved.map(e=>e.id));
  return [...seeds.filter(e=>!savedIds.has(e.id)&&!legacyOverrides.has(e.receiptId)).map(e=>budgetFields(e)),...activeSaved.map(e=>budgetFields(e,seedById.get(e.id)||groups.get(e.id)||{}))];
 }
@@ -397,6 +422,9 @@ function recentBudgetEvidence(records,compact=false){
 }
 
 function budgetPersonSummary(records,detailed=false){
+ const airPlan=data.ledger.find(e=>e.id==='air'&&e.kind==='planning'&&e.currency==='KRW');
+ const expectedAir=airPlan?Math.round(airPlan.amount/expenseNames.length):0;
+ const airfareRows=records.filter(e=>/항공권|항공료|왕복\s*항공|airfare|air\s*ticket|flight\s*fare/i.test(e.label));
  const converted=budgetConverted(records),{people}=calculatePayerSpending(converted,'KRW',expenseNames,true);
  const extraCurrencies=[...new Set(records.filter(e=>e.currency!=='KRW'&&!(e.currency==='NZD'&&Number(data.fx.value)>0)).map(e=>e.currency))];
  const extraByCurrency=extraCurrencies.map(currency=>({currency,...calculatePayerSpending(records.filter(e=>e.currency===currency),currency,expenseNames)}));
@@ -408,10 +436,12 @@ function budgetPersonSummary(records,detailed=false){
  <div class="payer-spending-grid">${entries.map(row=>{
   const personal=records.filter(e=>e.payer===row.name&&e.split==='personal');
   const extra=extraByCurrency.map(r=>({...r,person:r.people.find(x=>x.name===row.name)}));
+  const airAlready=airfareRows.some(e=>e.split==='all'||(e.split==='personal'&&e.payer===row.name));
+  const airEstimate=airAlready?0:expectedAir;
   return `<article class="payer-spending-card"><div class="payer-spending-heading"><h3>${esc(row.name)}</h3></div><div class="payer-spending-total"><span>나의 누적 여행비 (정산 후)</span><strong>${display(row,extra,'burden')}</strong></div>
-  <dl class="budget-summary-list"><div><dt>공동경비 1/N 부담액</dt><dd>${display(row,extra,'share')}</dd></div><div><dt>본인 개인경비</dt><dd>${display(row,extra,'personal')}</dd></div></dl>
+  <dl class="budget-summary-list"><div><dt>공동경비 1/N 부담액</dt><dd>${display(row,extra,'share')}</dd></div><div><dt>본인 개인경비 (잠정 포함)</dt><dd>${display(row,extra,'personal')}</dd></div><div><dt>공동경비 실제 결제액 (정산 전)</dt><dd>${display(row,extra,'common')}</dd></div>${expectedAir?`<div><dt>왕복 항공료 ${airAlready?'기록 있음':'계획 추정'}</dt><dd>${airAlready?'누적액에 반영':won(airEstimate)}</dd></div><div class="payer-final"><dt>1인 여행 예상비 (항공 포함)</dt><dd>${display({...row,burden:row.burden+airEstimate},extra,'burden')}</dd></div>`:''}</dl>
   ${detailed?`<details class="budget-reference" data-detail-key="${esc('payer-personal-'+row.name)}" open><summary>개인경비 상세 · ${personal.length}건</summary><div class="budget-reference-body">${expenseList(personal,'payer-personal-'+row.name)}</div></details>`:''}</article>`;
- }).join('')}</div>${unassigned.length?`<p class="budget-warning">결제자·분담 미지정 ${unassigned.length}건 · ${expenseTotals(unassigned)}: 개인별 누적액에 배분하지 않았습니다.</p>`:''}<p class="budget-footnote">누적 사용액 = 공동경비 ÷ 3(원 단위 잔여 배분) + 본인 개인경비. 새 경비 추가·수정 시 자동 재계산됩니다. 항공·계획비는 제외되며 환율이 없는 통화는 별도 표시합니다. NZ$1 = ${fmt(Number(data.fx.value))}원 (기존 앱 기준).</p>
+ }).join('')}</div>${unassigned.length?`<p class="budget-warning">결제자·분담 미지정 ${unassigned.length}건 · ${expenseTotals(unassigned)}: 개인별 누적액에 배분하지 않았습니다.</p>`:''}<p class="budget-footnote">누적 사용액 = 공동경비 ÷ 3(원 단위 잔여 배분) + 본인 개인경비. 새 경비 추가·수정 시 자동 재계산됩니다. 밀포드·NZeTA는 1인 증빙 단가를 3인에게 잠정 배정했습니다. 기본 누적액에서 항공 계획비는 제외하고, 항공 포함 예상비는 별도 표시합니다. 실제 항공료 항목이 있으면 계획액은 중복 합산하지 않습니다. 환율이 없는 통화는 별도 표시합니다. NZ$1 = ${fmt(Number(data.fx.value))}원 (기존 앱 기준).</p>
  ${!detailed?'<div class="actions"><a class="btn primary" href="#budget/person">개인별 누적액·상세 보기</a><a class="btn soft" href="#budget/personal">개인경비만 보기</a></div>':''}</section>`;
 }
 function budgetPersonalOnly(records){
@@ -429,7 +459,7 @@ function budgetOverview(records){
  return `<section class="budget-overview">
  <div class="budget-hero"><div class="budget-hero-top"><span>총 반영 경비 · 원화 기준</span><span>${records.length}건</span></div><strong class="budget-grand-total">${krwAmount(records)}</strong><p>항공·계획비 제외${extras.length?' · 미환산 통화 별도':''}</p>${records.some(e=>e.currency!=='KRW')?`<div class="budget-hero-original">통화별 원금 ${expenseTotals(records)}</div>`:''}</div>
  <div class="budget-kpis"><div class="budget-kpi shared"><span>공동경비</span><strong>${krwAmount(common)}</strong><small>${common.length}건 · 3인 분담</small></div><div class="budget-kpi personal"><span>개인경비</span><strong>${krwAmount(personal)}</strong><small>${personal.length}건 · 별도 정산</small></div><div class="budget-kpi split"><span>1인 공동 부담액</span><strong>${commonConverted.length?(totals.remainder?'약 ':'')+won(Math.round(totals.total/3)):(common.length?'환산 미포함':'0원')}</strong><small>3인 N분의 1</small></div></div>
- <p class="budget-footnote">12/28 신규 영수증 15건 NZD 1,343.71 (971,244원) 및 수동 경비 2건 NZD 26 반영. 네비스 번지점프 개인경비 수정. 리와카 주유 NZD 250 및 MOBIL 300은 선승인/환불 확인 시 수정.</p>
+ <p class="budget-footnote">12/28 신규 영수증 15건 NZD 1,343.71 (971,244원) 및 수동 경비 2건 NZD 26 반영. 네비스 번지점프 개인경비 수정. 밀포드·NZeTA 3인 개인경비 잠정 반영. 리와카 주유 NZD 250 및 MOBIL 300은 선승인/환불 확인 시 수정.</p>
  ${unassigned.length?`<p class="budget-warning">분담 미지정 ${unassigned.length}건 · ${expenseTotals(unassigned)} (공동/개인 소계에 미포함)</p>`:''}
  ${extras.length?`<p class="budget-warning">환율 미입력으로 원화 합계에서 제외: ${expenseTotals(extras)}. 아래 통화별 원금 정산에는 반영됩니다.</p>`:''}
  </section>
@@ -437,7 +467,7 @@ function budgetOverview(records){
  ${recentBudgetEvidence(records,true)}
  ${settlement(records)}
  ${guangzhouReferenceSection()}
- <details class="panel budget-section budget-fold" data-detail-key="budget-evidence"><summary><span><strong>증빙·예산 참고자료</strong><small>계획비는 실제 지출과 구분</small></span></summary><div class="budget-reference-body"><a class="btn soft" href="../legacy.html#nz-budget-section" target="_blank" rel="noopener noreferrer">전체 예상 경비 계산기</a>${ledgerTable(data.ledger)}<p class="budget-footnote">증빙 확인 항목은 이미 반영된 항목입니다. 밀포드·NZeTA는 확인된 각 1인분을 개인경비로 분리했습니다. 개별구매 반영액에는 지정 수량의 비례 배분 및 햇반 표시가격이 포함됩니다.</p><p class="budget-footnote"><b>추가 주차 예산:</b> DOC는 2026년 12월부터 일부 주차장 유료화를 안내합니다. 대부분 30분 NZ$2.50, 하루 NZ$20 기준이며 현장 안내를 확인하세요. 실결제에 미합산.${sources([{label:'DOC 2026.11.16 발표',url:'https://www.doc.govt.nz/news/media-releases/2026-media-releases/start-of-car-park-fees-at-various-doc-sites'}])}</p></div></details>`;
+ <details class="panel budget-section budget-fold" data-detail-key="budget-evidence"><summary><span><strong>증빙·예산 참고자료</strong><small>계획비는 실제 지출과 구분</small></span></summary><div class="budget-reference-body"><a class="btn soft" href="../legacy.html#nz-budget-section" target="_blank" rel="noopener noreferrer">전체 예상 경비 계산기</a>${ledgerTable(data.ledger.filter(r=>!['milford2','nzeta2'].includes(r.id)))}<p class="budget-footnote">증빙 확인 항목은 이미 반영된 항목입니다. 밀포드·NZeTA는 기존 1인 증빙 단가를 세 명에게 각각 잠정 개인경비로 반영했습니다. 나머지 2인 계획비는 이중 합산하지 않습니다. 개별구매 반영액에는 지정 수량의 비례 배분 및 햇반 표시가격이 포함됩니다.</p><p class="budget-footnote"><b>추가 주차 예산:</b> DOC는 2026년 12월부터 일부 주차장 유료화를 안내합니다. 대부분 30분 NZ$2.50, 하루 NZ$20 기준이며 현장 안내를 확인하세요. 실결제에 미합산.${sources([{label:'DOC 2026.11.16 발표',url:'https://www.doc.govt.nz/news/media-releases/2026-media-releases/start-of-car-park-fees-at-various-doc-sites'}])}</p></div></details>`;
 }
 function expenseList(records,scope='main'){
  const seedIds=new Set([...seededExpenses().map(e=>e.id),...preparationReceiptGroups.map(g=>g.key)]);
