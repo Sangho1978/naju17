@@ -24,7 +24,7 @@ import {renderPreparation,bindPreparation} from './prep-ui.js?v=48.0';
 import {mealRowFor,MEALS} from './meal-planner.js?v=47.9';
 import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=49.0';
 import {applyRoadbookTripUpdates,applyQueenstownWeatherPlan,applyWanakaTransitPlan} from './roadbook-trip-updates.js?v=48.7';
-import {renderFinalBudget} from './budget-final.js?v=51.4';
+import {renderFinalBudget,mountBudgetForecast} from './budget-final.js?v=51.5';
 import {verifiedNzReceipts,isPriorNzReceipt,isSupersededNzReceipt,verifiedNzLedgerDetails,nzStatementAudit} from './nz-receipts.js?v=51.0';
 
 const app=document.getElementById('app');
@@ -431,6 +431,7 @@ function render(){
  document.getElementById('mobile-nav').innerHTML=[['days','하루 일정'],['home','오늘 홈'],['recommendations','추천'],['stays','숙박'],['map','지도'],['budget','결산'],['more','더보기']].map(([k,t])=>`<a href="#${k}" ${k==='days'?'class="nav-priority"':''} ${(k===active||(k==='more'&&['tours'].includes(active)))?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
  const views={christchurch:finaleHTML,remaining:remainingHTML,home:()=>home(arg),recommendations:()=>renderRecommendations(arg,uiContext()),days:daysPage,day:()=>dayDetail(arg),stays:()=>staysPage(arg),stay:()=>renderStayDetail(uiContext(),arg),notifications:()=>renderNotifications(uiContext(),arg),tours:()=>toursPage(Number(arg)||0),map:()=>mapPage(Number(arg)||0),markets:()=>renderMarkets(uiContext(),arg),golf:()=>renderGolf(uiContext(),arg),cycling:renderCyclingGuide,budget:()=>budgetPage(arg),docs:()=>docsPage(Number(arg)||0),checks:()=>renderPreparation(uiContext(),arg||'packing'),food:()=>foodPage(Number(arg)||0),more:morePage,settings:settingsPage,sources:sourcesPage};
  app.innerHTML=views[page]();lastRenderedRoute=page+'/'+arg;
+ if(page==='budget')mountBudgetForecast(app);
  document.querySelector('.topbar .route-switch')?.remove();
  for(const element of app.querySelectorAll('details[data-detail-key]')){const open=disclosureState.get(lastRenderedRoute+'|'+element.dataset.detailKey);if(open!==undefined)element.open=open;}
  document.title=(page==='day'?day(arg).date+' '+day(arg).title:({christchurch:'크라이스트처치 마지막 이틀',remaining:'남은 여행 한눈에',home:'오늘 여행',recommendations:'먹거리·체험·쇼핑 추천',days:'하루 일정',stays:'전체 숙박',stay:'숙박 상세',notifications:'설치·일정 알림',tours:'관광·체험',map:'여행 지도',markets:'구간별 마트·장보기',golf:'골프·장비 대여',cycling:'와나카 자전거 코스',budget:'여행 경비 결산',docs:'서류함',checks:'여행 준비·장보기',food:'식사·장보기',more:'자료·준비',settings:'저장·동기화',sources:'정보 출처'})[page])+' · snuTrip';
