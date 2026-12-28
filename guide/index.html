@@ -20,6 +20,26 @@ body[data-view="budget"] .trip-v511-net dd{display:grid;gap:3px;text-align:right
 body[data-view="budget"] .trip-v511-credit{color:#176247}body[data-view="budget"] .trip-v511-debit{color:#aa3e2e}
 body[data-view="budget"] .trip-v511-detail{margin-top:9px}
 </style>
+<style>
+body[data-view="budget"] .payer-view-source-hidden{display:none!important}
+body[data-view="budget"] .payer-view-link{margin:9px 0 4px;width:100%;white-space:normal;text-align:center;justify-content:center}
+body[data-view="budget"] .payer-view-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+body[data-view="budget"] .payer-view-card{display:grid;gap:6px;min-width:0;align-content:start;padding:11px 10px;border:1px solid #cbded3;border-radius:12px;background:#f7faf8;color:#194c43;text-decoration:none;overflow-wrap:anywhere}
+body[data-view="budget"] .payer-view-card.is-current{border:2px solid #2a735f;background:#e4f3eb;padding:10px 9px}
+body[data-view="budget"] .payer-view-name{font-size:.9rem;font-weight:750}
+body[data-view="budget"] .payer-view-total{font-size:clamp(.8rem,3vw,1.22rem);font-variant-numeric:tabular-nums;line-height:1.3}
+body[data-view="budget"] .payer-view-card small{font-size:.72rem;color:#527464}
+body[data-view="budget"] .payer-view-section .budget-section-head p{margin:5px 0 0;line-height:1.45}
+body[data-view="budget"] .payer-view-hero{background:#194c43;color:#fff;border-radius:12px;padding:14px;display:grid;gap:6px;margin:14px 0;overflow-wrap:anywhere}
+body[data-view="budget"] .payer-view-hero span,body[data-view="budget"] .payer-view-hero small{color:#dcefe6;font-size:.82rem}
+body[data-view="budget"] .payer-view-hero strong{font-size:clamp(1.35rem,5.5vw,2rem);font-variant-numeric:tabular-nums;line-height:1.2}
+body[data-view="budget"] .payer-view-detail-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+body[data-view="budget"] .payer-view-detail-head h3{font-size:1rem;margin:0;color:#194c43}
+body[data-view="budget"] .payer-view-days{display:grid;gap:10px}
+body[data-view="budget"] .payer-view-day{border:1px solid #a9c6bb;border-radius:12px;overflow:hidden}
+body[data-view="budget"] .payer-view-day>summary{background:#e7f1ec;padding:12px;color:#194c43;cursor:pointer}
+@media(max-width:360px){body[data-view="budget"] .payer-view-card{padding:9px 6px}body[data-view="budget"] .payer-view-card.is-current{padding:8px 5px}}
+</style>
 </head><body class="is-locked"><div id="snu-splash" role="status" aria-label="snuTrip 시작 화면"><div class="snu-splash-inner"><svg viewBox="0 0 120 110" aria-hidden="true"><g transform="translate(10 5)"><g fill="#99d4ab" stroke="#194c43" stroke-width="1.2" stroke-linejoin="round"><path d="M72 8 68 13 72 20 76 24 79 23 77 30 71 34 73 40 66 44 62 52 57 50 56 43 61 36 60 31 66 29 65 23 61 19 62 14 66 17Z"/><path d="M55 52 58 55 55 61 48 65 44 69 37 72 31 79 25 82 20 78 24 71 31 65 40 59 47 54Z"/><path d="M22 84 18 87 22 91 26 88Z"/></g></g><path d="M58 59 Q48 68 38 74 T30 85" fill="none" stroke="#fff3c5" stroke-width="1.4" stroke-dasharray="2 3" opacity=".85"/><g><animateMotion dur="1.8s" path="M58 59 Q48 68 38 74 T30 85" fill="freeze"/><g transform="translate(-12 -9) scale(.39)" stroke="#17352f" stroke-width="2.5" stroke-linejoin="round"><path d="M2 4h43q5 0 8 5l8 12v12H2z" fill="#fff9e9"/><path d="M46 6h6l9 15H46z" fill="#91c8e1"/><rect x="7" y="9" width="15" height="12" rx="2" fill="#91c8e1"/><rect x="26" y="9" width="15" height="12" rx="2" fill="#91c8e1"/><path d="M3 26h57" stroke="#d6a34b" stroke-width="4"/><circle cx="14" cy="34" r="6" fill="#17352f" stroke="#fff9e9"/><circle cx="49" cy="34" r="6" fill="#17352f" stroke="#fff9e9"/></g></g></svg><strong>snuTrip</strong><span>NEW ZEALAND · SOUTH ISLAND</span><small>우리의 캠퍼밴 여행이 시작됩니다</small><small>v51.0</small><button type="button" id="snu-splash-skip">건너뛰기</button></div></div>
 <script>(()=>{const s=document.getElementById('snu-splash');const skip=document.getElementById('snu-splash-skip');let done=false;function close(){if(done)return;done=true;s.classList.add('snu-splash-out');setTimeout(()=>s.remove(),220)};skip.addEventListener('click',close);if(matchMedia('(prefers-reduced-motion: reduce)').matches){const svg=s.querySelector('svg');if(svg.pauseAnimations){svg.setCurrentTime(1.8);svg.pauseAnimations()}setTimeout(close,500)}else setTimeout(close,2250)})();</script>
 <a href="#main-content" class="skip-link">본문으로 건너뛰기</a>
@@ -29,8 +49,9 @@ body[data-view="budget"] .trip-v511-detail{margin-top:9px}
 <div class="sidebar-bottom"><span class="small-label">우리 여행</span><b>12월 13일 — 31일</b><p>성인 3명 · Maui River<br>광저우 경유 · 남섬 일주</p><div class="entry-links"><a href="../legacy.html" class="legacy-button" target="_blank" rel="noopener noreferrer" aria-label="기존 자료 보기 · 새 창">기존 자료 보기</a></div></div></aside>
 <div class="workspace"><header class="topbar"><a href="#home" class="mobile-brand"><img src="./assets/snutrip-nz-logo.svg" alt="" width="30" height="30" style="vertical-align:middle;margin-right:6px;border-radius:7px">snuTrip <span>남섬 여행 수첩 · v51.0</span></a><span class="topbar-title">TODAY · SOUTH ISLAND · v51.0</span><span class="topbar-links"><a href="../legacy.html" class="legacy-button" target="_blank" rel="noopener noreferrer" aria-label="기존 자료 보기 · 새 창">기존 자료</a><a href="#notifications">설치·알림</a></span><a href="#settings" id="save-status" class="save-status">이 기기에 저장</a><div class="member-controls"><span class="member-name" id="member-name"></span><button class="member-logout" id="member-logout" type="button">로그아웃</button></div></header>
 <nav class="mobile-nav" id="mobile-nav" aria-label="주 메뉴"></nav><main id="app" tabindex="-1"><section class="loading-panel" id="main-content"><h1>여행 수첩을 불러오는 중입니다</h1><p>로그인과 여행 일정을 준비합니다.</p></section></main>
-<footer class="page-footer"><span>snuTrip · v51.0 · 2026.12.28 업데이트</span><a href="#sources">정보 출처·사진 안내</a><span>모든 일정은 방문지 현지 시각</span></footer></div>
+<footer class="page-footer"><span>snuTrip · v51.2 · 2026.12.28 업데이트</span><a href="#sources">정보 출처·사진 안내</a><span>모든 일정은 방문지 현지 시각</span></footer></div>
 <div id="notice" role="status" aria-live="polite"></div>
 <noscript><p class="loading-panel">여행 수첩을 사용하려면 JavaScript를 켜주세요.</p></noscript>
 
-<script type="module" src="./app.js?v=51.1"></script></body></html>
+<script type="module" src="./app.js?v=51.2"></script>
+<script type="module" src="./budget-payer-v51.2.js?v=51.2"></script></body></html>
