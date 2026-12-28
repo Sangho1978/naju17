@@ -1,7 +1,7 @@
 import {cyclingEntry,renderCyclingGuide,mountCyclingGuide} from './wanaka-cycling.js?v=48.6';
 import {renderDayRecommendations,renderRecommendations,recCategory,recLabel} from './trip-recommendations.js?v=50.1';
 import {applyCoastalGuide,coastalGuide} from './coastal-guide.js?v=49.0';
-import {applyHolidayPlan,holidayInfo,holidayPhoto,holidayGallery,remainingHTML,mountRemaining,finaleHTML,mountFinale} from './north-holiday.js?v=51.8';
+import {applyHolidayPlan,holidayInfo,holidayPhoto,holidayGallery,remainingHTML,mountRemaining,finaleHTML,mountFinale} from './north-holiday.js?v=51.9';
 let cleanupRemaining;
 import {routeOverview} from './route-overview.js?v=51.6';
 import {editorial,category} from './day-editorial.js?v=49.0';
@@ -215,7 +215,7 @@ function docRows(rows){return rows.map(([name,id,type,dates])=>`<a class="doc-ro
 function localDocRows(rows){return rows.map(f=>{const url=URL.createObjectURL(f.blob);urls.push(url);return `<div class="doc-row">${icon('docs')}<a href="${esc(url)}" target="_blank" rel="noopener"><b>${esc(f.name)}</b><small>${esc(f.date)} · 이 기기 파일</small></a><button class="btn small danger" data-delete-file="${esc(f.id)}" aria-label="${esc(f.name)} 기기 보관 삭제">삭제</button></div>`;}).join('');}
 function dateStrip(d){return `<div class="date-strip" aria-label="날짜 이동">${data.days.map(x=>`<a href="#day/${x.dayIndex}" ${x.id===d.id?'aria-current="date"':''}><b>${x.date}</b>${x.dow}요일</a>`).join('')}</div>`;}
 function meals(d){const plan=mealRowFor(uiContext(),d),menu=plan?Object.fromEntries(MEALS.map(k=>[k,plan[k].text])):d.meals;return Object.entries(menu).map(([k,v])=>`<div class="meal-row"><strong>${({breakfast:'아침',lunch:'점심',dinner:'저녁'})[k]}</strong><span>${esc(v)}</span></div>`).join('')+`<p class="meta"><a class="text-link" href="#food/${d.dayIndex}">이날 식단 편집</a></p>`;}
-function home(arg=''){return `<section class="panel holiday-home"><h2>12/25~30 남은 여행</h2><p>오늘 12/29 · 고어베이 → 라면 점심 → LPG → 14시 숙소 짐 하차 → 디젤·AdBlue → 15시 반납</p><div class="actions"><a class="btn primary" href="#day/17">오늘 12/29 시간별 일정·지도</a><a class="btn primary" href="#remaining">사진·지도·즐길거리 한눈에 →</a><a class="btn" href="#christchurch">12/29–30 반납·쇼핑·공항 →</a></div></section>`+renderDashboard({...uiContext(),routeChoice},arg)+cyclingEntry()+`<section class="panel snu-rec-intro"><h2>뉴질랜드 꼭 먹고·해볼 것·선물</h2><p>날짜별로 정리한 먹거리, 체험, 와이너리, 현지 장보기, 선물 추천을 확인하세요.</p><a class="btn primary" href="#recommendations">전체 추천 보기</a></section>`;}
+function home(arg=''){return `<section class="panel holiday-home"><h2>12/25~30 남은 여행</h2><p>오늘 12/29 · SH1 남하(고어베이 생략) → Coulbeck Reserve 점심 → LPG → 14시 숙소 짐 하차 → 디젤·AdBlue → 15시 반납</p><div class="actions"><a class="btn primary" href="#day/17">오늘 12/29 시간별 일정·지도</a><a class="btn primary" href="#remaining">사진·지도·즐길거리 한눈에 →</a><a class="btn" href="#christchurch">12/29–30 반납·쇼핑·공항 →</a></div></section>`+renderDashboard({...uiContext(),routeChoice},arg)+cyclingEntry()+`<section class="panel snu-rec-intro"><h2>뉴질랜드 꼭 먹고·해볼 것·선물</h2><p>날짜별로 정리한 먹거리, 체험, 와이너리, 현지 장보기, 선물 추천을 확인하세요.</p><a class="btn primary" href="#recommendations">전체 추천 보기</a></section>`;}
 function resourceGrid(){return `<div class="resource-grid"><a class="resource-card journal-resource" href="${JOURNAL_URL}" target="_blank" rel="noopener noreferrer">${icon('journal')}<span><b>공개 여행일지</b><small>매일의 사진과 이야기</small></span></a>${[['recommendations','먹거리·체험·쇼핑 추천','다섯 색상으로 정리한 날짜별 추천·공식 안내'],['markets','구간별 마트','위치·구매 시점·수량·가격 비교'],['golf','골프·장비 대여','추천일·9/18홀·3인 비용'],['cycling','와나카 자전거','12/22 추천 코스·GPS·대여소'],['checks/packing','준비물·장보기','3인 수량·식품 반입·가격 비교'],['checks/meals','식단 편집','19일 식단·메뉴 선택 및 직접 편집'],['notifications','설치·알림','앱 설치와 일정 알림'],['docs','서류함','예약·결제 증빙 22건'],['budget','경비 기록','확인액과 추가 지출'],['checks/meals','하루 식단','직접 준비·외식·투어 포함 식사'],['map','지도·동선','방문지와 길찾기'],['settings','저장·동기화','기기 저장과 백업']].map(([id,title,desc])=>`<a class="resource-card" href="#${id}">${icon(id.split('/')[0])}<span><b>${title}</b><small>${desc}</small></span></a>`).join('')}</div>`;}
 function daysPage(){
  const groups=[['광저우 경유',0,2],['테카포에서 밀포드까지',2,8],['와나카와 서해안',8,12],[routeChoice===2?'서해안·아벨태즈먼·카이코우라':'빙하에서 아서스패스까지',12,16],['도시 산책과 귀국',16,19]];
@@ -250,7 +250,7 @@ function mapStops(d){
 function dailyMap(d){
  const pts=mapStops(d);
  if(!pts.length)return '<p class="meta">방문지는 일정의 장소 지도에서 확인하세요.</p>';
- return '<div id="daily-leaflet" class="daily-map-frame" aria-label="방문지 지도"></div><p class="meta">'+(d.cyclingRoute?.length?'녹색 선: 자전거 계산 경로(17.4km) · 절벽은 도보만 · 현장 공유도로 안내 우선':d.returnRoute?.length?'녹색 선: 계산된 12/29 캠퍼밴 경로(215km) · 번호는 시간별 일정 · 돌아가는 길은 실제 표지 우선':'숫자는 일정 번호 · 점은 주변 참고 장소')+'</p><div class="daily-map-links">'+pts.map((p,i)=>'<button class="btn small" data-map-pin="'+i+'">'+p.label+' '+esc(p.name)+'</button>').join('')+'</div>';
+ return '<div id="daily-leaflet" class="daily-map-frame" aria-label="방문지 지도"></div><p class="meta">'+(d.cyclingRoute?.length?'녹색 선: 자전거 계산 경로(17.4km) · 절벽은 도보만 · 현장 공유도로 안내 우선':d.returnRoute?.length?'녹색 선: 계산된 12/29 캠퍼밴 경로(199km) · 번호는 시간별 일정 · 돌아가는 길은 실제 표지 우선':'숫자는 일정 번호 · 점은 주변 참고 장소')+'</p><div class="daily-map-links">'+pts.map((p,i)=>'<button class="btn small" data-map-pin="'+i+'">'+p.label+' '+esc(p.name)+'</button>').join('')+'</div>';
 }
 function mountDailyMap(d){
  const el=document.getElementById('daily-leaflet');if(!el)return;
@@ -260,7 +260,7 @@ function mountDailyMap(d){
  const m=L.map(el,{scrollWheelZoom:false});
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(m);
  if(d.cyclingRoute?.length)L.polyline(d.cyclingRoute,{color:'#17834c',weight:4,opacity:.85}).addTo(m).bindTooltip('자전거 기본 경로 · 약 17.4km');
- if(d.returnRoute?.length)L.polyline(d.returnRoute,{color:'#17834c',weight:4,opacity:.85}).addTo(m).bindTooltip('캠퍼밴 최종 경로 · 약 215km');
+ if(d.returnRoute?.length)L.polyline(d.returnRoute,{color:'#17834c',weight:4,opacity:.85}).addTo(m).bindTooltip('캠퍼밴 최종 경로 · 약 199km');
  const markers=pts.map(p=>L.marker([p.lat,p.lon],{title:p.name,icon:L.divIcon({className:'trip-pin-v44',html:'<span style="display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:'+(p.type==='paua'?'#de851b':'#203e35')+';color:white;border:2px solid white;box-sizing:border-box;font:700 13px/1 Arial">'+String(p.label)+'</span>',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(m).bindPopup(esc(p.name)+(p.description?'<br>'+esc(p.description):'')).on('click',()=>openStep(p)));
  const fit=()=>{m.invalidateSize();m.fitBounds(L.latLngBounds(pts.map(p=>[p.lat,p.lon])),{padding:[25,25],maxZoom:13});};
  fit();app.querySelector('.map-drawer')?.addEventListener('toggle',e=>{if(e.currentTarget.open)fit()});
