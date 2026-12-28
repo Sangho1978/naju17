@@ -10,12 +10,12 @@ const places={
  grey:['그레이마우스',-42.45,171.21],puna:['푸나카이키',-42.12,171.33],
  arthur:['아서스패스',-42.94,171.56],castle:['캐슬힐',-43.23,171.72],
  westport:['웨스트포트',-41.75,171.60],murchison:['머치슨',-41.80,172.33],motueka:['모투에카',-41.11,173.01],kaiteriteri:['카이테리테리',-41.03647,173.01737],nelson:['넬슨',-41.27,173.28],
- havelock:['해블록',-41.28,173.77],picton:['픽턴',-41.289,174.007],blenheim:['블레넘',-41.51,173.96],kaikoura:['카이코우라',-42.40,173.68]
+ havelock:['해블록',-41.28,173.77],picton:['픽턴',-41.289,174.007],blenheim:['블레넘',-41.51,173.96],kaikoura:['카이코우라',-42.40,173.68],gorebay:['고어베이',-42.85469,173.31192],cheviot:['체비엇',-42.81111,173.27397],amberley:['앰벌리',-43.149822,172.720205],kaiapoi:['카이아포이 LPG',-43.380229,172.660917],chcstay:['숙소 짐 하차',-43.531891,172.640447],fuel29:['디젤·AdBlue',-43.49920,172.54300],maui29:['Maui 반납',-43.475105,172.554968]
 };
 const shared=[['chc','tekapo'],['tekapo','cook','glentanner'],['glentanner','cromwell','queen'],['queen','glenorchy','queen'],['queen','teanau'],['teanau','milford','teanau'],['teanau','cromwell','wanaka'],['wanaka'],['wanaka','haast'],['haast','fox','franz']];
 const tails={
  1:[['franz'],['franz','hokitika','grey','puna'],['puna','grey','arthur'],['arthur','castle','chc'],['chc']],
- 2:[['wanaka','haast','fox','franz'],['franz','fox','franz'],['grey','puna','westport','murchison','motueka','kaiteriteri'],['kaiteriteri'],['kaiteriteri','motueka','nelson','havelock','picton'],['picton','blenheim','kaikoura'],['kaikoura','chc']]
+ 2:[['wanaka','haast','fox','franz'],['franz','fox','franz'],['grey','puna','westport','murchison','motueka','kaiteriteri'],['kaiteriteri'],['kaiteriteri','motueka','nelson','havelock','picton'],['picton','blenheim','kaikoura'],['kaikoura','gorebay','cheviot','amberley','kaiapoi','chcstay','fuel29','maui29','chc']]
 };
 export function northernPoints(date){
  const route=tails[2][date-23];
