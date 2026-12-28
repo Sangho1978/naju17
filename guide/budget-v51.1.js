@@ -1,4 +1,4 @@
-// Incremental update: only the two explicitly approved new receipt rows.
+// Incremental receipt updates through 2026-12-29 NZDT; actual payment dates preserved.
 // The existing receipt ledger remains in its original file.
 import {
  verifiedNzReceipts as previousReceipts,
@@ -6,19 +6,21 @@ import {
  isSupersededNzReceipt as previousSuperseded,
  verifiedNzLedgerDetails,
  nzStatementAudit as previousAudit
-} from './nz-receipts.js?v=51.0-base';
+} from './nz-receipts.js?v=51.8-base';
 export {verifiedNzLedgerDetails};
 export const addedReceipts=[
- {id:'receipt-nz-20261228-kaikoura-seafood',date:'2026-12-28',label:'카이코우라 해산물 점심',vendor:'Seafood Barbeque',amount:154901,currency:'KRW',localAmount:215,localCurrency:'NZD',category:'식비',payer:'한상호',split:'all'},
- {id:'receipt-nz-20261228-kaikoura-new-world',date:'2026-12-28',label:'카이코우라 저녁 장보기',vendor:'New World Kaikoura',amount:10032,currency:'KRW',localAmount:13.92,localCurrency:'NZD',category:'식재료·반찬',payer:'한상호',split:'all'}
+ {id:'receipt-nz-20261228-kaikoura-seafood',date:'2026-12-28',label:'카이코우라 해산물 점심',vendor:'Seafood Barbeque',amount:154901,currency:'KRW',localAmount:215,localCurrency:'NZD',category:'식비',payer:'한',split:'all'},
+ {id:'receipt-nz-20261228-kaikoura-new-world',date:'2026-12-28',label:'카이코우라 저녁 장보기',vendor:'New World Kaikoura',amount:10032,currency:'KRW',localAmount:13.92,localCurrency:'NZD',category:'식재료·반찬',payer:'한',split:'all'},
+ {id:'receipt-nz-20261228-kaikoura-seal-magnet',date:'2026-12-28',label:'카이코우라 물개 마그넷',vendor:'Pacific Jewels',amount:39478,currency:'KRW',localAmount:54.81,localCurrency:'NZD',category:'쇼핑·기념품',payer:'류',split:'all',note:'12/29 업로드 영수증 · 12/28 결제 · 마그넷 공통경비 기존 분류 적용'},
+ {id:'receipt-kr-20261211-samsung-travel-insurance',date:'2026-12-11',label:'삼성화재 여행자보험',vendor:'삼성화재',amount:26980,currency:'KRW',category:'여행 준비·서류',payer:'한',split:'personal',note:'12/29 업로드 영수증 · 12/11 결제 · 사용자가 한 개인경비로 확정'}
 ];
 export const verifiedNzReceipts=[...previousReceipts,...addedReceipts.filter(r=>!previousReceipts.some(p=>p.id===r.id))];
-export const nzStatementAudit={...previousAudit,driveDec28UploadCount:previousAudit.driveDec28UploadCount+2,driveDec28Unique:previousAudit.driveDec28Unique+2,driveDec28NZD:Math.round((previousAudit.driveDec28NZD+addedReceipts.reduce((s,r)=>s+r.localAmount,0))*100)/100,driveDec28KRW:previousAudit.driveDec28KRW+addedReceipts.reduce((s,r)=>s+r.amount,0)};
+export const nzStatementAudit={...previousAudit,driveDec28UploadCount:previousAudit.driveDec28UploadCount+2,driveDec28Unique:previousAudit.driveDec28Unique+2,driveDec28NZD:Math.round((previousAudit.driveDec28NZD+addedReceipts.slice(0,2).reduce((s,r)=>s+r.localAmount,0))*100)/100,driveDec28KRW:previousAudit.driveDec28KRW+addedReceipts.slice(0,2).reduce((s,r)=>s+r.amount,0),driveDec29Unique:2,driveDec29KRW:66458,driveDec29NZD:54.81};
 function matchingNew(e){
  const date=String(e.date||'').replace(/^12\//,'2026-12-'),label=[e.label,e.vendor,e.note].join(' ');
  return addedReceipts.find((r,i)=>r.id!==e.id&&r.payer===e.payer&&r.date===date&&
-  (i===0?/seafood\s*barbe?que|seafood\s*barbecue|카이코우라.*해산물|크레이[가-힣]*피[가-힣]*|플래터/i:/new\s*world.*kaikoura|카이코우라.*장보기/i).test(label)&&
-  ((e.currency==='KRW'&&Number(e.amount)===r.amount)||(e.currency==='NZD'&&Number(e.amount)===r.localAmount)));
+  [/seafood\s*barbe?que|seafood\s*barbecue|카이코우라.*해산물|크레이[가-힣]*피[가-힣]*|플래터/i,/new\s*world.*kaikoura|카이코우라.*장보기/i,/pacific\s*jewels|물개.*마그넷|물개.*마그네틱/i,/삼성화재|여행자보험|samsung.*insurance/i][i].test(label)&&
+  ((e.currency==='KRW'&&Number(e.amount)===r.amount)||(r.localCurrency==='NZD'&&e.currency==='NZD'&&Number(e.amount)===r.localAmount)));
 }
 export function isPriorNzReceipt(e){return previousPrior(e)||Boolean(matchingNew(e));}
 export function isSupersededNzReceipt(e){return previousSuperseded(e);}
@@ -79,13 +81,13 @@ function enhancePerson(card){
 }
 function enhanceRecent(section){
  if(section.querySelector('.trip-v511-new-receipts'))return;
- const group=el('div','recent-expense-group trip-v511-new-receipts'),head=el('h3','','12/28 오후 신규 영수증');
- head.append(el('span','','2건 · '+formatWon(addedReceipts.reduce((s,r)=>s+r.amount,0))));
+ const group=el('div','recent-expense-group trip-v511-new-receipts'),head=el('h3','','12/28~29 신규 업로드 영수증');
+ head.append(el('span','',addedReceipts.length+'건 · '+formatWon(addedReceipts.reduce((s,r)=>s+r.amount,0))));
  const grid=el('div','recent-expense-grid');
  for(const e of addedReceipts){
   const row=el('article','recent-expense-row'),left=el('div'),right=el('div','recent-expense-amount');
-  left.append(el('strong','',e.label),el('small','',e.date+' · '+e.payer+' · 공동(잠정)'));
-  right.append(el('strong','',formatWon(e.amount)),el('small','','NZD '+e.localAmount.toFixed(2)));
+  left.append(el('strong','',e.label),el('small','',e.date+' · '+e.payer+' · '+(e.split==='all'?'공통':'개인')));
+  right.append(el('strong','',formatWon(e.amount)));if(e.localAmount!=null)right.append(el('small','',e.localCurrency+' '+e.localAmount.toFixed(2)));
   row.append(left,right);grid.append(row);
  }
  const link=el('a','btn soft','일자별 장부에서 확인·수정');link.href='#budget/records';
@@ -100,7 +102,7 @@ function enhance(){
  document.querySelectorAll('.payer-spending-card').forEach(enhancePerson);
  document.querySelectorAll('.recent-expenses').forEach(enhanceRecent);
  for(const p of document.querySelectorAll('.budget-overview .budget-footnote')){
-  if(p.textContent.startsWith('12/28 신규 영수증 18건'))p.textContent='12/28 업로드 21장 중 중복 1장 제외 · 고유 20건 NZD 1,624.96 (1,173,944원) 반영. 오후 신규 2건 164,933원 추가. 이전 잠정·선승인 항목은 최종 결제 확인 시 정정합니다.';
+  if(p.textContent.startsWith('12/28 신규 영수증 18건'))p.textContent='12/28 업로드 21장 중 중복 1장 제외 · 고유 20건 NZD 1,624.96 (1,173,944원) 반영. 오후 신규 2건 164,933원과 12/29 업로드 2건 66,458원 추가. 주유 선승인 항목은 최종 결제 확인 시 정정합니다.';
  }
  const tab=document.querySelector('.budget-tabs a[href="#budget/person"]');if(tab&&tab.textContent!=='1인당 총 여행비')tab.textContent='1인당 총 여행비';
 }
@@ -111,3 +113,4 @@ if(typeof document!=='undefined'){
  if(root)new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
  window.addEventListener('hashchange',schedule);schedule();
 }
+

@@ -1,7 +1,7 @@
 import {cyclingEntry,renderCyclingGuide,mountCyclingGuide} from './wanaka-cycling.js?v=48.6';
 import {renderDayRecommendations,renderRecommendations,recCategory,recLabel} from './trip-recommendations.js?v=50.1';
 import {applyCoastalGuide,coastalGuide} from './coastal-guide.js?v=49.0';
-import {applyHolidayPlan,holidayInfo,holidayPhoto,holidayGallery,remainingHTML,mountRemaining,finaleHTML,mountFinale} from './north-holiday.js?v=51.6';
+import {applyHolidayPlan,holidayInfo,holidayPhoto,holidayGallery,remainingHTML,mountRemaining,finaleHTML,mountFinale} from './north-holiday.js?v=51.8';
 let cleanupRemaining;
 import {routeOverview} from './route-overview.js?v=51.6';
 import {editorial,category} from './day-editorial.js?v=49.0';
@@ -297,16 +297,17 @@ function mapPage(n=0){const d=n?day(n):null;return heading('FOLLOW OUR ROUTE','�
 function ledgerTable(rows){return `<div class="budget-cards">${rows.map((r,i)=>`<article class="budget-card"><div class="budget-card-head"><b class="budget-card-title">${esc(r.label)}</b><strong class="budget-card-amount amount">${won(r.amount)}</strong></div><div class="budget-card-meta"><span>${r.date?short(r.date):'날짜 미확인'}</span><span class="pill ${r.kind==='confirmed'?'confirmed':'plan'}">${r.kind==='confirmed'?'증빙 확인':'계획·환산'}</span></div>${r.note?`<details class="budget-note-disclosure" data-detail-key="ledger-${i}"><summary>근거 보기</summary><p>${esc(r.note)}</p></details>`:''}</article>`).join('')}</div>`;}
 // Confirmed receipts from the December 11 shared preparation purchases.
 const preparationReceiptGroups=[{"key":"receipt-20261211-coupang","date":"2026-12-11","vendor":"쿠팡","known":[49810,35550],"items":[["kimchi-soup","동결건조 김칫국","국·육수",12650,"10개","예찬원 50g × 2상자"],["crab-soup","홍게된장국","국·육수",14460,"20개","신송 50g × 4상자"],["stock","멸치디포리 육수링","국·육수",6690,"40개","백설 80g × 2봉"],["sugar","하얀설탕","양념·조미료",1750,"400g","백설"]]},{"key":"receipt-20261211-mart","date":"2026-12-11","vendor":"365 식자재마트","known":[31740],"items":[["neoguri","얼큰한 너구리","라면·즉석밥",4800,"5봉","멀티팩 1개"],["ojingeo","오징어짬뽕","라면·즉석밥",5500,"5봉","멀티팩 1개"],["pancake","부침가루","식재료·반찬",2400,"500g","오뚜기"],["seaweed","자른 미역","식재료·반찬",3200,"50g","오뚜기"],["ssamjang","순창 쌈장","양념·조미료",2000,"170g × 2",""],["noodles","국수 중면","식재료·반찬",2900,"700g","오뚜기"],["herbsalt","허브맛솔트","양념·조미료",4000,"50g","백설"],["pepper","순후추","양념·조미료",2300,"20g","오뚜기"],["salt","히말라야 꽃소금","양념·조미료",3900,"160g",""],["bag","종량제 봉투","캠핑·생활",740,"20L × 1",""]]},{"key":"receipt-20261212-daiso","date":"2026-12-12","vendor":"다이소","known":[24200,18200],"items":[["soy","샘표 진간장 금F3","양념·조미료",2000,"250mL",""],["tuna","동원 참치액 진","양념·조미료",2000,"240g",""],["gim","두 번 구운 김밥김","식재료·반찬",2000,"23g / 10매",""],["paperbag","종이봉투","캠핑·생활",200,"1개",""],["heartglasses","하트 틴트 파티안경","파티·촬영",1000,"1개",""],["xmasglasses","크리스마스 파티안경","파티·촬영",1000,"1개",""],["balloon0","숫자 은박풍선 0","파티·촬영",500,"1팩",""],["balloon2","숫자 은박풍선 2","파티·촬영",1000,"2팩",""],["curtain","파티커튼","파티·촬영",1000,"1개",""],["heartballoon","하트 풍선","파티·촬영",1000,"6개입 1팩",""],["tablecloth","파티용 테이블보","파티·촬영",1000,"1개",""],["xmasfelt","크리스마스 펠트용품","파티·촬영",2000,"1개","영수증 상품명 일부 잘림"],["balloon7","숫자 은박풍선 7","파티·촬영",500,"1팩",""],["insulation","단열시트","캠핑·생활",3000,"1개",""]]},{"key":"receipt-20261213-individual","date":"2026-12-13","vendor":"개별구매","known":[],"items":[["jin","진라면 매운맛","라면·즉석밥",2440,"120g × 4봉","10/25 주문 5봉 3,050원 중 4봉 비례 배분 (610원/봉)"],["rice","햇반 백미밥","라면·즉석밥",7470,"210g × 6개 가격 기준","표시가격 7,470원 그대로 반영; 실제 결제 증빙 미확인, 기존 검역 반입 수량과 별개"]]}];
-const preparationReceipts=preparationReceiptGroups.flatMap(g=>g.items.map(([key,label,category,amount,qty,detail])=>({id:g.key+'-'+key,receiptId:g.key,date:g.date,label,amount,currency:'KRW',category,vendor:g.vendor,note:qty+(detail?' · '+detail:''),payer:'한상호',split:'all'})));
-const verifiedGuangzhouExpenses=[{"id":"receipt-gz-20261213-didi","date":"2026-12-13","label":"광저우 공항 디디택시","amount":16540,"currency":"KRW","localAmount":83.3,"localCurrency":"CNY","category":"주유·교통","vendor":"DiDi Taxi","payer":"한상호","split":"all","note":"카드 영수증 원화환산액 16,540원 · 현지 결제 83.30위안 · 12/13"},{"id":"receipt-gz-20261213-dinner","date":"2026-12-13","label":"광저우 첫날 저녁식사","amount":87946,"currency":"KRW","localAmount":442.9,"localCurrency":"CNY","category":"식비","vendor":"광저우 서팡제 상업관리","payer":"한상호","split":"all","note":"카드 영수증 원화환산액 87,946원 · 현지 결제 442.90위안 · 12/13"},{"id":"receipt-gz-20261214-dimsum","date":"2026-12-14","label":"녹운다거 딤섬 점심","amount":242,"currency":"CNY","category":"식비","vendor":"禄运茶居（领展店）","payer":"정형모","split":"all","note":"종이 영수증과 알리페이 일치 · 3인 식사 · 13:08 결제 · 원화 증빙 미확인"},{"id":"receipt-gz-20261214-citytour","date":"2026-12-14","label":"광저우 클룩 시티투어","amount":21900,"currency":"KRW","category":"관광·입장","vendor":"Klook","payer":"정형모","split":"all","note":"결제완료 21,900원 · 12/14 이용일 기준 (결제일·인원수 증빙 미확인) · 밀포드사운드와 별도"}];
-const guangzhouReferenceRecords=[{"date":"2026-12-13","label":"광저우 숙소 보증금","amount":61358,"currency":"KRW","localAmount":309,"localCurrency":"CNY","payer":"한상호","note":"카드 영수증 원화환산액 · 반환 여부 미확인 · 공동/개인 경비 합계 제외","kind":"deposit"},{"date":"2026-12-13","label":"복권 수입 · 알리페이 입금","amount":470,"currency":"CNY","payer":"복권 수입","note":"복권 수입 470위안 · 정산 제외","kind":"in"},{"date":"2026-12-13","label":"동북식 바비큐 식당","amount":209,"currency":"CNY","payer":"복권 수입","note":"복권 수입에서 사용 · 공동/개인 경비 제외","kind":"out"},{"date":"2026-12-14","label":"스타벅스","amount":143.5,"currency":"CNY","payer":"복권 수입","note":"복권 수입에서 사용 · 공동/개인 경비 제외","kind":"out"},{"date":"2026-12-14","label":"활판인쇄 문화 체험","amount":90,"currency":"CNY","payer":"복권 수입","note":"복권 수입에서 사용 · 공동/개인 경비 제외","kind":"out"}];
+const preparationReceipts=preparationReceiptGroups.flatMap(g=>g.items.map(([key,label,category,amount,qty,detail])=>({id:g.key+'-'+key,receiptId:g.key,date:g.date,label,amount,currency:'KRW',category,vendor:g.vendor,note:qty+(detail?' · '+detail:''),payer:'한',split:'all'})));
+const verifiedGuangzhouExpenses=[{"id":"receipt-gz-20261213-didi","date":"2026-12-13","label":"광저우 공항 디디택시","amount":16540,"currency":"KRW","localAmount":83.3,"localCurrency":"CNY","category":"주유·교통","vendor":"DiDi Taxi","payer":"한","split":"all","note":"카드 영수증 원화환산액 16,540원 · 현지 결제 83.30위안 · 12/13"},{"id":"receipt-gz-20261213-dinner","date":"2026-12-13","label":"광저우 첫날 저녁식사","amount":87946,"currency":"KRW","localAmount":442.9,"localCurrency":"CNY","category":"식비","vendor":"광저우 서팡제 상업관리","payer":"한","split":"all","note":"카드 영수증 원화환산액 87,946원 · 현지 결제 442.90위안 · 12/13"},{"id":"receipt-gz-20261214-dimsum","date":"2026-12-14","label":"녹운다거 딤섬 점심","amount":242,"currency":"CNY","category":"식비","vendor":"禄运茶居（领展店）","payer":"정","split":"all","note":"종이 영수증과 알리페이 일치 · 3인 식사 · 13:08 결제 · 원화 증빙 미확인"},{"id":"receipt-gz-20261214-citytour","date":"2026-12-14","label":"광저우 클룩 시티투어","amount":21900,"currency":"KRW","category":"관광·입장","vendor":"Klook","payer":"정","split":"all","note":"결제완료 21,900원 · 12/14 이용일 기준 (결제일·인원수 증빙 미확인) · 밀포드사운드와 별도"}];
+const guangzhouReferenceRecords=[{"date":"2026-12-13","label":"광저우 숙소 보증금","amount":61358,"currency":"KRW","localAmount":309,"localCurrency":"CNY","payer":"한","note":"카드 영수증 원화환산액 · 반환 여부 미확인 · 공동/개인 경비 합계 제외","kind":"deposit"},{"date":"2026-12-13","label":"복권 수입 · 알리페이 입금","amount":470,"currency":"CNY","payer":"복권 수입","note":"복권 수입 470위안 · 정산 제외","kind":"in"},{"date":"2026-12-13","label":"동북식 바비큐 식당","amount":209,"currency":"CNY","payer":"복권 수입","note":"복권 수입에서 사용 · 공동/개인 경비 제외","kind":"out"},{"date":"2026-12-14","label":"스타벅스","amount":143.5,"currency":"CNY","payer":"복권 수입","note":"복권 수입에서 사용 · 공동/개인 경비 제외","kind":"out"},{"date":"2026-12-14","label":"활판인쇄 문화 체험","amount":90,"currency":"CNY","payer":"복권 수입","note":"복권 수입에서 사용 · 공동/개인 경비 제외","kind":"out"}];
 // Match only the exact date, currency, amount and identifying merchant/label of known receipts.
 function isPriorGuangzhouReceipt(e){
  const text=[e.label,e.vendor,e.note].join(' '),date=String(e.date||'').replace(/^12\//,'2026-12-'),value=Number(e.amount);
  const is=(day,krw,cny,pattern)=>date==='2026-12-'+day&&pattern.test(text)&&((e.currency==='KRW'&&value===krw)||(e.currency==='CNY'&&value===cny));
  return is('13',16540,83.3,/디디|didi|공항.?택시/i)||is('13',87946,442.9,/저녁|서팡제/i)||is('13',61358,309,/보증금|deposit/i)||is('14',null,242,/딤섬|녹운|록운|禄运|祿運/i)||is('14',21900,null,/시티.?투어|city.?tour|클룩|klook/i)||is('13',null,470,/알리페이|alipay|입금/i)||is('13',null,209,/바비큐|바베큐|동북|东北|烧烤/i)||is('14',null,143.5,/스타벅스|starbucks|星巴克/i)||is('14',null,90,/활판|인쇄|印匠|活版/i);
 }
-const expenseNames=['한상호','류준호','정형모'];
+const expenseNames=['한','류','정'];
+const displayMember=value=>{const v=String(value??'').trim();return /^[한류정][가-힣]{2}$/.test(v)?v[0]:v;};
 const expenseSourcePrefix='구매처: ';
 function budgetFields(record,fallback={}){
  const original=String(record.note??''),cut=original.indexOf('\n');
@@ -341,14 +342,14 @@ function isPriorPersonalUnitCopy(e,seeds){
 function seededExpenses(){
  const base=data.ledger.filter(r=>r.kind==='confirmed'&&!personalUnitAllocations.some(spec=>spec.ledgerId===r.id)).map(r=>{
   const verified=verifiedNzLedgerDetails[r.id];
-  return {id:'ledger-'+r.id,date:r.date||'2026-12-13',label:r.label,amount:r.amount,currency:r.currency||'KRW',category:r.id==='rental'?'주유·교통':'숙박',vendor:verified?.vendor||r.vendor||'미기재',localAmount:verified?.localAmount??r.localAmount,localCurrency:verified?.localCurrency??r.localCurrency,note:r.note+(verified?' · '+verified.note:'')+(r.date?'':' · 결제일 미확인(12/13 이용일 표시)'),payer:'한상호',split:'all'};
+  return {id:'ledger-'+r.id,date:r.date||'2026-12-13',label:r.label,amount:r.amount,currency:r.currency||'KRW',category:r.id==='rental'?'주유·교통':'숙박',vendor:verified?.vendor||r.vendor||'미기재',localAmount:verified?.localAmount??r.localAmount,localCurrency:verified?.localCurrency??r.localCurrency,note:r.note+(verified?' · '+verified.note:'')+(r.date?'':' · 결제일 미확인(12/13 이용일 표시)'),payer:'한',split:'all'};
  });
  return [...base,...provisionalPersonalUnits(),...preparationReceipts,...verifiedGuangzhouExpenses,...verifiedNzReceipts];
 }
 function expenseRecords(){
  const seeds=seededExpenses(),seedById=new Map(seeds.map(e=>[e.id,e])),groups=new Map(preparationReceiptGroups.map(g=>[g.key,g]));
  // Keep device data intact; recognised previous duplicate rows are replaced only in the view.
- const saved=[...(state.expenses||[])].sort((x,y)=>Number(!personalUnitAllocations.some(s=>x.id==='ledger-'+s.ledgerId))-Number(!personalUnitAllocations.some(s=>y.id==='ledger-'+s.ledgerId))).map(normalizePersonalUnitRecord).filter(Boolean).filter(e=>e.id!=='receipt-20261213-individual-canned-kimchi'&&!isSupersededNzReceipt(e)&&(seedById.has(e.id)||(!isPriorGuangzhouReceipt(e)&&!isPriorNzReceipt(e)&&!isPriorPersonalUnitCopy(e,seeds))));
+ const saved=[...(state.expenses||[])].sort((x,y)=>Number(!personalUnitAllocations.some(s=>x.id==='ledger-'+s.ledgerId))-Number(!personalUnitAllocations.some(s=>y.id==='ledger-'+s.ledgerId))).map(e=>({...e,payer:displayMember(e.payer)})).map(normalizePersonalUnitRecord).filter(Boolean).filter(e=>e.id!=='receipt-20261213-individual-canned-kimchi'&&!isSupersededNzReceipt(e)&&(seedById.has(e.id)||(!isPriorGuangzhouReceipt(e)&&!isPriorNzReceipt(e)&&!isPriorPersonalUnitCopy(e,seeds))));
  const uniqueSaved=Array.from(new Map(saved.map(e=>[e.id,e])).values());
  const itemEdited=new Set(uniqueSaved.map(e=>seedById.get(e.id)?.receiptId).filter(Boolean));
  // Recognised previous whole-receipt rows are replaced in the view, not deleted from device data.
@@ -418,13 +419,13 @@ function downloadBackup(snapshot,prefix){
 }
 function accountPanel(){
   const files=legacyAttachments.map(file=>{const url=URL.createObjectURL(file.blob);urls.push(url);return `<a class="doc-row" href="${esc(url)}" target="_blank" rel="noopener"><span><b>${esc(file.name)}</b><small>${esc(file.date)} · 이름 등록 전 보관한 원본 사본</small></span></a>`;}).join('');
-  return `<section class="panel settings-section account-panel"><div class="mini-heading"><h2>내 계정</h2></div><p class="account-name">${esc(authSession.name)} 님</p><div class="actions"><button class="btn" id="account-logout">로그아웃</button><a class="btn soft" href="#install">앱 설치</a></div></section>${legacyCount||legacyAttachments.length?`<details class="panel settings-section" data-detail-key="legacy-device-records"><summary>이름 등록 전 기기 기록 · ${legacyCount}개${legacyAttachments.length?' / 파일 '+legacyAttachments.length+'개':''}</summary><div class="disclosure-body"><p>기존 공용 기록의 원본을 보존했습니다. 필요한 경우 내 이름의 수첩으로 복사하거나 별도 백업을 받을 수 있습니다. 같은 항목은 기존 값으로 갱신되며, 파일은 아래에서 각각 저장하세요.</p><div class="actions"><button class="btn soft" id="import-legacy">내 기록으로 복사</button><button class="btn" id="export-legacy">기존 기록 백업</button></div>${files}</div></details>`:''}`;
+  return `<section class="panel settings-section account-panel"><div class="mini-heading"><h2>내 계정</h2></div><p class="account-name">${esc(displayMember(authSession.name))} 님</p><div class="actions"><button class="btn" id="account-logout">로그아웃</button><a class="btn soft" href="#install">앱 설치</a></div></section>${legacyCount||legacyAttachments.length?`<details class="panel settings-section" data-detail-key="legacy-device-records"><summary>이름 등록 전 기기 기록 · ${legacyCount}개${legacyAttachments.length?' / 파일 '+legacyAttachments.length+'개':''}</summary><div class="disclosure-body"><p>기존 공용 기록의 원본을 보존했습니다. 필요한 경우 내 이름의 수첩으로 복사하거나 별도 백업을 받을 수 있습니다. 같은 항목은 기존 값으로 갱신되며, 파일은 아래에서 각각 저장하세요.</p><div class="actions"><button class="btn soft" id="import-legacy">내 기록으로 복사</button><button class="btn" id="export-legacy">기존 기록 백업</button></div>${files}</div></details>`:''}`;
 }
 function render(){
  if(!data)return;
  if(!authSession||authTransition){renderLocked();return;}
  document.body.classList.remove('is-locked');
- document.getElementById('member-name').textContent=authSession.name+' 님';
+ document.getElementById('member-name').textContent=displayMember(authSession.name)+' 님';
  for(const element of app.querySelectorAll('details[data-detail-key]'))disclosureState.set(lastRenderedRoute+'|'+element.dataset.detailKey,element.open);
  releaseView();updateStatus();refreshNotificationProfile(state);
  const {page,arg}=route();currentPage=page;document.body.dataset.view=page;const active=page==='markets'?'map':['golf','cycling'].includes(page)?'tours':page==='day'?'days':page==='stay'?'stays':['docs','checks','food','settings','sources','notifications'].includes(page)?'more':page;
@@ -556,7 +557,7 @@ document.getElementById('member-logout').addEventListener('click',()=>void logou
 async function loadTripData(){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
-    const response=await fetch('./trip-data.json?v=34.0',{signal:controller.signal});
+    const response=await fetch('./trip-data.json?v=51.8',{signal:controller.signal});
     if(!response.ok)throw Error('일정 파일을 불러오지 못했습니다. 잠시 후 다시 열어주세요.');
     return applyRoadbookTripUpdates(await response.json());
   }catch(error){
@@ -583,4 +584,5 @@ async function init(){
   }
 }
 void init();
+
 
