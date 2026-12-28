@@ -24,7 +24,7 @@ import {renderPreparation,bindPreparation} from './prep-ui.js?v=48.0';
 import {mealRowFor,MEALS} from './meal-planner.js?v=47.9';
 import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=49.0';
 import {applyRoadbookTripUpdates,applyQueenstownWeatherPlan,applyWanakaTransitPlan} from './roadbook-trip-updates.js?v=48.7';
-import {expenseDate,buildExpenseRecord,calculateSettlement,calculatePayerSpending} from './expense-model.js?v=50.7';
+import {renderFinalBudget} from './budget-final.js?v=51.3';
 import {verifiedNzReceipts,isPriorNzReceipt,isSupersededNzReceipt,verifiedNzLedgerDetails,nzStatementAudit} from './nz-receipts.js?v=51.0';
 
 const app=document.getElementById('app');
@@ -42,11 +42,10 @@ const external=(label,url,cls='btn small')=>`<a class="${cls}" href="${esc(safeU
 const mapURL=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 const ICONS={recommendations:'<path d="m12 3 2.7 5.6 6.2.9-4.5 4.4 1.1 6.2-5.5-3-5.5 3 1.1-6.2L3 9.5l6.3-.9Z"/>',journal:'<path d="M4 6h4l2-3h4l2 3h4v15H4Z"/><circle cx="12" cy="13" r="4"/>',notifications:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6"/>',home:'<path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/>',days:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16M8 14h3m2 0h3M8 17h3"/>',stays:'<path d="m2 20 10-17 10 17ZM12 3v17M8 20l4-7 4 7"/>',tours:'<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6Z"/>',map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/>',budget:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10V5l14-2v3m0 8h4v4h-4Z"/>',docs:'<path d="M6 3h9l4 4v14H6ZM14 3v5h5M9 12h7m-7 4h7"/>',checks:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 12 3 3 7-7"/>',food:'<path d="M5 3v7m3-7v7m-6-7v7q3 5 6 0M5 14v7m12-18v18m0-18c-5 3-5 9 0 9"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',settings:'<path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.5 5.5l2 2m9 9 2 2m0-13-2 2m-9 9-2 2"/><circle cx="12" cy="12" r="5"/>',cloud:'<path d="M6 18a5 5 0 1 1 1-10 6 6 0 0 1 12 2 4 4 0 0 1-1 8Z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>'};
 const icon=k=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">${ICONS[k]||ICONS.info}</svg>`;
-const navItems=[['remaining','남은 여행'],['days','하루 일정'],['home','오늘 홈'],['recommendations','추천'],['stays','전체 숙박'],['map','여행 지도'],['tours','관광·체험'],['budget','여행 경비'],['more','자료·준비']];
+const navItems=[['remaining','남은 여행'],['days','하루 일정'],['home','오늘 홈'],['recommendations','추천'],['stays','전체 숙박'],['map','여행 지도'],['tours','관광·체험'],['budget','여행 결산'],['more','자료·준비']];
 let data,state,urls=[],noticeTimer,currentPage='home';
-let noteRevision=0,expenseSaving=false,storeRenderTimer,needsStoreRender=false,lastRenderedState='';
+let noteRevision=0,storeRenderTimer,needsStoreRender=false,lastRenderedState='';
 const pendingNotes=new Map(),noteSaves=new Map();
-const expenseDrafts=new Map();
 const disclosureState=new Map();
 let lastRenderedRoute='';
 let authSession=null,authTransition=false,authWork=Promise.resolve(),authEpoch=0;
@@ -98,7 +97,7 @@ async function flushPendingNotes(){
 function viewFingerprint(value){return JSON.stringify({profile:value.profile,checks:value.checks,notes:value.notes,camps:value.camps,expenses:value.expenses,persistent:value.persistent,connection:value.connection,cloudPreparation:value.cloudPreparation});}
 function isEditing(){
   const active=document.activeElement;
-  return expenseSaving||[...pendingNotes.values()].some(x=>x.profile===state.profile)||
+  return [...pendingNotes.values()].some(x=>x.profile===state.profile)||
     !!app.querySelector('form[data-dirty="true"]')||
     (active&&app.contains(active)&&active.matches('textarea,select,input:not([type="checkbox"]):not([type="file"]):not([type="submit"]):not([type="button"]),[contenteditable="true"]'));
 }
@@ -117,17 +116,6 @@ function releaseView(){
   cleanupLogin?.();cleanupLogin=null;cleanupInstall?.();cleanupInstall=null;
   cleanupDashboard();cleanupDayWeather?.();cleanupDayWeather=null;clearTimeout(storeRenderTimer);needsStoreRender=false;
   urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
-}
-function captureExpenseDraft(){
-  const form=app.querySelector('#expense-form[data-dirty="true"]');
-  if(form&&!expenseSaving)expenseDrafts.set(store.getState().profile,Object.fromEntries(new FormData(form)));
-}
-function restoreExpenseDraft(){
-  const form=app.querySelector('#expense-form'),draft=expenseDrafts.get(state.profile);
-  if(!form||!draft)return;
-  for(const [key,value] of Object.entries(draft))if(form.elements.namedItem(key))form.elements.namedItem(key).value=value;
-  form.dataset.dirty='true';
-  const entry=app.querySelector('#expense-entry');if(entry)entry.open=true;
 }
 function renderLocked(){
   document.body.classList.add('is-locked');
@@ -154,7 +142,7 @@ function renderLocked(){
 function queueAuthSession(next){
   const epoch=++authEpoch;
   store.cancelPendingCloudConnection();
-  captureExpenseDraft();
+  
   authTransition=true;authSession=null;renderLocked();
   const task=authWork.catch(()=>{}).then(async()=>{
     await flushPendingNotes();
@@ -178,8 +166,6 @@ function queueAuthSession(next){
 async function logout(){
   if(authTransition)return;
   try{
-    if(expenseSaving){notify('지출을 저장하는 중입니다. 잠시 후 로그아웃해 주세요.');return;}
-    if(app.querySelector('#expense-form[data-dirty="true"]')){notify('입력 중인 지출을 먼저 저장해 주세요.');return;}
     await flushPendingNotes();deviceAuth.signOutDeviceAccount();await authWork;
     history.replaceState(null,'','#home');window.scrollTo(0,0);
   }catch(error){notify(error.message||'기록을 저장한 뒤 다시 로그아웃해 주세요.');}
@@ -320,8 +306,6 @@ function isPriorGuangzhouReceipt(e){
  return is('13',16540,83.3,/디디|didi|공항.?택시/i)||is('13',87946,442.9,/저녁|서팡제/i)||is('13',61358,309,/보증금|deposit/i)||is('14',null,242,/딤섬|녹운|록운|禄运|祿運/i)||is('14',21900,null,/시티.?투어|city.?tour|클룩|klook/i)||is('13',null,470,/알리페이|alipay|입금/i)||is('13',null,209,/바비큐|바베큐|동북|东北|烧烤/i)||is('14',null,143.5,/스타벅스|starbucks|星巴克/i)||is('14',null,90,/활판|인쇄|印匠|活版/i);
 }
 const expenseNames=['한상호','류준호','정형모'];
-const expenseCategories=['식비','라면·즉석밥','국·육수','양념·조미료','식재료·반찬','파티·촬영','캠핑·생활','숙박','주유·교통','관광·입장','쇼핑','기타'];
-const budgetFilters={vendor:'',category:'',split:''};
 const expenseSourcePrefix='구매처: ';
 function budgetFields(record,fallback={}){
  const original=String(record.note??''),cut=original.indexOf('\n');
@@ -373,30 +357,6 @@ function expenseRecords(){
  return [...seeds.filter(e=>!savedIds.has(e.id)&&!legacyOverrides.has(e.receiptId)).map(e=>budgetFields(e)),...activeSaved.map(e=>budgetFields(e,seedById.get(e.id)||groups.get(e.id)||{}))];
 }
 function expenseTotals(records){const result={};for(const e of records)result[e.currency]=(result[e.currency]||0)+e.amount;return Object.entries(result).map(([c,v])=>esc(c)+' '+fmt(v)).join(' · ')||'0원';}
-function budgetConverted(records){
- const rate=Number(data.fx.value);
- return records.filter(e=>e.currency==='KRW'||(e.currency==='NZD'&&rate>0)).map(e=>({...e,amount:e.currency==='NZD'?Math.round(e.amount*rate):e.amount,currency:'KRW'}));
-}
-function budgetWonTotal(records){return budgetConverted(records).reduce((sum,e)=>sum+Math.round(e.amount),0);}
-function budgetSettlementData(records,currency,converted=false){
- return calculateSettlement(records,currency,expenseNames,converted);
-}
-function expenseSummary(records,currency,converted=false){
- const {scale,total,unknown,people}=budgetSettlementData(records,currency,converted);
- const amountText=v=>(v/scale).toLocaleString('ko-KR',{maximumFractionDigits:scale===1?0:2})+(currency==='KRW'?'원':'');
- return `<div class="budget-settlement"><div class="budget-settlement-total"><span>${converted?'원화 기준':esc(currency)+' 원금'}</span><strong>${amountText(total)}</strong></div><div class="budget-people">
- ${people.map(({name,paid,share,net})=>`<article class="budget-person-row"><h3>${esc(name)}</h3><div class="budget-person-paid"><span>실제 결제</span><b class="amount">${amountText(paid)}</b></div><div class="budget-person-share"><span>1/N 부담</span><b class="amount">${amountText(share)}</b></div><div class="budget-person-net ${net>0?'is-credit':net<0?'is-debit':'is-neutral'}"><span>${net>0?'받을 금액':net<0?'낼 금액':'정산 완료'}</span><strong class="amount">${amountText(Math.abs(net))}</strong></div></article>`).join('')}
- </div></div>`+(unknown?`<p class="budget-warning">결제자 미지정 ${amountText(unknown)} · 결제자를 지정해야 정산액이 확정됩니다.</p>`:'');
-}
-function settlement(records){
- const common=records.filter(e=>e.split==='all');
- const currencies=[...new Set(common.map(e=>e.currency))];
- const rate=Number(data.fx.value),converted=budgetConverted(common);
- return `<section class="panel budget-section budget-settlement-section"><div class="budget-section-head"><h2>3인 공동경비 정산</h2><span class="budget-tag shared">공동</span></div>
- ${converted.length?expenseSummary(converted,'KRW',true):'<p class="empty">원화로 환산할 공동 지출이 없습니다.</p>'}
- ${currencies.some(c=>c!=='KRW')?`<details class="budget-reference" data-detail-key="budget-original-currencies" open><summary>통화별 원금 정산</summary><div class="budget-reference-body">${currencies.map(c=>expenseSummary(common.filter(e=>e.currency===c),c)).join('')}</div></details>`:''}
- <p class="budget-footnote">NZ$1 = ${fmt(rate)}원 · 기존 계획 환율. 원 단위 잔여금은 구성원 표시 순서대로 배분합니다. 개인경비는 공동 정산에서 제외합니다.</p></section>`;
-}
 function guangzhouReferenceSection(){
  const deposit=guangzhouReferenceRecords.find(e=>e.kind==='deposit');
  const balanceRecords=guangzhouReferenceRecords.filter(e=>e.kind!=='deposit');
@@ -405,129 +365,9 @@ function guangzhouReferenceSection(){
  return `<section class="panel budget-section"><div class="budget-section-head"><div><h2>보증금·알리페이 입출금</h2><p>기록만 유지 · 총 경비와 3인 분담에서 제외</p></div><span class="budget-tag">정산 제외</span></div><div class="budget-record-list">${row(deposit)}</div><details class="budget-reference" data-detail-key="gz-alipay-reference" open><summary>복권 수입 알리페이 잔액 · CNY ${fmt(balance)}</summary><div class="budget-reference-body"><div class="budget-record-list">${balanceRecords.map(row).join('')}</div><p class="budget-footnote">복권 수입 470위안 중 442.50위안 사용 · 잔액 27.50위안 (확인된 거래 기준)</p></div></details></section>`;
 }
 
-const dec28ExpenseIds=["receipt-nz-20261225-pancake-parking","receipt-nz-20261225-pancake-cafe","receipt-nz-20261225-marahau-stay","receipt-nz-20261225-kaiteriteri-stay","receipt-nz-20261226-marahau-water-taxi-1","receipt-nz-20261226-marahau-water-taxi-2","receipt-nz-20261226-marahau-coffee","receipt-nz-20261226-motueka-new-world","receipt-nz-20261226-motueka-wine","receipt-nz-20261227-riwaka-fuel","receipt-nz-20261227-richmond-soju","receipt-nz-20261227-cloudy-bay-wine","receipt-nz-20261227-kaikoura-stay","receipt-nz-20261227-kaikoura-wash","receipt-nz-20261226-icecream-ryu","receipt-nz-20261227-dryer-jung","receipt-nz-20261228-kaikoura-bike","receipt-nz-20261228-why-not-coffee"];
-const newestDriveExpenseIds=["receipt-nz-20261224-fox-glacier-fuel-90","receipt-nz-20261224-greymouth-stay","receipt-nz-20261224-greymouth-new-world","receipt-nz-20261224-mobil-greymouth"];
-const latestDriveExpenseIds=['receipt-nz-20261222-dryer-han','receipt-nz-20261223-camper-door-ryu','receipt-nz-20261223-franz-josef-stay','receipt-nz-20261223-fox-glacier-fuel-20','receipt-nz-20261223-fox-glacier-fuel-40','receipt-nz-20261223-franz-josef-four-square'];
-const latestReconciledExpenseIds=['receipt-nz-20261218-tinco-extra','receipt-nz-20261218-aotea-extra','receipt-nz-20261221-rd-petroleum'];
-function recentBudgetEvidence(records,compact=false){
- const byId=new Map(records.map(e=>[e.id,e]));
- const dec28=dec28ExpenseIds.map(id=>byId.get(id)).filter(Boolean);
- const newest=newestDriveExpenseIds.map(id=>byId.get(id)).filter(Boolean);
- const drive=latestDriveExpenseIds.map(id=>byId.get(id)).filter(Boolean);
- const statement=latestReconciledExpenseIds.map(id=>byId.get(id)).filter(Boolean);
- const count=dec28.length+newest.length+drive.length+statement.length,expected=dec28ExpenseIds.length+newestDriveExpenseIds.length+latestDriveExpenseIds.length+latestReconciledExpenseIds.length;
- const displayAmount=e=>e.currency==='KRW'?won(e.amount):esc(e.currency)+' '+fmt(e.amount);
- const mini=rows=>'<div class="recent-expense-grid">'+rows.map(e=>`<article class="recent-expense-row"><div><strong>${esc(e.label)}</strong><small>${esc(e.date)} · ${esc(e.payer||'미지정')} · ${e.split==='all'?'공동':e.split==='personal'?'개인':'미지정'}</small></div><div class="recent-expense-amount"><strong>${displayAmount(e)}</strong>${e.localCurrency&&e.localAmount!=null&&e.currency!==e.localCurrency?`<small>${esc(e.localCurrency)} ${fmt(e.localAmount)}</small>`:''}</div></article>`).join('')+'</div>';
- const group=(title,rows,total)=>`<div class="recent-expense-group"><h3>${title} <span>${rows.length}건 · ${total}</span></h3>${compact?mini(rows):expenseList(rows,'recent-'+title)}</div>`;
- return `<section class="panel budget-section recent-expenses"><div class="budget-section-head"><div><h2>최근 영수증 반영 현황</h2><p>12/28 구글 드라이브 재대조 · 실제 결제와 잠정 입력 포함</p></div><span class="budget-tag shared">${count}/${expected}건</span></div>${count!==expected?'<p class="budget-warning">기록 수가 대조표와 달라 일부 항목 점검이 필요합니다.</p>':''}${group('12/28 영수증 · 최신 대조',dec28,expenseTotals(dec28))}${group('12/25 오전 신규 업로드',newest,expenseTotals(newest))}${group('12/24 업로드 증빙',drive,expenseTotals(drive))}${group('12/25 추가 대조',statement,expenseTotals(statement))}<p class="budget-footnote">이 목록은 총 경비에 포함된 항목의 빠른 확인용입니다. 다시 더하지 않습니다. 표시일은 업로드일이 아닌 실제 결제일입니다. 긴급출동 현지 금액은 사용자 확인액, 이전 추가 3건 원화액은 미확인입니다. 12/25 새 증빙 4건은 12/24 현지 실제 결제일 기준입니다.</p><div class="actions">${compact?'<a class="btn primary" href="#budget/recent">최근 영수증 상세·수정</a>':'<a class="btn" href="#budget">정산 개요</a>'}<a class="btn soft" href="https://drive.google.com/drive/folders/11_UV-I_ulqH2HYzKu4gDZ64Zzg-iA9dE" target="_blank" rel="noopener noreferrer">경비영수증 폴더</a></div></section>`;
-}
-
-function budgetPersonSummary(records,detailed=false){
- const airPlan=data.ledger.find(e=>e.id==='air'&&e.kind==='planning'&&e.currency==='KRW');
- const expectedAir=airPlan?Math.round(airPlan.amount/expenseNames.length):0;
- const airfareRows=records.filter(e=>/항공권|항공료|왕복\s*항공|airfare|air\s*ticket|flight\s*fare/i.test(e.label));
- const converted=budgetConverted(records),{people}=calculatePayerSpending(converted,'KRW',expenseNames,true);
- const extraCurrencies=[...new Set(records.filter(e=>e.currency!=='KRW'&&!(e.currency==='NZD'&&Number(data.fx.value)>0)).map(e=>e.currency))];
- const extraByCurrency=extraCurrencies.map(currency=>({currency,...calculatePayerSpending(records.filter(e=>e.currency===currency),currency,expenseNames)}));
- const fmtExtra=(r,field)=>r.currency+' '+fmt(r.person[field]/r.scale);
- const display=(row,extra,field)=>[row[field]===null?'—':won(row[field]),...extra.filter(r=>r.person[field]!=null&&r.person[field]!==0).map(r=>fmtExtra(r,field))].join(' · ');
- const entries=people.filter(p=>expenseNames.includes(p.name));
- const unassigned=records.filter(e=>e.split==='personal'&&!expenseNames.includes(e.payer)||!['all','personal'].includes(e.split));
- return `<section class="panel budget-section"><div class="budget-section-head"><div><h2>개인별 여행 누적 사용액</h2><p>정산 후 본인이 실제 부담하는 금액입니다. 돌려받을 공동경비는 제외합니다.</p></div><span class="budget-tag">${expenseNames.length}명</span></div>
- <div class="payer-spending-grid">${entries.map(row=>{
-  const personal=records.filter(e=>e.payer===row.name&&e.split==='personal');
-  const extra=extraByCurrency.map(r=>({...r,person:r.people.find(x=>x.name===row.name)}));
-  const airAlready=airfareRows.some(e=>e.split==='all'||(e.split==='personal'&&e.payer===row.name));
-  const airEstimate=airAlready?0:expectedAir;
-  return `<article class="payer-spending-card"><div class="payer-spending-heading"><h3>${esc(row.name)}</h3></div><div class="payer-spending-total"><span>나의 누적 여행비 (정산 후)</span><strong>${display(row,extra,'burden')}</strong></div>
-  <dl class="budget-summary-list"><div><dt>공동경비 1/N 부담액</dt><dd>${display(row,extra,'share')}</dd></div><div><dt>본인 개인경비 (잠정 포함)</dt><dd>${display(row,extra,'personal')}</dd></div><div><dt>공동경비 실제 결제액 (정산 전)</dt><dd>${display(row,extra,'common')}</dd></div>${expectedAir?`<div><dt>왕복 항공료 ${airAlready?'기록 있음':'계획 추정'}</dt><dd>${airAlready?'누적액에 반영':won(airEstimate)}</dd></div><div class="payer-final"><dt>1인 여행 예상비 (항공 포함)</dt><dd>${display({...row,burden:row.burden+airEstimate},extra,'burden')}</dd></div>`:''}</dl>
-  ${detailed?`<details class="budget-reference" data-detail-key="${esc('payer-personal-'+row.name)}" open><summary>개인경비 상세 · ${personal.length}건</summary><div class="budget-reference-body">${expenseList(personal,'payer-personal-'+row.name)}</div></details>`:''}</article>`;
- }).join('')}</div>${unassigned.length?`<p class="budget-warning">결제자·분담 미지정 ${unassigned.length}건 · ${expenseTotals(unassigned)}: 개인별 누적액에 배분하지 않았습니다.</p>`:''}<p class="budget-footnote">누적 사용액 = 공동경비 ÷ 3(원 단위 잔여 배분) + 본인 개인경비. 새 경비 추가·수정 시 자동 재계산됩니다. 밀포드·NZeTA는 1인 증빙 단가를 3인에게 잠정 배정했습니다. 기본 누적액에서 항공 계획비는 제외하고, 항공 포함 예상비는 별도 표시합니다. 실제 항공료 항목이 있으면 계획액은 중복 합산하지 않습니다. 환율이 없는 통화는 별도 표시합니다. NZ$1 = ${fmt(Number(data.fx.value))}원 (기존 앱 기준).</p>
- ${!detailed?'<div class="actions"><a class="btn primary" href="#budget/person">개인별 누적액·상세 보기</a><a class="btn soft" href="#budget/personal">개인경비만 보기</a></div>':''}</section>`;
-}
-function budgetPersonalOnly(records){
- const personal=records.filter(e=>e.split==='personal');
- const people=[...expenseNames,'미지정'].map(name=>({name,items:personal.filter(e=>name==='미지정'?!expenseNames.includes(e.payer):e.payer===name)}));
- return `<section class="panel budget-section"><div class="budget-section-head"><div><h2>개인경비 사용내역</h2><p>공동경비 제외 · 본인만 부담하는 비용</p></div><span class="budget-tag personal">${personal.length}건</span></div><div class="budget-settlement-total"><span>개인경비 합계 (원화 기준)</span><strong>${won(budgetWonTotal(personal))}</strong></div><p class="budget-footnote">통화별 원금: ${expenseTotals(personal)} · 결제자 미지정은 별도 표시</p>${people.map(({name,items})=>`<details class="budget-reference" data-detail-key="${esc('personal-only-'+name)}" open><summary>${esc(name)} · ${items.length}건 · ${won(budgetWonTotal(items))}</summary><div class="budget-reference-body">${expenseList(items,'personal-only-'+name)}</div></details>`).join('')}<div class="actions"><a class="btn" href="#budget/person">개인별 누적 여행비</a></div></section>`;
-}
-
-function budgetOverview(records){
- const common=records.filter(e=>e.split==='all'),personal=records.filter(e=>e.split==='personal'),unassigned=records.filter(e=>!['all','personal'].includes(e.split));
- const commonConverted=budgetConverted(common);
- const extras=records.filter(e=>!(e.currency==='KRW'||(e.currency==='NZD'&&Number(data.fx.value)>0)));
- const totals=budgetSettlementData(commonConverted,'KRW',true);
- const krwAmount=rows=>rows.length&&!budgetConverted(rows).length?'환산 미포함':won(budgetWonTotal(rows));
- return `<section class="budget-overview">
- <div class="budget-hero"><div class="budget-hero-top"><span>총 반영 경비 · 원화 기준</span><span>${records.length}건</span></div><strong class="budget-grand-total">${krwAmount(records)}</strong><p>항공·계획비 제외${extras.length?' · 미환산 통화 별도':''}</p>${records.some(e=>e.currency!=='KRW')?`<div class="budget-hero-original">통화별 원금 ${expenseTotals(records)}</div>`:''}</div>
- <div class="budget-kpis"><div class="budget-kpi shared"><span>공동경비</span><strong>${krwAmount(common)}</strong><small>${common.length}건 · 3인 분담</small></div><div class="budget-kpi personal"><span>개인경비</span><strong>${krwAmount(personal)}</strong><small>${personal.length}건 · 별도 정산</small></div><div class="budget-kpi split"><span>1인 공동 부담액</span><strong>${commonConverted.length?(totals.remainder?'약 ':'')+won(Math.round(totals.total/3)):(common.length?'환산 미포함':'0원')}</strong><small>3인 N분의 1</small></div></div>
- <p class="budget-footnote">12/28 신규 영수증 18건 NZD 1,396.04 (1,009,011원) 반영. Why Not Cafe 커피 추가, 아이스크림·건조기 추정액을 카드 증빙 금액으로 정정. 네비스 번지점프 개인경비 수정. 밀포드·NZeTA 3인 개인경비 잠정 반영. 리와카 주유 NZD 250 및 MOBIL 300은 선승인/환불 확인 시 수정.</p>
- ${unassigned.length?`<p class="budget-warning">분담 미지정 ${unassigned.length}건 · ${expenseTotals(unassigned)} (공동/개인 소계에 미포함)</p>`:''}
- ${extras.length?`<p class="budget-warning">환율 미입력으로 원화 합계에서 제외: ${expenseTotals(extras)}. 아래 통화별 원금 정산에는 반영됩니다.</p>`:''}
- </section>
- ${budgetPersonSummary(records)}
- ${recentBudgetEvidence(records,true)}
- ${settlement(records)}
- ${guangzhouReferenceSection()}
- <details class="panel budget-section budget-fold" data-detail-key="budget-evidence"><summary><span><strong>증빙·예산 참고자료</strong><small>계획비는 실제 지출과 구분</small></span></summary><div class="budget-reference-body"><a class="btn soft" href="../legacy.html#nz-budget-section" target="_blank" rel="noopener noreferrer">전체 예상 경비 계산기</a>${ledgerTable(data.ledger.filter(r=>!['milford2','nzeta2'].includes(r.id)))}<p class="budget-footnote">증빙 확인 항목은 이미 반영된 항목입니다. 밀포드·NZeTA는 기존 1인 증빙 단가를 세 명에게 각각 잠정 개인경비로 반영했습니다. 나머지 2인 계획비는 이중 합산하지 않습니다. 개별구매 반영액에는 지정 수량의 비례 배분 및 햇반 표시가격이 포함됩니다.</p><p class="budget-footnote"><b>추가 주차 예산:</b> DOC는 2026년 12월부터 일부 주차장 유료화를 안내합니다. 대부분 30분 NZ$2.50, 하루 NZ$20 기준이며 현장 안내를 확인하세요. 실결제에 미합산.${sources([{label:'DOC 2026.11.16 발표',url:'https://www.doc.govt.nz/news/media-releases/2026-media-releases/start-of-car-park-fees-at-various-doc-sites'}])}</p></div></details>`;
-}
-function expenseList(records,scope='main'){
- const seedIds=new Set([...seededExpenses().map(e=>e.id),...preparationReceiptGroups.map(g=>g.key)]);
- const byDate=e=>String(e.date||'').replace(/^12\//,'2026-12-');
- const ordered=[...records].reverse().sort((a,b)=>byDate(b).localeCompare(byDate(a)));
- return ordered.length?`<div class="budget-record-list">${ordered.map(e=>{
- const type=e.split==='all'?'shared':e.split==='personal'?'personal':'unknown';
- const qty=e.receiptId&&e.note?String(e.note).split(' · ')[0]:'';
- return `<article class="budget-record">
- <div class="budget-record-main"><b class="budget-record-title">${esc(e.label)}${qty?` <small class="budget-qty">${esc(qty)}</small>`:''}</b><strong class="budget-record-amount amount">${e.currency==='KRW'?fmt(e.amount)+'원':esc(e.currency)+' '+fmt(e.amount)}</strong></div>
- <div class="budget-record-meta">${e.localCurrency&&e.localAmount!=null?`<span>현지 결제 ${esc(e.localCurrency)} ${fmt(e.localAmount)}</span>`:''}<span>${esc(e.vendor||'미기재')}</span><span>${esc(e.category||'기타')}</span><span>${esc(e.date)}</span><span>결제 ${esc(e.payer||'미지정')}</span>${scope!=='main'?`<span class="budget-tag ${type}">${type==='shared'?'공동':type==='personal'?'개인':'미지정'}</span>`:''}</div>
- <div class="budget-record-bottom">${e.note?`<details class="budget-record-note" data-detail-key="${esc(JSON.stringify(['expense-note',scope,e.id]))}"><summary>상세 메모</summary><p>${esc(e.note)}</p></details>`:'<span></span>'}<div class="budget-record-actions"><button type="button" class="btn small" data-edit-expense="${esc(e.id)}" aria-label="${esc(e.label)} 수정">수정</button>${seedIds.has(e.id)?'':`<button type="button" class="btn small danger" data-delete-expense="${esc(e.id)}" aria-label="${esc(e.label)} 삭제">삭제</button>`}</div></div>
- </article>`;
- }).join('')}</div>`:'<p class="empty">기록된 지출이 없습니다.</p>';
-}
-function expenseGroupSummary(records,key,title){
- const grouped=new Map();
- for(const e of records){const group=(key==='date'?String(e.date||'').replace(/^12\//,'2026-12-'):e[key])||(key==='category'?'기타':'미기재');if(!grouped.has(group))grouped.set(group,[]);grouped.get(group).push(e);}
- const groups=[...grouped].sort(([a],[b])=>a==='미기재'?1:b==='미기재'?-1:key==='date'?b.localeCompare(a):a.localeCompare(b,'ko'));
- return `<section class="panel budget-section budget-group-section"><div class="budget-section-head"><h2>${esc(title)}</h2><span class="budget-tag">${groups.length}${key==='category'?'개 분류':key==='date'?'일':'곳'}</span></div>
- ${groups.length?`<div class="budget-group-list" ${key==='date'?'style="display:grid;gap:12px"':''}>${groups.map(([group,items])=>`<details class="budget-group-detail" ${key==='date'?'style="border:1px solid #a9c6bb;border-radius:12px;overflow:hidden"':''} data-detail-key="${esc(JSON.stringify(['expense-group',key,group]))}"><summary ${key==='date'?'style="background:#e7f1ec;padding:14px;cursor:pointer;color:#194c43"':''}><span class="budget-group-name"><b>${esc(key==='date'&&/^2026-12-\d{2}$/.test(group)?'12월 '+Number(group.slice(-2))+'일 ('+['일','월','화','수','목','금','토'][new Date(group+'T12:00:00').getDay()]+')':group)}</b><small>${items.length}건${key==='date'?' · 눌러서 상세 보기':''}</small></span><strong class="amount budget-group-total">${key==='date'?won(budgetWonTotal(items)):expenseTotals(items)}</strong></summary><div class="budget-group-body">${expenseList(items,JSON.stringify([key,group]))}</div></details>`).join('')}</div>`:'<p class="empty">해당 지출이 없습니다.</p>'}</section>`;
-}
-function budgetFilterPanel(records,filtered){
- const options=(items,value)=>'<option value="">전체</option>'+items.map(n=>'<option value="'+esc(n)+'"'+(value===n?' selected':'')+'>'+esc(n)+'</option>').join('');
- const splitOptions=[['','전체'],['all','공동경비'],['personal','개인경비'],['unassigned','미지정']].map(([v,n])=>'<option value="'+v+'"'+(budgetFilters.split===v?' selected':'')+'>'+n+'</option>').join('');
- const filterCount=Object.values(budgetFilters).filter(Boolean).length;
- return `<details class="panel budget-section budget-fold budget-filter" data-detail-key="budget-filters"><summary><span><strong>조회 필터${filterCount?' · '+filterCount+'개 적용':''}</strong><small>${filtered.length}건 · ${expenseTotals(filtered)}</small></span></summary><div class="budget-filter-body form-grid"><label>구매처<select id="budget-filter-vendor">${options([...new Set(records.map(e=>e.vendor||'미기재'))],budgetFilters.vendor)}</select></label><label>카테고리<select id="budget-filter-category">${options([...new Set(records.map(e=>e.category||'기타'))],budgetFilters.category)}</select></label><label>분담<select id="budget-filter-split">${splitOptions}</select></label><div class="actions"><button class="btn soft" id="budget-filter-reset" type="button">전체 보기</button></div></div></details>`;
-}
-function expenseForm(records){return `<form id="expense-form" class="form-grid" novalidate><input type="hidden" name="id" value=""><label>지출일 / 이용일<input type="date" name="date" min="2026-12-01" max="2026-12-31" value="${esc(expenseDate())}" required></label><label>통화<select name="currency"><option>NZD</option><option>KRW</option><option>CNY</option><option>USD</option></select></label><label class="wide">항목<input name="label" maxlength="200" required placeholder="예: 테카포 장보기"></label><label>금액<input type="text" name="amount" maxlength="24" required inputmode="decimal" placeholder="예: 12.50 또는 1,200"></label><label>결제자<select name="payer" required><option value="">선택하세요</option>${expenseNames.map(n=>'<option>'+n+'</option>').join('')}<option>미지정</option></select></label><label>분담<select name="split" required><option value="all">3인 공동 (1/N)</option><option value="personal">개인 지출</option></select></label><label>카테고리<select name="category">${[...new Set([...expenseCategories,...records.map(e=>e.category).filter(Boolean)])].map(n=>'<option>'+esc(n)+'</option>').join('')}</select></label><label class="wide">구매처<input name="vendor" maxlength="80" placeholder="예: PAK’nSAVE, 개별구매"></label><label class="wide">메모<input name="note" maxlength="1900" placeholder="수량·단가·증빙 등"></label><p class="wide budget-form-status" id="expense-form-status" role="status" aria-live="polite">결제자·금액·분담을 입력 후 저장하세요.</p><button class="btn primary" type="submit">지출 저장</button><button class="btn" type="button" id="cancel-expense-edit">취소·접기</button></form>`;}
-function openExpenseEntry(focusName='label'){
- const entry=app.querySelector('#expense-entry'),form=app.querySelector('#expense-form');
- if(!entry||!form)return;
- entry.open=true;
- entry.scrollIntoView({behavior:'auto',block:'start'});
- // Prevent the focusing action from undoing the scroll to the editor.
- form.elements.namedItem(focusName)?.focus({preventScroll:true});
-}
-
-function budgetRecordSection(records,title,type){
- return `<section class="panel budget-section budget-record-section ${type}"><div class="budget-section-head"><div><h2>${esc(title)} <small>${records.length}건</small></h2><p>${expenseTotals(records)}</p></div><span class="budget-tag ${type}">${type==='shared'?'공동':type==='personal'?'개인':'미지정'}</span></div>${expenseList(records)}</section>`;
-}
 function budgetPage(arg=''){
- const records=expenseRecords();
- const tab=['person','personal','recent','vendor','category','records'].includes(arg)?arg:'overview';
- const filtered=records.filter(e=>(!budgetFilters.vendor||e.vendor===budgetFilters.vendor)&&(!budgetFilters.category||(e.category||'기타')===budgetFilters.category)&&(!budgetFilters.split||(budgetFilters.split==='unassigned'?!['all','personal'].includes(e.split):e.split===budgetFilters.split)));
- const tabs=[['overview','개요'],['person','개인별 누적액'],['personal','개인경비'],['recent','최근 영수증'],['vendor','구매처'],['category','카테고리'],['records','일자별']];
- const nav=`<nav class="budget-tabs" aria-label="경비 메뉴">${tabs.map(([key,label])=>`<a href="#budget${key==='overview'?'':'/'+key}" ${key===tab?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`;
- let content;
- if(tab==='overview')content=budgetOverview(records);
- else if(tab==='person')content=budgetPersonSummary(records,true);
- else if(tab==='personal')content=budgetPersonalOnly(records);
- else if(tab==='recent')content=recentBudgetEvidence(records);
- else if(tab==='vendor')content=budgetFilterPanel(records,filtered)+expenseGroupSummary(filtered,'vendor','구매처별 지출');
- else if(tab==='category')content=budgetFilterPanel(records,filtered)+expenseGroupSummary(filtered,'category','카테고리별 지출');
- else{
-  content=budgetFilterPanel(records,filtered)+expenseGroupSummary(filtered,'date','일자별 사용내역')+(!Object.values(budgetFilters).some(Boolean)?guangzhouReferenceSection():'');
- }
- return heading('','경비와 정산','','<button type="button" class="btn primary budget-add" id="open-expense-entry">+ 지출 추가</button>')+nav+
- `<details id="expense-entry" class="panel budget-section budget-fold budget-entry" data-detail-key="expense-entry"><summary><span><strong>지출 추가 / 수정</strong></span></summary><div class="budget-entry-body">${expenseForm(records)}</div></details>`+content;
+ const legacyPayerRoute=location.hash.startsWith('#budget/records/payer');
+ return heading('','여행 경비 결산','3인 공동·개인 경비, 총 여행비와 미확정 금액')+renderFinalBudget({records:expenseRecords(),names:expenseNames,fx:data.fx.value,ledger:data.ledger,arg:legacyPayerRoute?'shared':arg,reference:guangzhouReferenceSection()});
 }
 function docsPage(n=0){
   const d=n?day(n):null,rows=d?docsFor(d):data.docs,files=store.getAttachments().filter(f=>!d||f.date===d.date||f.date===d.id),canStoreFiles=state.attachmentsAvailable!==false;
@@ -585,15 +425,15 @@ function render(){
  document.body.classList.remove('is-locked');
  document.getElementById('member-name').textContent=authSession.name+' 님';
  for(const element of app.querySelectorAll('details[data-detail-key]'))disclosureState.set(lastRenderedRoute+'|'+element.dataset.detailKey,element.open);
- captureExpenseDraft();releaseView();updateStatus();refreshNotificationProfile(state);
+ releaseView();updateStatus();refreshNotificationProfile(state);
  const {page,arg}=route();currentPage=page;document.body.dataset.view=page;const active=page==='markets'?'map':['golf','cycling'].includes(page)?'tours':page==='day'?'days':page==='stay'?'stays':['docs','checks','food','settings','sources','notifications'].includes(page)?'more':page;
  document.getElementById('desktop-nav').innerHTML=navItems.map(([k,t])=>`<a href="#${k}" ${k==='days'?'class="nav-priority"':''} ${active===k?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('')+`<a class="journal-nav" href="${JOURNAL_URL}" target="_blank" rel="noopener noreferrer">${icon('journal')}공개 여행일지</a>`;
- document.getElementById('mobile-nav').innerHTML=[['days','하루 일정'],['home','오늘 홈'],['recommendations','추천'],['stays','숙박'],['map','지도'],['more','더보기']].map(([k,t])=>`<a href="#${k}" ${k==='days'?'class="nav-priority"':''} ${(k===active||(k==='more'&&['tours','budget'].includes(active)))?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
+ document.getElementById('mobile-nav').innerHTML=[['days','하루 일정'],['home','오늘 홈'],['recommendations','추천'],['stays','숙박'],['map','지도'],['budget','결산'],['more','더보기']].map(([k,t])=>`<a href="#${k}" ${k==='days'?'class="nav-priority"':''} ${(k===active||(k==='more'&&['tours'].includes(active)))?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
  const views={christchurch:finaleHTML,remaining:remainingHTML,home:()=>home(arg),recommendations:()=>renderRecommendations(arg,uiContext()),days:daysPage,day:()=>dayDetail(arg),stays:()=>staysPage(arg),stay:()=>renderStayDetail(uiContext(),arg),notifications:()=>renderNotifications(uiContext(),arg),tours:()=>toursPage(Number(arg)||0),map:()=>mapPage(Number(arg)||0),markets:()=>renderMarkets(uiContext(),arg),golf:()=>renderGolf(uiContext(),arg),cycling:renderCyclingGuide,budget:()=>budgetPage(arg),docs:()=>docsPage(Number(arg)||0),checks:()=>renderPreparation(uiContext(),arg||'packing'),food:()=>foodPage(Number(arg)||0),more:morePage,settings:settingsPage,sources:sourcesPage};
  app.innerHTML=views[page]();lastRenderedRoute=page+'/'+arg;
  document.querySelector('.topbar .route-switch')?.remove();
  for(const element of app.querySelectorAll('details[data-detail-key]')){const open=disclosureState.get(lastRenderedRoute+'|'+element.dataset.detailKey);if(open!==undefined)element.open=open;}
- document.title=(page==='day'?day(arg).date+' '+day(arg).title:({christchurch:'크라이스트처치 마지막 이틀',remaining:'남은 여행 한눈에',home:'오늘 여행',recommendations:'먹거리·체험·쇼핑 추천',days:'하루 일정',stays:'전체 숙박',stay:'숙박 상세',notifications:'설치·일정 알림',tours:'관광·체험',map:'여행 지도',markets:'구간별 마트·장보기',golf:'골프·장비 대여',cycling:'와나카 자전거 코스',budget:'경비와 기록',docs:'서류함',checks:'여행 준비·장보기',food:'식사·장보기',more:'자료·준비',settings:'저장·동기화',sources:'정보 출처'})[page])+' · snuTrip';
+ document.title=(page==='day'?day(arg).date+' '+day(arg).title:({christchurch:'크라이스트처치 마지막 이틀',remaining:'남은 여행 한눈에',home:'오늘 여행',recommendations:'먹거리·체험·쇼핑 추천',days:'하루 일정',stays:'전체 숙박',stay:'숙박 상세',notifications:'설치·일정 알림',tours:'관광·체험',map:'여행 지도',markets:'구간별 마트·장보기',golf:'골프·장비 대여',cycling:'와나카 자전거 코스',budget:'여행 경비 결산',docs:'서류함',checks:'여행 준비·장보기',food:'식사·장보기',more:'자료·준비',settings:'저장·동기화',sources:'정보 출처'})[page])+' · snuTrip';
  if(page==='day'){
   app.querySelectorAll('[data-book-tab]').forEach(button=>button.onclick=()=>{
    app.querySelector('.taka-layout').dataset.bookView=button.dataset.bookTab;
@@ -605,7 +445,6 @@ function render(){
  if(page==='christchurch')cleanupRemaining=mountFinale();
  if(page==='cycling')cleanupCycling=mountCyclingGuide(app);
  if(page==='home')void hydrateDashboard(uiContext(),arg);
- if(page==='budget')restoreExpenseDraft();
  if(page==='notifications')cleanupInstall=bindNotifications(uiContext(),arg);
  if(page==='checks'||page==='food')cleanupPreparation=bindPreparation(app,uiContext());
  if(['markets','golf','checks'].includes(page))cleanupRoadbook=bindRoadbook(app,uiContext());
@@ -615,8 +454,6 @@ function render(){
 app.addEventListener('change',async e=>{
   if(!authSession||authTransition)return;
   const el=e.target;
-  const filterKey={'budget-filter-vendor':'vendor','budget-filter-category':'category','budget-filter-split':'split'}[el.id];
-  if(filterKey){budgetFilters[filterKey]=el.value;render();return;}
   const selectors={'tour-date':'tours','map-date':'map','doc-date':'docs','food-date':'food'};
   if(selectors[el.id]){location.hash=selectors[el.id]+'/'+el.value;return;}
   try{
@@ -656,52 +493,24 @@ app.addEventListener('submit',async e=>{
   if(e.target.id==='device-login-form'||!authSession||authTransition)return;
   e.preventDefault();
   const form=e.target;
-  if(form.id==='expense-form'&&expenseSaving)return;
-  const submit=form.querySelector('button[type="submit"],button:not([type])');
-  const savingExpense=form.id==='expense-form';
-  const savingProfile=store.getState().profile;
-  if(savingExpense){expenseSaving=true;if(submit)submit.disabled=true;}
   try{
     if(form.dataset.noteForm){
       const key=queueNote(form.querySelector('textarea'),false);await flushNote(key);notify('메모를 저장했습니다.');
     }
-    if(savingExpense){
-      const values=Object.fromEntries(new FormData(form));
-      const status=form.querySelector('#expense-form-status');
-      if(status)status.textContent='저장 중…';
-      const record=buildExpenseRecord(values,expenseNames);
-      // Retain this ID even if a storage write fails after updating the in-memory record.
-      form.elements.namedItem('id').value=record.id;form.dataset.dirty='true';
-      expenseDrafts.set(savingProfile,Object.fromEntries(new FormData(form)));
-      await store.setExpense(record,{expectedProfile:savingProfile});
-      if(store.getState().profile!==savingProfile)throw Error('저장 계정이 변경되었습니다. 기존 계정에서 확인하세요.');
-      expenseDrafts.delete(savingProfile);delete form.dataset.dirty;
-      Object.assign(budgetFilters,{vendor:'',category:'',split:''});
-      const entry=app.querySelector('#expense-entry');if(entry)entry.open=false;
-      if(route().page==='budget'&&route().arg)location.hash='budget';else render();
-      const total=store.getState();
-      notify('지출 저장 완료 · '+record.currency+' '+fmt(record.amount)+' · '+(record.split==='all'?'3인 공동 정산 반영':'개인 경비 반영')+(total.connection.pending?' · 동기화 대기':'')+'.');
-      app.querySelector('.budget-hero')?.scrollIntoView({block:'start'});
-    }
-  }catch(error){const message=error.message||'입력 내용을 확인하세요.';if(savingExpense){const status=form.querySelector('#expense-form-status');if(status)status.textContent=message;form.dataset.dirty='true';}notify(message);}
-  finally{if(savingExpense){expenseSaving=false;if(submit&&submit.isConnected)submit.disabled=false;}scheduleStoreRender();}
+  }catch(error){notify(error.message||'입력 내용을 확인하세요.');}
+  finally{scheduleStoreRender();}
 });
 app.addEventListener('click',async e=>{
   if(!authSession||authTransition)return;
   const button=e.target.closest('button');if(!button)return;
   try{
-    if(button.dataset.itemRecord!==undefined){const d=day(route().arg),i=Number(button.dataset.itemRecord),s=d.timeline[i],key='activity-'+routeChoice+'-'+d.id+'-'+(s.recordKey??i);const memo=prompt('관광 메모',noteValue(key));if(memo===null)return;await store.setNote(key,memo,{expectedProfile:state.profile});const amount=prompt('실제 추가 지출 NZD (없으면 비워두세요)','');if(amount!==null&&amount.trim()){const payer=prompt('결제자 (한상호 / 류준호 / 정형모)','한상호');if(payer===null){notify('메모만 저장했습니다.');return;}await store.setExpense(buildExpenseRecord({date:d.id,label:s.title,amount,currency:'NZD',category:'관광·입장',note:memo,payer,split:confirm('3인 공동 지출인가요?')?'all':'personal'},expenseNames),{expectedProfile:state.profile});}notify('기록을 저장했습니다.');return;}
+    if(button.dataset.itemRecord!==undefined){const d=day(route().arg),i=Number(button.dataset.itemRecord),s=d.timeline[i],key='activity-'+routeChoice+'-'+d.id+'-'+(s.recordKey??i);const memo=prompt('관광 메모',noteValue(key));if(memo===null)return;await store.setNote(key,memo,{expectedProfile:state.profile});notify('기록을 저장했습니다.');return;}
     if(button.id==='account-logout'){await logout();return;}
     if(button.id==='export-legacy'){downloadBackup(legacySnapshot,'hansTrip-before-login');notify('이름 등록 전 기기 기록을 백업했습니다.');return;}
     if(button.id==='import-legacy'){
       button.disabled=true;await flushPendingNotes();await store.importData(legacySnapshot);render();notify('이름 등록 전 기록을 내 수첩에 복사했습니다.');return;
     }
     if(button.dataset.campGroup){await store.selectCamp(button.dataset.campGroup,button.dataset.campId);render();notify('내 후보에 반영했습니다. 숙박 예약은 별도로 진행하세요.');}
-    if(button.id==='budget-filter-reset'){Object.assign(budgetFilters,{vendor:'',category:'',split:''});render();return;}
-    if(button.id==='open-expense-entry'){openExpenseEntry();return;}
-    if(button.id==='cancel-expense-edit'){const f=app.querySelector('#expense-form');if(!f)return;expenseDrafts.delete(state.profile);f.reset();f.elements.namedItem('id').value='';delete f.dataset.dirty;const entry=app.querySelector('#expense-entry');if(entry){entry.open=false;entry.querySelector('summary')?.focus({preventScroll:true});}notify('입력 내용을 취소했습니다.');return;}
-    if(button.dataset.editExpense){const record=expenseRecords().find(x=>x.id===button.dataset.editExpense);const f=app.querySelector('#expense-form');if(!record||!f)return;for(const [k,v] of Object.entries(record)){const field=f.elements.namedItem(k);if(field)field.value=k==='date'&&/^12\//.test(v)?'2026-'+v.replace('/','-'):v;}f.dataset.dirty='true';openExpenseEntry('payer');notify('구매처·카테고리·결제자와 분담을 수정한 뒤 저장하세요.');return;}
-    if(button.dataset.deleteExpense){await store.deleteExpense(button.dataset.deleteExpense);render();notify('추가 지출을 삭제했습니다.');}
     if(button.dataset.deleteFile){await store.deleteAttachment(button.dataset.deleteFile);render();notify('이 기기에 보관한 사본을 삭제했습니다.');}
     if(button.id==='export-data'){
       await flushPendingNotes();
