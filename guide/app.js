@@ -24,7 +24,7 @@ import {renderPreparation,bindPreparation} from './prep-ui.js?v=48.0';
 import {mealRowFor,MEALS} from './meal-planner.js?v=47.9';
 import {renderMarkets,renderGolf,renderDaySupplies,renderDayGolf,roadMapTabs,bindRoadbook} from './roadbook-ui.js?v=49.0';
 import {applyRoadbookTripUpdates,applyQueenstownWeatherPlan,applyWanakaTransitPlan} from './roadbook-trip-updates.js?v=48.7';
-import {renderFinalBudget,mountBudgetForecast} from './budget-final.js?v=51.6';
+import {renderFinalBudget,mountBudgetForecast} from './budget-final.js?v=52.0';
 import {verifiedNzReceipts,isPriorNzReceipt,isSupersededNzReceipt,verifiedNzLedgerDetails,nzStatementAudit} from './nz-receipts.js?v=51.0';
 
 const app=document.getElementById('app');
@@ -425,7 +425,7 @@ function render(){
  if(!data)return;
  if(!authSession||authTransition){renderLocked();return;}
  document.body.classList.remove('is-locked');
- document.getElementById('member-name').textContent=displayMember(authSession.name)+' 님';
+ const memberName=displayMember(authSession.name),memberLabel=document.getElementById('member-name');memberLabel.textContent=memberName+' 님';memberLabel.dataset.person=memberName;
  for(const element of app.querySelectorAll('details[data-detail-key]'))disclosureState.set(lastRenderedRoute+'|'+element.dataset.detailKey,element.open);
  releaseView();updateStatus();refreshNotificationProfile(state);
  const {page,arg}=route();currentPage=page;document.body.dataset.view=page;const active=page==='markets'?'map':['golf','cycling'].includes(page)?'tours':page==='day'?'days':page==='stay'?'stays':['docs','checks','food','settings','sources','notifications'].includes(page)?'more':page;
