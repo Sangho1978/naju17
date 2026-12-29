@@ -14,15 +14,164 @@ export const addedReceipts=[
  {id:'receipt-nz-20261228-kaikoura-seal-magnet',date:'2026-12-28',label:'카이코우라 물개 마그넷',vendor:'Pacific Jewels',amount:39478,currency:'KRW',localAmount:54.81,localCurrency:'NZD',category:'쇼핑·기념품',payer:'류',split:'all',note:'12/29 업로드 영수증 · 12/28 결제 · 마그넷 공통경비 기존 분류 적용'},
  {id:'receipt-kr-20261211-samsung-travel-insurance',date:'2026-12-11',label:'삼성화재 여행자보험',vendor:'삼성화재',amount:26980,currency:'KRW',category:'여행 준비·서류',payer:'한',split:'personal',note:'12/29 업로드 영수증 · 12/11 결제 · 사용자가 한 개인경비로 확정'}
 ];
-export const verifiedNzReceipts=[...previousReceipts,...addedReceipts.filter(r=>!previousReceipts.some(p=>p.id===r.id))];
-export const nzStatementAudit={...previousAudit,driveDec28UploadCount:previousAudit.driveDec28UploadCount+2,driveDec28Unique:previousAudit.driveDec28Unique+2,driveDec28NZD:Math.round((previousAudit.driveDec28NZD+addedReceipts.slice(0,2).reduce((s,r)=>s+r.localAmount,0))*100)/100,driveDec28KRW:previousAudit.driveDec28KRW+addedReceipts.slice(0,2).reduce((s,r)=>s+r.amount,0),driveDec29Unique:2,driveDec29KRW:66458,driveDec29NZD:54.81};
+// 12/30 receipt reconciliation. Source images, card numbers, and full names stay private.
+export const closeoutReceipts=[
+  {
+    "id": "receipt-nz-20261229-freshchoice-jung",
+    "date": "2026-12-29",
+    "label": "크라이스트처치 저녁 장보기",
+    "vendor": "FreshChoice City Mkt",
+    "amount": 37088,
+    "currency": "KRW",
+    "localAmount": 51.48,
+    "localCurrency": "NZD",
+    "category": "식재료·반찬",
+    "payer": "정",
+    "split": "all",
+    "note": "12/29 16:53 현지 결제 · 영수증 파일에 정 저녁마트 명시 · 공동 식재료로 분류."
+  },
+  {
+    "id": "receipt-nz-20261229-buon-appetito",
+    "date": "2026-12-29",
+    "label": "리버사이드마켓 저녁",
+    "vendor": "Buon Appetito",
+    "amount": 39470,
+    "currency": "KRW",
+    "localAmount": 55.08,
+    "localCurrency": "NZD",
+    "category": "식비",
+    "payer": "한",
+    "split": "all",
+    "note": "12/29 16:45 현지 결제 · 카드 메모 리버사이드마켓 저녁."
+  },
+  {
+    "id": "receipt-nz-20261230-motu-move-han",
+    "date": "2026-12-30",
+    "label": "Motu Move 버스 (개인)",
+    "vendor": "Motu Move",
+    "amount": 2145,
+    "currency": "KRW",
+    "localAmount": 3,
+    "localCurrency": "NZD",
+    "category": "주유·교통",
+    "payer": "한",
+    "split": "personal",
+    "note": "12/30 04:25 현지 거래 표시 · 동일 가맹점·금액·거래시각의 두 캡처는 한 건으로 처리. 공항버스 개인 메모 기준."
+  },
+  {
+    "id": "receipt-nz-20261229-avon-scarf-ryu",
+    "date": "2026-12-29",
+    "label": "선물 목도리",
+    "vendor": "Avon Souvenirs",
+    "amount": 79175,
+    "currency": "KRW",
+    "localAmount": 109.9,
+    "localCurrency": "NZD",
+    "category": "쇼핑·기념품",
+    "payer": "류",
+    "split": "personal",
+    "note": "12/29 16:12 카드 결제 · 파일명에 류 선물 목도리 명시."
+  },
+  {
+    "id": "receipt-nz-20261230-bounce",
+    "date": "2026-12-30",
+    "label": "Bounce 짐 보관 4개",
+    "vendor": "Bounce",
+    "amount": 25997,
+    "currency": "KRW",
+    "localAmount": 36.38,
+    "localCurrency": "NZD",
+    "category": "캠핑·생활",
+    "payer": "한",
+    "split": "all",
+    "note": "12/30 NZ 현지 09:39 (한국 05:39) · 해외 가맹점 날짜와 NZ 이용일 차이 · 실제 결제 NZD 36.38, 6개 견적 NZD 54.57 미합산."
+  },
+  {
+    "id": "receipt-nz-20261230-airbnb-glass",
+    "date": "2026-12-30",
+    "label": "숙소 유리잔 파손 비용",
+    "vendor": "Airbnb",
+    "amount": 2858,
+    "currency": "KRW",
+    "localAmount": 4,
+    "localCurrency": "NZD",
+    "category": "숙박",
+    "payer": "한",
+    "split": "all",
+    "note": "12/30 NZ 현지 09:54 (한국 05:54) · 카드 메모 숙소 유리잔 파손 · 공동경비로 잠정 분류."
+  },
+  {
+    "id": "receipt-nz-20261230-starbucks",
+    "date": "2026-12-30",
+    "label": "대성당 광장 스타벅스 커피",
+    "vendor": "Starbucks Cathedral Sq",
+    "amount": 12863,
+    "currency": "KRW",
+    "localAmount": 18,
+    "localCurrency": "NZD",
+    "category": "식비",
+    "payer": "한",
+    "split": "all",
+    "note": "12/30 09:55 현지 결제 · 공동 커피로 잠정 분류."
+  },
+  {
+    "id": "receipt-nz-20261229-amberley-diesel",
+    "date": "2026-12-29",
+    "label": "앰벌리 NPD 디젤 주유",
+    "vendor": "NPD Amberley",
+    "amount": 64864,
+    "currency": "KRW",
+    "localAmount": 90,
+    "localCurrency": "NZD",
+    "category": "주유·교통",
+    "payer": "한",
+    "split": "all",
+    "note": "12/29 12:09 현지 결제 · 디젤 주유."
+  },
+  {
+    "id": "receipt-nz-20261229-caltex-fuel",
+    "date": "2026-12-29",
+    "label": "Caltex 디젤 주유·LPG 충전",
+    "vendor": "Caltex Bishopdale",
+    "amount": 62775,
+    "currency": "KRW",
+    "localAmount": 87.28,
+    "localCurrency": "NZD",
+    "category": "주유·교통",
+    "payer": "한",
+    "split": "all",
+    "note": "12/29 13:43 현지 결제 · LPG NZD 20.00 포함, 디젤 NZD 67.28 · 전체 카드 결제 1건.",
+    "lpgAmountNZD": 20
+  },
+  {
+    "id": "receipt-nz-20261230-lime-auth",
+    "date": "2026-12-30",
+    "label": "Lime 스쿠터 선승인 (잠정)",
+    "vendor": "Lime",
+    "amount": 5716,
+    "currency": "KRW",
+    "localAmount": 8,
+    "localCurrency": "NZD",
+    "category": "주유·교통",
+    "payer": "한",
+    "split": "personal",
+    "note": "12/30 08:24 현지 거래 표시 · LIME*AUTH · 실제 최종 결제 또는 선승인·환불 미확정, 개인경비 잠정 기록."
+  }
+];
+export const verifiedNzReceipts=[...new Map([...previousReceipts,...addedReceipts,...closeoutReceipts].map(r=>[r.id,r])).values()];
+export const nzStatementAudit={...previousAudit,driveDec28UploadCount:previousAudit.driveDec28UploadCount+2,driveDec28Unique:previousAudit.driveDec28Unique+2,driveDec28NZD:Math.round((previousAudit.driveDec28NZD+addedReceipts.slice(0,2).reduce((s,r)=>s+r.localAmount,0))*100)/100,driveDec28KRW:previousAudit.driveDec28KRW+addedReceipts.slice(0,2).reduce((s,r)=>s+r.amount,0),driveDec29Unique:2,driveDec29KRW:66458,driveDec29NZD:54.81,driveDec30UploadCount:46,driveDec30ReceiptImages:11,driveDec30Unique:10,driveDec30Confirmed:9,driveDec30Pending:1,driveDec30KRW:332951,driveDec30NZD:463.12};
 function matchingNew(e){
  const date=String(e.date||'').replace(/^12\//,'2026-12-'),label=[e.label,e.vendor,e.note].join(' ');
  return addedReceipts.find((r,i)=>r.id!==e.id&&r.payer===e.payer&&r.date===date&&
   [/seafood\s*barbe?que|seafood\s*barbecue|카이코우라.*해산물|크레이[가-힣]*피[가-힣]*|플래터/i,/new\s*world.*kaikoura|카이코우라.*장보기/i,/pacific\s*jewels|물개.*마그넷|물개.*마그네틱/i,/삼성화재|여행자보험|samsung.*insurance/i][i].test(label)&&
   ((e.currency==='KRW'&&Number(e.amount)===r.amount)||(r.localCurrency==='NZD'&&e.currency==='NZD'&&Number(e.amount)===r.localAmount)));
 }
-export function isPriorNzReceipt(e){return previousPrior(e)||Boolean(matchingNew(e));}
+const closeoutPatterns=[/fresh\s*choice|저녁마트|크라이스트처치.*장보기/i,/buon\s*appetito|리버사이드.*저녁/i,/motu\s*move|공항버스|시내버스/i,/avon\s*souvenirs|목도리/i,/bounce|짐\s*보관/i,/airbnb|유리잔/i,/starbucks|스타벅스/i,/npd\s*amberley|앰벌리.*주유/i,/caltex\s*bishopdale|caltex|디젤.*lpg|lpg.*주유/i,/lime|라임|스쿠터/i];
+function matchingCloseout(e){
+ const date=String(e.date||'').replace(/^12\//,'2026-12-'),label=[e.label,e.vendor,e.note].join(' ');
+ return closeoutReceipts.some((r,i)=>r.id!==e.id&&r.payer===e.payer&&r.date===date&&closeoutPatterns[i].test(label)&&((e.currency==='KRW'&&Number(e.amount)===r.amount)||(e.currency==='NZD'&&Number(e.amount)===r.localAmount)));
+}
+export function isPriorNzReceipt(e){return previousPrior(e)||Boolean(matchingNew(e))||matchingCloseout(e);}
 export function isSupersededNzReceipt(e){return previousSuperseded(e);}
 
 // Progressive enhancement for the existing live, shared-ledger-generated budget.
@@ -81,10 +230,10 @@ function enhancePerson(card){
 }
 function enhanceRecent(section){
  if(section.querySelector('.trip-v511-new-receipts'))return;
- const group=el('div','recent-expense-group trip-v511-new-receipts'),head=el('h3','','12/28~29 신규 업로드 영수증');
- head.append(el('span','',addedReceipts.length+'건 · '+formatWon(addedReceipts.reduce((s,r)=>s+r.amount,0))));
+ const group=el('div','recent-expense-group trip-v511-new-receipts'),head=el('h3','','12/28~30 신규 업로드 영수증');
+ head.append(el('span','',(addedReceipts.length+closeoutReceipts.length)+'건 · '+formatWon([...addedReceipts,...closeoutReceipts].reduce((s,r)=>s+r.amount,0))));
  const grid=el('div','recent-expense-grid');
- for(const e of addedReceipts){
+ for(const e of [...addedReceipts,...closeoutReceipts]){
   const row=el('article','recent-expense-row'),left=el('div'),right=el('div','recent-expense-amount');
   left.append(el('strong','',e.label),el('small','',e.date+' · '+e.payer+' · '+(e.split==='all'?'공통':'개인')));
   right.append(el('strong','',formatWon(e.amount)));if(e.localAmount!=null)right.append(el('small','',e.localCurrency+' '+e.localAmount.toFixed(2)));
@@ -95,14 +244,14 @@ function enhanceRecent(section){
  const before=section.querySelector('.recent-expense-group');
  if(before)before.before(group);else section.append(group);
  const tag=section.querySelector('.budget-section-head .budget-tag');
- if(tag&&/^\d+\/\d+건$/.test(tag.textContent))tag.textContent=tag.textContent.replace(/\d+/g,v=>String(Number(v)+addedReceipts.length));
+ if(tag&&/^\d+\/\d+건$/.test(tag.textContent))tag.textContent=tag.textContent.replace(/\d+/g,v=>String(Number(v)+addedReceipts.length+closeoutReceipts.length));
 }
 function enhance(){
  if(!location.hash.startsWith('#budget'))return;
  document.querySelectorAll('.payer-spending-card').forEach(enhancePerson);
  document.querySelectorAll('.recent-expenses').forEach(enhanceRecent);
  for(const p of document.querySelectorAll('.budget-overview .budget-footnote')){
-  if(p.textContent.startsWith('12/28 신규 영수증 18건'))p.textContent='12/28 업로드 21장 중 중복 1장 제외 · 고유 20건 NZD 1,624.96 (1,173,944원) 반영. 오후 신규 2건 164,933원과 12/29 업로드 2건 66,458원 추가. 주유 선승인 항목은 최종 결제 확인 시 정정합니다.';
+  if(p.textContent.startsWith('12/28 신규 영수증 18건'))p.textContent='12/28 업로드 21장 중 중복 1장 제외 · 고유 20건 NZD 1,624.96 (1,173,944원) 반영. 오후 신규 2건 164,933원과 12/29 업로드 2건 66,458원 추가. 12/29~30 신규 결제 10건 332,951원(라임 선승인 5,716원 잠정 포함) 추가. 주유 및 라임 선승인은 최종 전표 확인 후 정정합니다.';
  }
  const tab=document.querySelector('.budget-tabs a[href="#budget/person"]');if(tab&&tab.textContent!=='1인당 총 여행비')tab.textContent='1인당 총 여행비';
 }
