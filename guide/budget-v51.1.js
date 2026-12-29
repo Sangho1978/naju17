@@ -69,8 +69,8 @@ export const closeoutReceipts=[
     "localCurrency": "NZD",
     "category": "쇼핑·기념품",
     "payer": "류",
-    "split": "personal",
-    "note": "12/29 16:12 카드 결제 · 파일명에 류 선물 목도리 명시."
+    "split": "all",
+    "note": "12/29 16:12 카드 결제 · 파일명에 류 선물 목도리 명시 · 12/30 사용자 확인 3인 공통경비."
   },
   {
     "id": "receipt-nz-20261230-bounce",
@@ -172,7 +172,11 @@ function matchingCloseout(e){
  return closeoutReceipts.some((r,i)=>r.id!==e.id&&r.payer===e.payer&&r.date===date&&closeoutPatterns[i].test(label)&&((e.currency==='KRW'&&Number(e.amount)===r.amount)||(e.currency==='NZD'&&Number(e.amount)===r.localAmount)));
 }
 export function isPriorNzReceipt(e){return previousPrior(e)||Boolean(matchingNew(e))||matchingCloseout(e);}
-export function isSupersededNzReceipt(e){return previousSuperseded(e);}
+export function isSupersededNzReceipt(e){
+ // User-confirmed scarf split correction; suppress exact old personal seed override only.
+ if(e.id==='receipt-nz-20261229-avon-scarf-ryu'&&e.split==='personal'&&e.payer==='류'&&((e.currency==='KRW'&&Number(e.amount)===79175)||(e.currency==='NZD'&&Number(e.amount)===109.9)))return true;
+ return previousSuperseded(e);
+}
 
 // Progressive enhancement for the existing live, shared-ledger-generated budget.
 // It reads amounts already presented by the app; it never writes or transmits records.
