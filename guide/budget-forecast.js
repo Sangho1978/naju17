@@ -43,20 +43,22 @@ let draft={...BASE};
 function actualNZD(rows,m,fx){return rows.reduce((v,e)=>v+(e.localCurrency==='NZD'&&e.localAmount!=null?Number(e.localAmount):e.currency==='NZD'?Number(e.amount):m.money(e)/fx),0);}
 export function forecast(m,names,values=BASE){
  const d={...BASE,...values},fx=Math.max(1,Number(d.fx)||720),n=names.length||3;
- const all=m.all||[],last=all.filter(isLast);
+ const all=m.all||[],last=all.filter(isLast),lastShared=last.filter(e=>e.split==='all');
+ const dieselRows=lastShared.filter(e=>e.category==='주유비').map(e=>e.lpgAmountNZD!=null?{...e,localAmount:Number(e.localAmount)-Number(e.lpgAmountNZD)}:e);
+ const lpgRows=lastShared.filter(e=>matches(e,/\bLPG\b|가스통.*충전|가스\s*충전|gas bottle/i)).map(e=>e.lpgAmountNZD!=null?{...e,localAmount:Number(e.lpgAmountNZD)}:e);
  const amountFor=(rows,estimate)=>Math.max(0,Math.round((estimate-actualNZD(rows,m,fx))*100)/100);
  const litres=Math.max(0,d.tank*(1-d.gauge/100)+d.kmLeft*d.eff/100);
  const totalKm=Math.max(0,d.kmNow+d.kmLeft);
  const row=(id,label,group,estimate,note,rows=[])=>({id,label,group,estimate,already:actualNZD(rows,m,fx),remaining:amountFor(rows,estimate),note});
  const items=[
-  row('fuel','마지막 디젤 주유','fuel',d.refuelCovered?0:litres*d.diesel,'반납까지 총 '+num(litres)+'L 예상 (70L 탱크 잔량 '+num(d.gauge)+'% · 남은 '+num(d.kmLeft)+'km × '+num(d.eff)+'L/100km). 중간 주유 포함.',last.filter(e=>e.category==='주유비')),
+  row('fuel','마지막 디젤 주유','fuel',d.refuelCovered?0:litres*d.diesel,'반납까지 총 '+num(litres)+'L 예상 (70L 탱크 잔량 '+num(d.gauge)+'% · 남은 '+num(d.kmLeft)+'km × '+num(d.eff)+'L/100km). 중간 주유 포함.',dieselRows),
   row('ruc','디젤 도로사용세 (RUC)','road',d.rucCovered?0:totalKm*d.ruc/100,'최종 누적 '+num(totalKm)+'km × NZ$'+num(d.ruc)+'/100km. 선결제가 확인되면 제외.',all.filter(e=>e.category==='도로사용세 (RUC)')),
-  row('lpg','LPG 가스 충전','misc',d.lpgCovered?0:d.lpg,'1회 충전 가정. 현지 9kg 기준 NZ$32.50, 실제 용량과 선구매 여부 확인.',last.filter(e=>matches(e,/\bLPG\b|가스통.*충전|가스\s*충전|gas bottle/i))),
+  row('lpg','LPG 가스 충전','misc',d.lpgCovered||lpgRows.length?0:d.lpg,'1회 충전 가정. 12/29 LPG 결제 반영 시 추가 충전 추정 제외.',lpgRows),
   row('adblue','AdBlue 요소수 충전','misc',d.adblueCovered?0:d.adblue,'필요량 미확인. 10L 제품 기준 NZ$62; 실제 부족량만 보충.',last.filter(e=>matches(e,/ad\s*blue|요소수/i))),
   row('drop','Drop & Go / Value Pack','misc',0,'현재 예약에 선결제 확인. 통상 청소·오수 처리비를 별도로 더하지 않음. 추가 청구는 반납 전표 확인.'),
-  row('storage','시내 짐 보관','storage',d.bags*d.bagRate,num(d.bags)+'개 × NZ$'+num(d.bagRate)+'/개·일 (28인치 3개 + 20인치 1개).',last.filter(e=>groupKey(e)==='storage')),
-  row('rides','대형 우버·택시','transport',d.rides*d.rideRate,num(d.rides)+'회 × NZ$'+num(d.rideRate)+' (반납처→숙소, 시내→공항). 실제 XL/밴 견적·트렁크 확인.',last.filter(e=>groupKey(e)==='transport')),
-  row('food','남은 식사·간식','food',d.foodEach*n,'1박 2일 남은 식사 전체, 1인 NZ$'+num(d.foodEach)+' × '+n+'명. 항공료·숙박은 이미 장부 반영.',last.filter(e=>e.category==='식사·카페'||e.category==='식료품비')),
+  row('storage','시내 짐 보관','storage',d.bags*d.bagRate,num(d.bags)+'개 × NZ$'+num(d.bagRate)+'/개·일 (28인치 3개 + 20인치 1개).',lastShared.filter(e=>groupKey(e)==='storage')),
+  row('rides','대형 우버·택시','transport',d.rides*d.rideRate,num(d.rides)+'회 × NZ$'+num(d.rideRate)+' (반납처→숙소, 시내→공항). 실제 XL/밴 견적·트렁크 확인.',lastShared.filter(e=>groupKey(e)==='transport')),
+  row('food','남은 식사·간식','food',d.foodEach*n,'1박 2일 남은 식사 전체, 1인 NZ$'+num(d.foodEach)+' × '+n+'명. 항공료·숙박은 이미 장부 반영.',lastShared.filter(e=>e.category==='식사·카페'||e.category==='식료품비')),
   row('misc','추가 구매·예비비','reserve',d.misc,'선택적 공통 비용. 개인 쇼핑 및 예상치 못한 벌금은 별도.')
  ];
  const gross=items.reduce((s,e)=>s+Math.round(e.remaining*fx),0);
