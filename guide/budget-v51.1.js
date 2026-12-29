@@ -158,7 +158,22 @@ export const closeoutReceipts=[
     "note": "12/30 08:24 현지 거래 표시 · LIME*AUTH · 실제 최종 결제 또는 선승인·환불 미확정, 개인경비 잠정 기록."
   }
 ];
-export const verifiedNzReceipts=[...new Map([...previousReceipts,...addedReceipts,...closeoutReceipts].map(r=>[r.id,r])).values()];
+// Cash values are reference only; a single actual KRW settlement replaces prior cash records.
+export const cashSettlement={
+  "id": "receipt-nz-20261230-cash-jung-settlement",
+  "date": "2026-12-30",
+  "label": "현금 사용 통합 정산 (정)",
+  "vendor": "현금 결제",
+  "amount": 111470,
+  "currency": "KRW",
+  "localAmount": 150,
+  "localCurrency": "NZD",
+  "category": "기타",
+  "payer": "정",
+  "split": "all",
+  "note": "사용자 확정: 실제 현금 환산액 111,470원(150 NZD). 참고 내역: 12/18 세탁 NZD 12 · 기존 보고 현금 NZD 104(사용일·품목 미확인) · 12/27 아이스크림 NZD 34(추정). 합계 NZD 150은 표시만 하며, 원화 111,470원만 공통경비에 반영. 이전 개별 현금 지출은 중복 합산하지 않음."
+};
+export const verifiedNzReceipts=[...new Map([...previousReceipts.filter(r=>r.id!=='receipt-nz-20261218-laundry-cash'),...addedReceipts,...closeoutReceipts,cashSettlement].map(r=>[r.id,r])).values()];
 export const nzStatementAudit={...previousAudit,driveDec28UploadCount:previousAudit.driveDec28UploadCount+2,driveDec28Unique:previousAudit.driveDec28Unique+2,driveDec28NZD:Math.round((previousAudit.driveDec28NZD+addedReceipts.slice(0,2).reduce((s,r)=>s+r.localAmount,0))*100)/100,driveDec28KRW:previousAudit.driveDec28KRW+addedReceipts.slice(0,2).reduce((s,r)=>s+r.amount,0),driveDec29Unique:2,driveDec29KRW:66458,driveDec29NZD:54.81,driveDec30UploadCount:46,driveDec30ReceiptImages:11,driveDec30Unique:10,driveDec30Confirmed:9,driveDec30Pending:1,driveDec30KRW:332951,driveDec30NZD:463.12};
 function matchingNew(e){
  const date=String(e.date||'').replace(/^12\//,'2026-12-'),label=[e.label,e.vendor,e.note].join(' ');
@@ -171,8 +186,15 @@ function matchingCloseout(e){
  const date=String(e.date||'').replace(/^12\//,'2026-12-'),label=[e.label,e.vendor,e.note].join(' ');
  return closeoutReceipts.some((r,i)=>r.id!==e.id&&r.payer===e.payer&&r.date===date&&closeoutPatterns[i].test(label)&&((e.currency==='KRW'&&Number(e.amount)===r.amount)||(e.currency==='NZD'&&Number(e.amount)===r.localAmount)));
 }
-export function isPriorNzReceipt(e){return previousPrior(e)||Boolean(matchingNew(e))||matchingCloseout(e);}
+export function isPriorNzReceipt(e){
+ const label=[e.label,e.vendor,e.note].join(' ');
+ const sameCash=e.id!==cashSettlement.id&&e.payer==='정'&&/현금|cash/i.test(label)&&((e.currency==='KRW'&&Number(e.amount)===111470)||(e.currency==='NZD'&&Number(e.amount)===150));
+ return previousPrior(e)||Boolean(matchingNew(e))||matchingCloseout(e)||sameCash;
+}
 export function isSupersededNzReceipt(e){
+ const value=Number(e.amount),text=[e.label,e.vendor,e.note].join(' '),date=String(e.date||'').replace(/^12\//,'2026-12-');
+ // Supersede matching older cash rows in the view only; retain cloud/device records.
+ if(e.id!=='receipt-nz-20261230-cash-jung-settlement'&&e.payer==='정'&&e.currency==='NZD'&&((value===12&&(e.id==='receipt-nz-20261218-laundry-cash'||(date==='2026-12-18'&&/현금|cash|세탁|laundry/i.test(text))))||(value===104&&/현금|cash/i.test(text))||(value===34&&date==='2026-12-27'&&/아이스크림|ice\s*cream|현금|cash/i.test(text))))return true;
  // User-confirmed scarf split correction; suppress exact old personal seed override only.
  if(e.id==='receipt-nz-20261229-avon-scarf-ryu'&&e.split==='personal'&&e.payer==='류'&&((e.currency==='KRW'&&Number(e.amount)===79175)||(e.currency==='NZD'&&Number(e.amount)===109.9)))return true;
  return previousSuperseded(e);
